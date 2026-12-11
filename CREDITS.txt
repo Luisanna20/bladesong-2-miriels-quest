@@ -1,0 +1,25 @@
+BLADESONG 2: MIRIEL'S QUEST — CREDITS
+
+Идея и сценарий: Катарина.
+Техническая разработка, генерация, код: Мириэль (ChatGPT).
+По мотивам романа «Мост между мирами» — Катя Орлова.
+
+Kenney — Casino Audio (CC0 1.0)
+https://kenney.nl/assets/casino-audio
+Полная заметка: assets/audio/dice/LICENSE-KENNEY-CASINO-AUDIO.md
+
+qubodup — Ghost Monster Voice Moaning & Growling (CC0)
+https://opengameart.org/content/ghost-monster-voice-moaning-growling
+Ogrebane — Monster Sound Effects Pack (CC0)
+https://opengameart.org/content/monster-sound-effects-pack
+StarNinjas — 16 Monster Growls (CC0)
+https://opengameart.org/content/16-monster-growls
+Файлы и соответствия: assets/audio/boss-voices/SOURCES.md
+
+Hove Audio — записи с идентификаторами HoveAud/HoveAudio, SwordCombat.
+https://hoveaudio.itch.io/sword-combat-sound-effects-pack
+Указание автора не заменяет условия использования исходного пакета.
+
+Остальные изображения, голоса и музыкальные записи включены из
+рабочего проекта автора. Эта сборка не устанавливает новую общую
+лицензию на игру или её ресурсы.
