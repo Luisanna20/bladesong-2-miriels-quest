@@ -29,7 +29,7 @@ const bathToys = (() => {
     keys.clear();
     play = sound;
     s = {foam,clock:0,age:0,phase:"choose",toy:1,returns:0,best:0,paused:false,
-      x:0,z:0,vx:0,hand:0,kat:0,push:0,laugh:0,reach:0,yaw:0,spin:0,rings:[]};
+      x:0,z:0,vx:0,hand:0,kat:0,push:0,laugh:0,reach:0,facing:1,turn:1,bob:0,rings:[]};
     state.screen = "bathToys";
     state.sceneFade = 0;
   }
@@ -44,7 +44,7 @@ const bathToys = (() => {
   function pause() { keys.clear(); s.paused = true; }
   function choose(i) {
     if (s.paused || !ready()) return;
-    Object.assign(s,{toy:i,phase:"ready",age:0,x:0,z:0,returns:0,laugh:0,reach:0,push:0,yaw:0,spin:0});
+    Object.assign(s,{toy:i,phase:"ready",age:0,x:0,z:0,returns:0,laugh:0,reach:0,push:0,facing:1,turn:1,bob:0});
     play([380,790,1470][i]);
   }
   function ring(x,z) { s.rings.push({x,z,age:0}); }
@@ -55,7 +55,8 @@ const bathToys = (() => {
     s.z = s.age = 0;
     const sign = Math.abs(s.x) > .28 ? -Math.sign(s.x) : (Math.random()<.5 ? 1 : -1);
     s.vx = (sign * (.24 + Math.random()*.63) - s.x) * toys[s.toy].speed;
-    s.spin = (Math.sign(s.vx) || sign) * (2.2 + Math.random() * 1.8);
+    s.facing = s.vx >= 0 ? 1 : -1;
+    s.bob = .35;
     ring(s.x,0);
     play(325);
   }
@@ -77,7 +78,8 @@ const bathToys = (() => {
     // Offset contact steers the toy. A glancing push banks off the side.
     s.vx = (s.x-s.hand)*3.8 - s.x*.32;
     s.speed = .53 + .2 * Math.min(1,(s.z-.72)/.28);
-    s.spin = clamp(s.spin * .35 + (s.x - s.hand) * 16 + (Math.sign(s.vx) || 1) * 2.4, -9, 9);
+    s.facing = Math.abs(s.vx) > .08 ? (s.vx >= 0 ? 1 : -1) : -s.facing;
+    s.bob = .55;
     ring(s.x,s.z);
     play([430,890,1540][s.toy]);
   }
@@ -113,15 +115,17 @@ const bathToys = (() => {
     s.hand = clamp(s.hand+direction*dt*1.65,-1,1);
     const approaching = s.phase === "outgoing" || s.phase === "returning";
     s.kat += ((approaching ? s.x : 0)-s.kat)*Math.min(1,dt*5);
-    s.yaw += s.spin * dt;
-    s.spin *= Math.pow(.42, dt);
+    s.bob = Math.max(0, s.bob - dt * 2.2);
+    const turnStep = Math.min(1, dt * 11);
+    s.turn += (s.facing - s.turn) * turnStep;
     if (s.phase === "returning" && s.age>.52) return serve();
     if (s.phase !== "incoming" && s.phase !== "outgoing") return;
     s.x += s.vx*dt;
     if (Math.abs(s.x)>.95) {
       s.x = Math.sign(s.x)*.95;
       s.vx *= -.81;
-      s.spin = clamp(-s.spin * .7 + Math.sign(s.vx) * 3.4, -9, 9);
+      s.facing = s.vx >= 0 ? 1 : -1;
+      s.bob = .45;
       ring(s.x,s.z);
     }
     if (s.phase === "incoming") {
@@ -233,22 +237,66 @@ const bathToys = (() => {
     } else {
       const [x,y] = project(s.x,s.z);
       const size = (s.toy===0?78:72)*(1+s.z*.87);
-      const yawAngle = s.yaw + (s.phase === "ready" ? .25 * Math.sin(s.clock * 1.4) : 0);
-      const cosYaw = Math.cos(yawAngle);
-      const turnX = (cosYaw >= 0 ? 1 : -1) * (.28 + .72 * Math.abs(cosYaw));
-      const tilt = .065 * Math.sin(s.clock * 3.2) + .09 * Math.sin(yawAngle) + .05 * s.vx;
+      const absTurn = Math.abs(s.turn);
+      const turnSign = s.turn >= 0 ? 1 : -1;
+      // Keep bulky 3D silhouette during quick turn (never paper-thin) + gentle squash-and-stretch bob
+      const scaleX = turnSign * (.64 + .36 * absTurn);
+      const bobWave = Math.sin(s.clock * 4.2) * 2.2 + Math.sin(s.bob * Math.PI * 2) * s.bob * 5;
+      const scaleY = 1 + (1 - absTurn) * .08 - Math.sin(s.clock * 4.2) * .018;
+      const tilt = .085 * Math.sin(s.clock * 3.1) + .09 * s.vx + (1 - absTurn) * .07 * turnSign;
+      const toyY = y + bobWave + 4;
+
+      // Soft contact shadow on water surface (shifted slightly left away from sunlit right window)
       ctx.save();
-      ctx.translate(x,y);
-      ctx.scale(turnX,-.32);
-      ctx.globalAlpha = .21;
-      toy(s.toy,0,1,size);
+      const shadowGrad = ctx.createRadialGradient(x - size * .06, y + 3, size * .08, x - size * .06, y + 3, size * .56);
+      shadowGrad.addColorStop(0, "rgba(4, 24, 30, 0.42)");
+      shadowGrad.addColorStop(0.65, "rgba(6, 36, 44, 0.18)");
+      shadowGrad.addColorStop(1, "rgba(6, 36, 44, 0)");
+      ctx.fillStyle = shadowGrad;
+      ctx.beginPath();
+      ctx.ellipse(x - size * .06, y + 3, size * .56, size * .16, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
-      ripple(x,y,size*.56,.68);
+
+      // Water reflection
       ctx.save();
-      ctx.translate(x,y+Math.sin(s.clock*4)*2);
+      ctx.translate(x, y + 2);
+      ctx.scale(scaleX, -.30);
+      ctx.globalAlpha = .20;
+      toy(s.toy, 0, 1, size);
+      ctx.restore();
+
+      // Ripple ring under toy
+      ripple(x, y + 1, size * (.54 + .04 * Math.sin(s.clock * 3.6)), .68);
+
+      // Toy body clipped slightly at the waterline so it sits IN the water with volume
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x - size, y - size * 1.5, size * 2, size * 1.5 + 3);
+      ctx.clip();
+      ctx.translate(x, toyY);
       ctx.rotate(tilt);
-      ctx.scale(turnX,1);
-      toy(s.toy,0,4,size);
+      ctx.scale(scaleX, scaleY);
+      toy(s.toy, 0, 5, size);
+      // Warm rim highlight on the sunlit window side (right) for subtle 3D rounding
+      const hlGrad = ctx.createRadialGradient(size * .22 * turnSign, -size * .48, size * .04, size * .16 * turnSign, -size * .42, size * .42);
+      hlGrad.addColorStop(0, "rgba(255, 248, 210, 0.24)");
+      hlGrad.addColorStop(1, "rgba(255, 248, 210, 0)");
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = hlGrad;
+      ctx.beginPath();
+      ctx.ellipse(size * .14 * turnSign, -size * .42, size * .34, size * .28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle bright foam waterline hugging the base of the floating toy
+      ctx.save();
+      ctx.globalAlpha = .52;
+      ctx.strokeStyle = "#e6ffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(x, y + 2, size * .40 * Math.abs(scaleX), size * .09, 0, .15 * Math.PI, .85 * Math.PI);
+      ctx.stroke();
       ctx.restore();
       ctx.drawImage(art.hands,640+s.hand*478-161,543-55*Math.sin(Math.PI*s.push/.27),322,322);
       panel(20,18,198,54,"‹  "+w[s.toy]+"   1–3");
