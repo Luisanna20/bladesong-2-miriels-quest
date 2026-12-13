@@ -7670,7 +7670,8 @@ function endingCreditsLines() {
     { text: "MIRIEL'S QUEST", size: 28, color: "#f7efd5", gap: 92 },
     { text: t("endingCreditsHome"), size: 20, color: "#bfe8a2", gap: 100 },
     { text: t("creditIdea"), size: 19, color: "#fff0b8", gap: 58 },
-    { text: t("creditTech"), size: 19, color: "#fff0b8", gap: 76 },
+    { text: t("creditTech"), size: 19, color: "#fff0b8", gap: 58 },
+    { text: t("creditConsult"), size: 19, color: "#fff0b8", gap: 76 },
     { text: t("creditBasedOn"), size: 18, color: "#e5d8b5", gap: 108 },
     { text: "MIRIEL • KATARINA • LOTANARI • GRIMGOLD", size: 20, color: "#d8efa7", gap: 76 },
     { text: t("endingCreditsFlaky"), size: 21, color: "#f1c75f", gap: 124 },
@@ -14694,7 +14695,8 @@ function drawCredits() {
   drawPixelText(t("madeBy"), x + 48, y + 270, 18, "#f8e8bf", "left");
   drawWrappedText(t("creditIdea"), x + 48, y + 316, 720, 24, 17, "#fff0b8", "left");
   drawWrappedText(t("creditTech"), x + 48, y + 350, 720, 24, 17, "#fff0b8", "left");
-  drawWrappedText(t("creditBasedOn"), x + 48, y + 420, 720, 24, 17, "#fff0b8", "left");
+  drawWrappedText(t("creditConsult"), x + 48, y + 384, 720, 24, 17, "#fff0b8", "left");
+  drawWrappedText(t("creditBasedOn"), x + 48, y + 440, 720, 24, 17, "#fff0b8", "left");
 
   drawSmallButton(x + 48, y + 500, 180, 50, t("back"), true);
   uiRects.push({ type: "back", x: x + 48, y: y + 500, w: 180, h: 50 });
