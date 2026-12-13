@@ -14,6 +14,17 @@ const bathToys = (() => {
       "Line up your hands  ·  Click or press Space to push","Push!","Again?  ·  Click or press Space","Mouse or A / D","Loading…"],
   };
   const art = {};
+  let secretKatarina = null;
+  function getKatarinaArt() {
+    if (typeof bath !== "undefined" && bath.secretMode) {
+      if (!secretKatarina) {
+        secretKatarina = new Image();
+        secretKatarina.src = "./assets/bathroom/secret-katarina.webp";
+      }
+      if (imageReady(secretKatarina)) return secretKatarina;
+    }
+    return art.katarina;
+  }
   const keys = new Set();
   const sprites = [[66,0,606,704],[805,96,545,570],[1435,120,692,551]];
   const toys = [{speed:.43},{speed:.48},{speed:.52}];
@@ -26,6 +37,10 @@ const bathToys = (() => {
       art.katarina.src = "./assets/bathroom/katarina.webp";
       art.toys.src = "./assets/bathroom/toys.webp";
     }
+    if (typeof bath !== "undefined" && bath.secretMode && !secretKatarina) {
+      secretKatarina = new Image();
+      secretKatarina.src = "./assets/bathroom/secret-katarina.webp";
+    }
     keys.clear();
     play = sound;
     s = {foam,clock:0,age:0,phase:"choose",toy:1,returns:0,best:0,paused:false,
@@ -35,6 +50,10 @@ const bathToys = (() => {
   }
   function ready() { return Object.values(art).every(imageReady); }
   function exit() {
+    if (typeof bath !== "undefined" && bath.secretMode && !secretKatarina) {
+      secretKatarina = new Image();
+      secretKatarina.src = "./assets/bathroom/secret-katarina.webp";
+    }
     keys.clear();
     state.screen = "home";
     state.sceneFade = .48;
@@ -202,7 +221,8 @@ const bathToys = (() => {
     const kx = 640 + 155*s.kat;
     const pose = s.reach>0 ? 2 : s.laugh>0 ? 3 : s.clock%4.4>4.26 ? 1 : 0;
     const ky = 444+Math.sin(s.clock*2.3)*2;
-    ctx.drawImage(art.katarina,pose%2?614:95,pose>=2?646:8,500,615,kx-136,ky-334,272,334);
+    const katArt = getKatarinaArt();
+    ctx.drawImage(katArt,pose%2?614:95,pose>=2?646:8,500,615,kx-136,ky-334,272,334);
     // Cover the sprite cutoff with a moving strip of the same water.
     ctx.save();
     for (const offset of [0,6]) {

@@ -23,6 +23,8 @@ const bath = (() => {
     filling: ["Filling…","Ванна наполняется…","Ванна наповнюється…"],
     foaming: ["Bubbles rising…","Поднимается пена…","Підіймається піна…"],
     draining: ["Draining…","Вода уходит…","Вода стікає…"],
+    bathLakeOn: ["Lake swimsuits unlocked","Купальники с озера включены","Купальники з озера увімкнено"],
+    bathLakeOff: ["Standard swimsuits restored","Обычные купальники возвращены","Звичайні купальники повернено"],
   };
   for (const [key, labels] of Object.entries(words)) {
     ["en","ru","uk"].forEach((lang,i) => { window.i18n[lang][key] = labels[i]; });
@@ -40,15 +42,64 @@ const bath = (() => {
     [229,876],[670,876],[1116,876],[1558,876],
   ];
   faces.src = "./assets/bathroom/faces.webp";
+  const secretSwim = new Image(), secretIdle = new Image(), secretSideWalk = new Image();
+  let secretLoaded = false, secretMode = false;
+  function loadSecretArt() {
+    if (secretLoaded) return;
+    secretLoaded = true;
+    secretSwim.src = "./assets/bathroom/secret-swim.webp";
+    secretIdle.src = "./assets/bathroom/secret-swim-idle.webp";
+    secretSideWalk.src = "./assets/bathroom/secret-swim-side.webp";
+  }
+  try {
+    if (window.localStorage && localStorage.getItem("bladesong2_lake_mode") === "1") {
+      secretMode = true;
+      loadSecretArt();
+    }
+  } catch {}
+  function setSecretMode(enabled, notify = false) {
+    secretMode = Boolean(enabled);
+    if (secretMode) loadSecretArt();
+    try {
+      if (window.localStorage) localStorage.setItem("bladesong2_lake_mode", secretMode ? "1" : "0");
+    } catch {}
+    if (notify) {
+      tick(secretMode ? 660 : 420);
+      setTimeout(() => tick(secretMode ? 880 : 310), 110);
+      if (typeof state !== "undefined" && state.screen === "home" && typeof showHomeMessage === "function") {
+        showHomeMessage(secretMode ? "bathLakeOn" : "bathLakeOff");
+      }
+    }
+  }
+  const secretSeq = ["KeyL", "KeyA", "KeyK", "KeyE"];
+  let secretPos = 0;
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("keydown", (event) => {
+      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.code === secretSeq[secretPos]) {
+        secretPos++;
+        if (secretPos === secretSeq.length) {
+          secretPos = 0;
+          setSecretMode(!secretMode, true);
+        }
+      } else {
+        secretPos = event.code === secretSeq[0] ? 1 : 0;
+      }
+    });
+  }
+  const activeSwim = () => (secretMode && imageReady(secretSwim) ? secretSwim : swim);
+  const activeIdle = () => (secretMode && imageReady(secretIdle) ? secretIdle : idle);
+  const activeSideWalk = () => (secretMode && imageReady(secretSideWalk) ? secretSideWalk : sideWalk);
   const durations = { filling: 6, foaming: 2, draining: 4 };
   const next = { filling: "filled", foaming: "foamed", draining: "empty" };
   const inside = id => id === "bathroom" || id === "privy";
   let phase, elapsed, time, pair, bubbles, sound, loop, lastSound;
   const api = {
     inside, walkable, reset, update, syncSound, interaction, handleKey, activate, allowExit,
-    drawRoom, drawDoor, drawPlayer, drawHud,
+    drawRoom, drawDoor, drawPlayer, drawHud, setSecretMode,
     get seated() { return phase === "bathing"; },
     get phase() { return phase; },
+    get secretMode() { return secretMode; },
   };
   function reset() {
     stopLoop();
@@ -200,7 +251,7 @@ const bath = (() => {
     ctx.translate(579 + offset * .98, 138 + distance * .16);
     ctx.scale(scale,scale);
     ctx.translate(0,150);
-    if (api.swimsuit && imageReady(swim)) {
+    if (api.swimsuit && imageReady(activeSwim())) {
       // The front and back poses lift opposite screen-side hands.
       if (player.dir === "up" || player.dir === "down") ctx.scale(-1,1);
       drawSwimPose(opposite[player.dir] || player.dir);
@@ -412,17 +463,19 @@ const bath = (() => {
     const pose = gesture < .15 ? 1 : gesture < .31 ? 2 : gesture < .83 ? 3
       : gesture < .99 ? 2 : gesture < 1.14 ? 1 : 0;
     const closing = row !== 2 && blink > 3.27 && blink < 3.42;
-    const sheet = imageReady(idle) && (pose || closing) ? idle : swim;
+    const curSwim = activeSwim();
+    const curIdle = activeIdle();
+    const sheet = imageReady(curIdle) && (pose || closing) ? curIdle : curSwim;
     const centre = [148,391,633,876][pose];
     // Keep the same arm raised in the rear view.
     if (row === 2 && pose === 1) ctx.scale(-1,1);
     const lift = .85 * (1 - Math.cos(seconds * 1.8));
     // Split below the fingertips so resting hands disappear when the arm lifts.
     ctx.drawImage(sheet,centre-116,cy,232,294,-39,-150-lift,78,99+lift);
-    ctx.drawImage(swim,32,cy+294,232,161,-39,-51,78,54);
+    ctx.drawImage(curSwim,32,cy+294,232,161,-39,-51,78,54);
   }
   function drawPlayer() {
-    if (api.seated || !imageReady(swim)) return;
+    if (api.seated || !imageReady(activeSwim())) return;
     ctx.save();
     ctx.translate(Math.round(player.x-camera.x),Math.round(player.y-camera.y));
     oval(0,-2,24,6,"#07100a55");
@@ -430,6 +483,8 @@ const bath = (() => {
     ctx.restore();
   }
   function drawSwimPose(dir) {
+    const curSwim = activeSwim();
+    const curSideWalk = activeSideWalk();
     const row = dir === "up" ? 2 : dir === "down" ? 0 : 1;
     const frame = player.moveClock > 0 ? Math.floor(player.moveClock*8)%4 : 0;
     const cx = [148,391,633,875][frame];
@@ -438,12 +493,12 @@ const bath = (() => {
     ctx.imageSmoothingEnabled = true;
     if (player.moveClock === 0) {
       drawSwimIdle(row, cy);
-    } else if (row === 1 && imageReady(sideWalk)) {
+    } else if (row === 1 && imageReady(curSideWalk)) {
       const step = Math.floor(player.moveClock * PLAYER_SPEED / 17) % sideFrames.length;
       const [anchor,foot] = sideFrames[step];
-      ctx.drawImage(sideWalk,anchor-132,foot-432,264,438,-46,-151,92,153);
+      ctx.drawImage(curSideWalk,anchor-132,foot-432,264,438,-46,-151,92,153);
     } else {
-      ctx.drawImage(swim,cx-116,cy,232,455,-39,-150,78,153);
+      ctx.drawImage(curSwim,cx-116,cy,232,455,-39,-150,78,153);
     }
   }
   function drawHud() {

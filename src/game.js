@@ -1343,6 +1343,48 @@ const homeLocations = {
     imageKey: "bedroom",
     walkMask: "bedroom",
     start: { x: 860, y: 560, dir: "down" },
+    overlays: [
+      {
+        cutout: true,
+        polygon: [340, 710, 400, 710, 400, 816, 340, 816],
+        depthLine: [[340, 780], [400, 780]],
+      },
+      {
+        cutout: true,
+        polygon: [410, 712, 434, 712, 444, 692, 480, 692, 492, 712, 550, 712, 550, 816, 410, 816],
+        depthLine: [[410, 780], [550, 780]],
+      },
+      {
+        cutout: true,
+        polygon: [562, 720, 582, 720, 586, 715, 606, 715, 610, 720, 626, 720, 626, 816, 562, 816],
+        depthLine: [[562, 780], [626, 780]],
+      },
+      {
+        cutout: true,
+        polygon: [661, 755, 752, 755, 752, 826, 661, 826],
+        depthLine: [[661, 805], [752, 805]],
+      },
+      {
+        cutout: true,
+        polygon: [948, 612, 954, 602, 972, 602, 978, 612, 978, 626, 1184, 626, 1188, 616, 1208, 616, 1212, 626, 1316, 626, 1352, 656, 1352, 690, 948, 690],
+        depthLine: [[948, 652], [1352, 652]],
+      },
+      {
+        cutout: true,
+        polygon: [1244, 426, 1258, 426, 1260, 478, 1278, 478, 1278, 546, 1244, 546],
+        depthLine: [[1244, 542], [1278, 542]],
+      },
+      {
+        cutout: true,
+        polygon: [1278, 396, 1396, 396, 1396, 570, 1278, 570],
+        depthLine: [[1278, 565], [1396, 565]],
+      },
+      {
+        cutout: true,
+        polygon: [1336, 546, 1362, 520, 1392, 526, 1412, 558, 1404, 628, 1344, 628, 1332, 574],
+        depthLine: [[1332, 622], [1412, 622]],
+      },
+    ],
     exits: [
       { id: "stairs", labelKey: "homeExitBedroomToHall", x: 1000, y: 600, target: "hall", spawn: { x: 1060, y: 525, dir: "down" } },
     ],
@@ -1364,7 +1406,46 @@ const homeLocations = {
     walkMask: "hall",
     start: { x: 1060, y: 525, dir: "down" },
     overlays: [
-      { imageKey: "hallArmchair", depthY: 445 },
+      { imageKey: "hallArmchair", depthY: 438 },
+      {
+        cutout: true,
+        polygon: [296, 366, 308, 348, 336, 348, 346, 366, 396, 366, 396, 442, 290, 442],
+        depthLine: [[290, 425], [396, 425]],
+      },
+      {
+        cutout: true,
+        polygon: [282, 442, 396, 442, 396, 536, 276, 536],
+        depthLine: [[276, 528], [396, 528]],
+      },
+      {
+        cutout: true,
+        polygon: [274, 536, 396, 536, 396, 610, 372, 610, 366, 638, 306, 638, 300, 616, 274, 616],
+        depthLine: [[274, 614], [306, 638], [366, 638], [396, 614]],
+      },
+      {
+        cutout: true,
+        polygon: [
+          468, 439, 497, 439, 500, 431, 510, 431,
+          513, 421, 519, 421, 522, 431, 532, 431,
+          535, 439, 582, 439, 582, 556, 468, 556,
+        ],
+        depthLine: [[468, 550], [582, 550]],
+      },
+      {
+        cutout: true,
+        playerSilhouetteAlpha: 0.32,
+        polygon: [
+          140, 728, 192, 728, 196, 738, 408, 738,
+          410, 676, 420, 668, 446, 668, 456, 676, 456, 688,
+          660, 688, 660, 676, 670, 668, 696, 668, 706, 676, 706, 688,
+          742, 688, 764, 688, 776, 680, 802, 672, 836, 672, 862, 680, 874, 688, 896, 688,
+          936, 688, 936, 676, 946, 668, 972, 668, 982, 676, 982, 688,
+          1224, 688, 1224, 676, 1234, 668, 1260, 668, 1270, 676, 1270, 738,
+          1478, 738, 1482, 728, 1535, 728,
+          1535, HOME_MAP_H, 140, HOME_MAP_H,
+        ],
+        depthLine: [[140, HOME_MAP_H + 1], [1535, HOME_MAP_H + 1]],
+      },
     ],
     exits: [
       { id: "upstairs", labelKey: "homeExitHallToBedroom", x: 1060, y: 525, target: "bedroom", spawn: { x: 1000, y: 600, dir: "up" } },
@@ -1379,7 +1460,60 @@ const homeLocations = {
     walkMask: "kitchen",
     start: { x: 835, y: 760, dir: "up" },
     overlays: [
-      { imageKey: "kitchenTable", depthY: 602 },
+      // Center table body + lavender bouquet
+      {
+        cutout: true,
+        polygon: [
+          720, 446, 902, 446, 908, 434, 922, 430, 938, 434, 944, 446,
+          974, 446, 974, 660, 720, 660,
+        ],
+        depthLine: [[720, 652], [974, 652]],
+      },
+      // Left upper chair (sorted at its own Y so it never cuts Miriel's head when standing by the lower chair)
+      {
+        cutout: true,
+        polygon: [658, 478, 672, 478, 676, 500, 720, 500, 720, 552, 658, 552],
+        depthLine: [[658, 548], [720, 548]],
+      },
+      // Left lower chair
+      {
+        cutout: true,
+        polygon: [658, 552, 720, 552, 720, 648, 658, 648],
+        depthLine: [[658, 644], [720, 644]],
+      },
+      // Right bench upper half
+      {
+        cutout: true,
+        polygon: [974, 488, 1034, 488, 1034, 560, 974, 560],
+        depthLine: [[974, 556], [1034, 556]],
+      },
+      // Right bench lower half
+      {
+        cutout: true,
+        polygon: [974, 560, 1034, 560, 1034, 648, 974, 648],
+        depthLine: [[974, 644], [1034, 644]],
+      },
+      {
+        cutout: true,
+        playerSilhouetteAlpha: 0.32,
+        polygon: [
+          220, 760, 254, 760, 258, 766, 428, 766,
+          428, 718, 436, 708, 462, 708, 470, 718, 470, 728,
+          696, 728, 696, 712, 704, 702, 732, 702, 740, 712,
+          740, HOME_MAP_H, 220, HOME_MAP_H,
+        ],
+        depthLine: [[220, HOME_MAP_H + 1], [740, HOME_MAP_H + 1]],
+      },
+      {
+        cutout: true,
+        playerSilhouetteAlpha: 0.32,
+        polygon: [
+          928, HOME_MAP_H, 928, 712, 936, 702, 964, 702, 972, 712, 972, 728,
+          1184, 728, 1184, 718, 1192, 708, 1220, 708, 1228, 718, 1228, 766,
+          1400, 766, 1404, 760, 1440, 760, 1440, HOME_MAP_H,
+        ],
+        depthLine: [[928, HOME_MAP_H + 1], [1440, HOME_MAP_H + 1]],
+      },
     ],
     exits: [
       { id: "garden", labelKey: "homeExitKitchenToGarden", x: 390, y: 370, target: "garden", spawn: { x: 320, y: 650, dir: "right" } },
@@ -1392,7 +1526,7 @@ const homeLocations = {
     walkMask: "garden",
     start: { x: 320, y: 650, dir: "right" },
     overlays: [
-      { imageKey: "gardenForegroundTrees", depthY: HOME_MAP_H + 1 },
+      { imageKey: "gardenForegroundTrees", depthY: HOME_MAP_H + 1, playerSilhouetteAlpha: 0.34 },
     ],
     exits: [
       { id: "kitchen", labelKey: "homeExitGardenToKitchen", x: 320, y: 650, target: "kitchen", spawn: { x: 390, y: 410, dir: "down" } },
@@ -1978,6 +2112,8 @@ const homeWalkMasks = window.homeWalkMasks || {};
 const hudImages = {
   heartFull: new Image(),
   heartBroken: new Image(),
+  noteParchment: new Image(),
+  droppedLetter: new Image(),
 };
 const skillImages = {
   powerShot: new Image(),
@@ -2064,6 +2200,8 @@ function startGameAssetPreload() {
   mapImage.src = "./assets/maps/forest-clearing-fresh-concept-v2.webp";
   hudImages.heartFull.src = "./assets/ui/hud/heart-full.webp";
 hudImages.heartBroken.src = "./assets/ui/hud/heart-broken.webp";
+  hudImages.noteParchment.src = "./assets/ui/note-parchment.webp";
+  hudImages.droppedLetter.src = "./assets/ui/dropped-letter.webp";
 skillImages.powerShot.src = "./assets/ui/skills/power-shot-skill.webp";
 skillImages.fireArrow.src = "./assets/ui/skills/fire-arrow-skill.webp";
 skillImages.lightArrow.src = "./assets/ui/skills/light-arrow-skill.webp";
@@ -2887,6 +3025,8 @@ function updateHome(dt, idleDt = dt) {
   }
 
   if (state.homeDialogueNode) {
+    player.homeVelX = 0;
+    player.homeVelY = 0;
     player.moveClock = 0;
     player.idleClock = 0;
     if (state.homeMessageTime > 0) {
@@ -2901,10 +3041,29 @@ function updateHome(dt, idleDt = dt) {
   const length = Math.hypot(dx, dy) || 1;
   const moving = dx !== 0 || dy !== 0;
 
+  const targetVx = moving ? (dx / length) * PLAYER_SPEED : 0;
+  const targetVy = moving ? (dy / length) * PLAYER_SPEED : 0;
+  const blendRate = moving ? 26 : 22;
+  const blend = 1 - Math.exp(-Math.min(dt, 0.05) * blendRate);
+  player.homeVelX = (player.homeVelX || 0) + (targetVx - (player.homeVelX || 0)) * blend;
+  player.homeVelY = (player.homeVelY || 0) + (targetVy - (player.homeVelY || 0)) * blend;
+  if (!moving && Math.hypot(player.homeVelX, player.homeVelY) < 6) {
+    player.homeVelX = 0;
+    player.homeVelY = 0;
+  }
+
+  const velSpeed = Math.hypot(player.homeVelX, player.homeVelY);
+  if (velSpeed > 0.1) {
+    const moved = moveHomePlayer(player.homeVelX * dt, player.homeVelY * dt);
+    if (!moved && !moving) {
+      player.homeVelX = 0;
+      player.homeVelY = 0;
+    }
+  }
+
   if (moving) {
     const nx = dx / length;
     const ny = dy / length;
-    moveHomePlayer(nx * PLAYER_SPEED * dt, ny * PLAYER_SPEED * dt);
     player.moveClock += dt;
     player.idleClock = 0;
     setPlayerDirection(nx, ny);
@@ -2934,21 +3093,93 @@ function updateHome(dt, idleDt = dt) {
   updateHomeCamera();
 }
 
-function moveHomePlayer(dx, dy) {
-  const nextX = clamp(player.x + dx, 38, HOME_MAP_W - 38);
-  const nextY = clamp(player.y + dy, 88, HOME_MAP_H - 42);
+const HOME_NAV_CELL = 4;
+const HOME_NAV_SLIDE_ANGLES = [12, -12, 24, -24, 36, -36, 48, -48, 60, -60, 72, -72, 82, -82]
+  .map((deg) => (deg * Math.PI) / 180);
+const homeNavFieldCache = new Map();
 
-  if (isHomeWalkablePoint(nextX, nextY)) {
-    player.x = nextX;
-    player.y = nextY;
-    return;
+function getHomeWalkNavField(locationId) {
+  if (bath.inside(locationId)) return null;
+  const location = homeLocations[locationId] || homeLocations.bedroom;
+  if (!location?.walkMask) return null;
+  const mask = homeWalkMasks[location.walkMask];
+  if (!mask) return null;
+
+  const cached = homeNavFieldCache.get(locationId);
+  if (cached && cached.mask === mask) return cached;
+
+  const cols = Math.ceil(mask.width / HOME_NAV_CELL);
+  const rows = Math.ceil(mask.height / HOME_NAV_CELL);
+  const size = cols * rows;
+  const inside = new Uint8Array(size);
+  const dist = new Float32Array(size);
+  const INF = 1e6;
+
+  for (let gy = 0; gy < rows; gy += 1) {
+    const wy = gy * HOME_NAV_CELL + HOME_NAV_CELL * 0.5;
+    for (let gx = 0; gx < cols; gx += 1) {
+      const wx = gx * HOME_NAV_CELL + HOME_NAV_CELL * 0.5;
+      const idx = gy * cols + gx;
+      const ok = isHomeWalkablePoint(wx, wy, locationId);
+      inside[idx] = ok ? 1 : 0;
+      dist[idx] = ok ? INF : 0;
+    }
   }
 
-  if (isHomeWalkablePoint(nextX, player.y)) player.x = nextX;
-  if (isHomeWalkablePoint(player.x, nextY)) player.y = nextY;
+  // Two-pass Chamfer distance transform (distance in cells to nearest blocked cell).
+  const DIAG = 1.41421356;
+  for (let gy = 0; gy < rows; gy += 1) {
+    for (let gx = 0; gx < cols; gx += 1) {
+      const idx = gy * cols + gx;
+      let d = dist[idx];
+      if (d === 0) continue;
+      if (gx > 0) d = Math.min(d, dist[idx - 1] + 1);
+      if (gy > 0) {
+        const up = idx - cols;
+        d = Math.min(d, dist[up] + 1);
+        if (gx > 0) d = Math.min(d, dist[up - 1] + DIAG);
+        if (gx + 1 < cols) d = Math.min(d, dist[up + 1] + DIAG);
+      }
+      dist[idx] = d;
+    }
+  }
+  for (let gy = rows - 1; gy >= 0; gy -= 1) {
+    for (let gx = cols - 1; gx >= 0; gx -= 1) {
+      const idx = gy * cols + gx;
+      let d = dist[idx];
+      if (d === 0) continue;
+      if (gx + 1 < cols) d = Math.min(d, dist[idx + 1] + 1);
+      if (gy + 1 < rows) {
+        const dn = idx + cols;
+        d = Math.min(d, dist[dn] + 1);
+        if (gx > 0) d = Math.min(d, dist[dn - 1] + DIAG);
+        if (gx + 1 < cols) d = Math.min(d, dist[dn + 1] + DIAG);
+      }
+      dist[idx] = d;
+    }
+  }
+
+  const field = { mask, cols, rows, dist };
+  homeNavFieldCache.set(locationId, field);
+  return field;
 }
 
-function moveHomeActor(actor, dx, dy, locationId = state.homeLocation) {
+function sampleHomeWalkNormal(field, x, y) {
+  if (!field) return null;
+  const gx = clamp(Math.floor(x / HOME_NAV_CELL), 1, field.cols - 2);
+  const gy = clamp(Math.floor(y / HOME_NAV_CELL), 1, field.rows - 2);
+  const idx = gy * field.cols + gx;
+  const nx = field.dist[idx + 1] - field.dist[idx - 1];
+  const ny = field.dist[idx + field.cols] - field.dist[idx - field.cols];
+  const len = Math.hypot(nx, ny);
+  if (len < 0.01) return null;
+  return { x: nx / len, y: ny / len };
+}
+
+function moveHomeActorWithSoftSlide(actor, dx, dy, locationId = state.homeLocation) {
+  const stepLen = Math.hypot(dx, dy);
+  if (stepLen < 0.0001) return false;
+
   const nextX = clamp(actor.x + dx, 38, HOME_MAP_W - 38);
   const nextY = clamp(actor.y + dy, 88, HOME_MAP_H - 42);
 
@@ -2958,6 +3189,57 @@ function moveHomeActor(actor, dx, dy, locationId = state.homeLocation) {
     return true;
   }
 
+  // 1. Project movement onto the smooth wall tangent from the SDF normal.
+  const field = getHomeWalkNavField(locationId);
+  const normal = sampleHomeWalkNormal(field, actor.x, actor.y)
+    || sampleHomeWalkNormal(field, nextX, nextY);
+  if (normal) {
+    const intoWall = dx * normal.x + dy * normal.y;
+    if (intoWall < 0) {
+      let tx = dx - intoWall * normal.x;
+      let ty = dy - intoWall * normal.y;
+      const tLen = Math.hypot(tx, ty);
+      if (tLen > 0.05) {
+        // Preserve smooth sliding speed along curves/diagonals.
+        const slideScale = Math.min(1.0, (stepLen * 0.92) / tLen);
+        tx *= slideScale;
+        ty *= slideScale;
+        const sx = clamp(actor.x + tx, 38, HOME_MAP_W - 38);
+        const sy = clamp(actor.y + ty, 88, HOME_MAP_H - 42);
+        if (isHomeWalkablePoint(sx, sy, locationId)) {
+          actor.x = sx;
+          actor.y = sy;
+          return true;
+        }
+        // Slight inward nudge along normal to glide cleanly around rounded furniture corners.
+        const nudgedX = clamp(sx + normal.x * 1.2, 38, HOME_MAP_W - 38);
+        const nudgedY = clamp(sy + normal.y * 1.2, 88, HOME_MAP_H - 42);
+        if (isHomeWalkablePoint(nudgedX, nudgedY, locationId)) {
+          actor.x = nudgedX;
+          actor.y = nudgedY;
+          return true;
+        }
+      }
+    }
+  }
+
+  // 2. Fan-angle corner steering so the character flows around tight corners smoothly.
+  for (const angle of HOME_NAV_SLIDE_ANGLES) {
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    const retain = Math.max(0.45, Math.cos(angle * 0.55));
+    const rx = (dx * c - dy * s) * retain;
+    const ry = (dx * s + dy * c) * retain;
+    const cx = clamp(actor.x + rx, 38, HOME_MAP_W - 38);
+    const cy = clamp(actor.y + ry, 88, HOME_MAP_H - 42);
+    if (isHomeWalkablePoint(cx, cy, locationId)) {
+      actor.x = cx;
+      actor.y = cy;
+      return true;
+    }
+  }
+
+  // 3. Classic axis-separated fallback for tight horizontal/vertical slots.
   let moved = false;
   if (isHomeWalkablePoint(nextX, actor.y, locationId)) {
     actor.x = nextX;
@@ -2968,6 +3250,14 @@ function moveHomeActor(actor, dx, dy, locationId = state.homeLocation) {
     moved = true;
   }
   return moved;
+}
+
+function moveHomePlayer(dx, dy) {
+  return moveHomeActorWithSoftSlide(player, dx, dy, state.homeLocation);
+}
+
+function moveHomeActor(actor, dx, dy, locationId = state.homeLocation) {
+  return moveHomeActorWithSoftSlide(actor, dx, dy, locationId);
 }
 
 function isHomeWalkablePoint(x, y, locationId = state.homeLocation) {
@@ -3693,22 +3983,44 @@ function takeTravelGear() {
 }
 
 function movePlayer(dx, dy) {
+  const stepLen = Math.hypot(dx, dy);
+  if (stepLen < 0.0001) return;
+
   const mapW = currentCombatMapWidth();
   const mapH = currentCombatMapHeight();
+  const tunnelRoomIndex = currentTunnelRoomIndex();
+  const canStepTo = (x, y) => {
+    if (tunnelRoomIndex >= 0 && !state.tunnelRoomsCleared[tunnelRoomIndex] && x > 1545) return false;
+    if (isCastleThresholdCombat() && state.castleThresholdDoorClosed && x < 150) return false;
+    return isWalkablePoint(x, y);
+  };
+
   const nextX = clamp(player.x + dx, 24, mapW - 24);
   const nextY = clamp(player.y + dy, 24, mapH - 24);
-  const tunnelRoomIndex = currentTunnelRoomIndex();
-  if (tunnelRoomIndex >= 0 && !state.tunnelRoomsCleared[tunnelRoomIndex] && nextX > 1545) return;
-  if (isCastleThresholdCombat() && state.castleThresholdDoorClosed && nextX < 150) return;
-
-  if (isWalkablePoint(nextX, nextY)) {
+  if (canStepTo(nextX, nextY)) {
     player.x = nextX;
     player.y = nextY;
     return;
   }
 
-  if (isWalkablePoint(nextX, player.y)) player.x = nextX;
-  if (isWalkablePoint(player.x, nextY)) player.y = nextY;
+  // Smooth angled wall-sliding along isometric houses, fences, and curved masks.
+  for (const angle of HOME_NAV_SLIDE_ANGLES) {
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    const retain = Math.max(0.5, Math.cos(angle * 0.55));
+    const rx = (dx * c - dy * s) * retain;
+    const ry = (dx * s + dy * c) * retain;
+    const cx = clamp(player.x + rx, 24, mapW - 24);
+    const cy = clamp(player.y + ry, 24, mapH - 24);
+    if (canStepTo(cx, cy)) {
+      player.x = cx;
+      player.y = cy;
+      return;
+    }
+  }
+
+  if (canStepTo(nextX, player.y)) player.x = nextX;
+  if (canStepTo(player.x, nextY)) player.y = nextY;
 }
 
 function updateArrows(dt) {
@@ -8982,6 +9294,12 @@ function drawAlternatingHomeLayer(image, time, speed) {
   if (Math.floor(time * speed) % 2 === 0) return;
 
   ctx.drawImage(image, -Math.round(camera.x), -Math.round(camera.y), HOME_MAP_W, HOME_MAP_H);
+  if (overlay.playerSilhouetteAlpha && state.screen === "home" && !state.gardenBenchId) {
+    ctx.save();
+    ctx.globalAlpha = overlay.playerSilhouetteAlpha;
+    drawHomePlayer(time, true);
+    ctx.restore();
+  }
 }
 
 function drawHomeQuestItems(time) {
@@ -9130,20 +9448,28 @@ function drawDroppedLetter(worldX, worldY, time) {
 
   ctx.save();
   ctx.translate(x, y + bob);
-  ctx.rotate(-0.08);
-  ctx.globalAlpha = 0.34;
-  drawPixelEllipse(-22, 7, 44, 14, "#120d08");
+  ctx.globalAlpha = 0.38;
+  drawPixelEllipse(-24, 9, 48, 15, "#120d08");
   ctx.globalAlpha = 1;
-  ctx.fillStyle = "#d9c28a";
-  ctx.fillRect(-18, -12, 36, 24);
-  ctx.fillStyle = "#f0dfad";
-  ctx.fillRect(-15, -9, 30, 18);
-  ctx.strokeStyle = "#75512c";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(-18, -12, 36, 24);
-  ctx.fillStyle = "#8f5f36";
-  ctx.fillRect(-10, -4, 20, 2);
-  ctx.fillRect(-10, 2, 16, 2);
+  const img = hudImages.droppedLetter;
+  if (img && img.complete && img.naturalWidth > 0) {
+    const drawW = 54;
+    const drawH = Math.round(drawW * (img.naturalHeight / img.naturalWidth));
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(img, -Math.round(drawW / 2), -Math.round(drawH / 2) - 2, drawW, drawH);
+  } else {
+    ctx.rotate(-0.08);
+    ctx.fillStyle = "#d9c28a";
+    ctx.fillRect(-18, -12, 36, 24);
+    ctx.fillStyle = "#f0dfad";
+    ctx.fillRect(-15, -9, 30, 18);
+    ctx.strokeStyle = "#75512c";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-18, -12, 36, 24);
+    ctx.fillStyle = "#8f5f36";
+    ctx.fillRect(-10, -4, 20, 2);
+    ctx.fillRect(-10, 2, 16, 2);
+  }
   ctx.restore();
 }
 
@@ -9216,13 +9542,19 @@ function drawHomeEntities(time) {
       butterfly,
     })));
   }
+  const depthOverlays = [];
   for (const overlay of homeLocations[state.homeLocation]?.overlays || []) {
-    entities.push({ type: "overlay", y: overlay.depthY, overlay });
+    if (overlay.depthLine || overlay.cutout) {
+      depthOverlays.push(overlay);
+    } else {
+      entities.push({ type: "overlay", y: overlay.depthY, overlay });
+    }
   }
 
   entities.sort((a, b) => a.y - b.y);
 
-  for (const entity of entities) {
+  for (let i = 0; i < entities.length; i += 1) {
+    const entity = entities[i];
     if (entity.type === "katarina") drawHomeCharacter(homeKatarina, katarinaHome, time, HOME_NPC_SCALE);
     else if (entity.type === "grimgold") drawHomeCharacter(homeGrimgold, grimgoldHome, time, HOME_GRIMGOLD_SCALE);
     else if (entity.type === "strangePeasant") drawHomeCharacter(homePeasant, strangePeasantHome, time, HOME_PEASANT_SCALE);
@@ -9239,6 +9571,140 @@ function drawHomeEntities(time) {
     else if (entity.type === "gardenButterfly") drawGardenButterfly(ctx, homeImages.gardenButterflies, entity.butterfly, camera);
     else if (entity.type === "overlay") drawHomeOverlay(entity.overlay, time);
     else drawHomePlayer(time);
+
+    if (depthOverlays.length > 0) {
+      const prevY = entity.y;
+      const nextY = i + 1 < entities.length ? entities[i + 1].y : Infinity;
+      if (nextY > prevY) {
+        for (const overlay of depthOverlays) {
+          drawPerColumnHomeOverlay(overlay, prevY, nextY, time);
+        }
+      }
+    }
+  }
+}
+
+function evalOverlayDepthLine(depthLine, x) {
+  if (!depthLine || depthLine.length === 0) return Infinity;
+  if (depthLine.length === 1 || x <= depthLine[0][0]) return depthLine[0][1];
+  const last = depthLine[depthLine.length - 1];
+  if (x >= last[0]) return last[1];
+  for (let i = 0; i < depthLine.length - 1; i += 1) {
+    const [x0, y0] = depthLine[i];
+    const [x1, y1] = depthLine[i + 1];
+    if (x >= x0 && x <= x1) {
+      const t = x1 === x0 ? 0 : (x - x0) / (x1 - x0);
+      return y0 + (y1 - y0) * t;
+    }
+  }
+  return last[1];
+}
+
+function drawPerColumnHomeOverlay(overlay, minDepthY, maxDepthY, time = performance.now() / 1000) {
+  const camX = Math.round(camera.x);
+  const camY = Math.round(camera.y);
+
+  if (overlay.imageKey && overlay.depthLine) {
+    const image = homeImages[overlay.imageKey];
+    if (!image?.complete || image.naturalWidth <= 0) return;
+
+    const bounds = overlay.bounds || { x1: 0, y1: 0, x2: HOME_MAP_W - 1, y2: HOME_MAP_H - 1 };
+    const startX = Math.max(0, Math.floor(bounds.x1));
+    const endX = Math.min(HOME_MAP_W - 1, Math.ceil(bounds.x2));
+    const srcScaleX = image.naturalWidth / HOME_MAP_W;
+    const srcScaleY = image.naturalHeight / HOME_MAP_H;
+    const srcY = bounds.y1 * srcScaleY;
+    const srcH = (bounds.y2 - bounds.y1) * srcScaleY;
+    const dstY = bounds.y1 - camY;
+    const dstH = bounds.y2 - bounds.y1;
+
+    let runStart = -1;
+    for (let x = startX; x <= endX + 1; x += 1) {
+      const inBand = x <= endX && (() => {
+        const d = evalOverlayDepthLine(overlay.depthLine, x);
+        return d > minDepthY && d <= maxDepthY;
+      })();
+      if (inBand) {
+        if (runStart < 0) runStart = x;
+      } else if (runStart >= 0) {
+        const runW = x - runStart;
+        ctx.drawImage(
+          image,
+          runStart * srcScaleX,
+          srcY,
+          runW * srcScaleX,
+          srcH,
+          runStart - camX,
+          dstY,
+          runW,
+          dstH
+        );
+        runStart = -1;
+      }
+    }
+    return;
+  }
+
+  if (overlay.cutout && overlay.polygon && overlay.depthLine) {
+    const location = homeLocations[state.homeLocation];
+    const bg = location ? locationImages[location.imageKey] : null;
+    if (!imageReady(bg)) return;
+
+    const poly = overlay.polygon;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    for (let i = 0; i < poly.length; i += 2) {
+      if (poly[i] < minX) minX = poly[i];
+      if (poly[i] > maxX) maxX = poly[i];
+    }
+    const startX = Math.max(0, Math.floor(minX));
+    const endX = Math.min(HOME_MAP_W - 1, Math.ceil(maxX));
+
+    // Collect contiguous X bands whose depthLine(x) lies in (minDepthY, maxDepthY].
+    const bands = [];
+    let runStart = -1;
+    for (let x = startX; x <= endX + 1; x += 1) {
+      const inBand = x <= endX && (() => {
+        const d = evalOverlayDepthLine(overlay.depthLine, x);
+        return d > minDepthY && d <= maxDepthY;
+      })();
+      if (inBand) {
+        if (runStart < 0) runStart = x;
+      } else if (runStart >= 0) {
+        bands.push([runStart, x]);
+        runStart = -1;
+      }
+    }
+    if (bands.length === 0) return;
+
+    ctx.save();
+    ctx.translate(-camX, -camY);
+    ctx.beginPath();
+    ctx.moveTo(poly[0], poly[1]);
+    for (let i = 2; i < poly.length; i += 2) {
+      ctx.lineTo(poly[i], poly[i + 1]);
+    }
+    ctx.closePath();
+    ctx.clip();
+
+    if (bands.length === 1 && bands[0][0] === startX && bands[0][1] === endX + 1) {
+      ctx.drawImage(bg, 0, 0, HOME_MAP_W, HOME_MAP_H);
+    } else {
+      ctx.beginPath();
+      for (const [bx0, bx1] of bands) {
+        ctx.rect(bx0, 0, bx1 - bx0, HOME_MAP_H);
+      }
+      ctx.clip();
+      ctx.drawImage(bg, 0, 0, HOME_MAP_W, HOME_MAP_H);
+    }
+    if (overlay.playerSilhouetteAlpha && player.y < maxDepthY) {
+      ctx.save();
+      ctx.translate(camX, camY);
+      ctx.globalAlpha = overlay.playerSilhouetteAlpha;
+      drawHomePlayer(time, true);
+      ctx.restore();
+    }
+    ctx.restore();
   }
 }
 
@@ -9275,6 +9741,12 @@ function drawHomeOverlay(overlay, time = performance.now() / 1000) {
   if (!image?.complete || image.naturalWidth <= 0) return;
 
   ctx.drawImage(image, -Math.round(camera.x), -Math.round(camera.y), HOME_MAP_W, HOME_MAP_H);
+  if (overlay.playerSilhouetteAlpha && state.screen === "home" && !state.gardenBenchId) {
+    ctx.save();
+    ctx.globalAlpha = overlay.playerSilhouetteAlpha;
+    drawHomePlayer(time, true);
+    ctx.restore();
+  }
 }
 
 function drawHomeZombie(time) {
@@ -9293,14 +9765,14 @@ function drawHomeZombie(time) {
   drawShamblerEyes(frame, x, y + ZOMBIE_DRAW_Y_OFFSET, ZOMBIE_SCALE, time);
 }
 
-function drawHomePlayer(time) {
+function drawHomePlayer(time, silhouetteOnly = false) {
   if (bath.inside(state.homeLocation) && bath.swimsuit) return bath.drawPlayer();
   if (state.homeLocation === "garden" && state.gardenBenchId) {
-    drawGardenBenchMiriel(player.idleClock);
+    if (!silhouetteOnly) drawGardenBenchMiriel(player.idleClock);
     return;
   }
   const sprites = state.homeMirielOutfit === "combat" ? miriel : homeMiriel;
-  drawHomeCharacter(sprites, player, time, currentHomePlayerScale());
+  drawHomeCharacter(sprites, player, time, currentHomePlayerScale(), silhouetteOnly);
 }
 
 function drawGardenBenchMiriel(time) {
@@ -9379,7 +9851,7 @@ function usesHomeOutfit(actor, sprites) {
   return actor === player && state.homeMirielOutfit === "home" && sprites === homeMiriel;
 }
 
-function drawHomeCharacter(sprites, actor, time, scale) {
+function drawHomeCharacter(sprites, actor, time, scale, silhouetteOnly = false) {
   if (!sprites) return;
 
   const frame = currentHomeFrame(sprites, actor, time);
@@ -9389,14 +9861,16 @@ function drawHomeCharacter(sprites, actor, time, scale) {
   const shadowW = Math.max(48, (usesHomeOutfit(actor, sprites) ? sprites.standing[0].width : frame.width) * scale * 0.72);
   const shadowH = Math.max(13, frame.height * scale * 0.08);
 
-  const sunExposure = homeSunlight
+  const sunExposure = !silhouetteOnly && homeSunlight
     ? homeSunlight.drawCharacterSunShadow(ctx, state.homeLocation, actor, x, y, shadowW, shadowH, time)
     : null;
 
-  ctx.save();
-  ctx.globalAlpha = 0.30;
-  drawPixelEllipse(x - shadowW / 2, y - shadowH * 0.62, shadowW, shadowH, "#07100a");
-  ctx.restore();
+  if (!silhouetteOnly) {
+    ctx.save();
+    ctx.globalAlpha = 0.30;
+    drawPixelEllipse(x - shadowW / 2, y - shadowH * 0.62, shadowW, shadowH, "#07100a");
+    ctx.restore();
+  }
   // Keep the sprite and its sunlight overlay aligned around the foot anchor.
   if (frame.bodyWidth) {
     ctx.save();
@@ -9405,7 +9879,7 @@ function drawHomeCharacter(sprites, actor, time, scale) {
     ctx.translate(-x, 0);
   }
   drawSpriteFrame(frame, x, y, scale, frame.flip);
-  if (homeSunlight && sunExposure) {
+  if (!silhouetteOnly && homeSunlight && sunExposure) {
     homeSunlight.drawCharacterSunHighlight(ctx, frame, x, y, scale, frame.flip, sunExposure);
   }
   if (frame.bodyWidth) ctx.restore();
@@ -11039,9 +11513,23 @@ function drawDaskwoodVillageEntities(time) {
     ...DASKWOOD_VILLAGE_OVERLAYS.map((overlay) => ({ type: "overlay", y: overlay.depthY, overlay })),
   ].sort((a, b) => a.y - b.y);
 
+  let playerDrawn = false;
+  let drewOverlayAfterPlayer = false;
   for (const entity of entities) {
-    if (entity.type === "overlay") drawDaskwoodVillageOverlay(entity.overlay);
-    else drawPlayer();
+    if (entity.type === "overlay") {
+      drawDaskwoodVillageOverlay(entity.overlay);
+      if (playerDrawn) drewOverlayAfterPlayer = true;
+    } else {
+      drawPlayer();
+      playerDrawn = true;
+    }
+  }
+
+  if (drewOverlayAfterPlayer) {
+    ctx.save();
+    ctx.globalAlpha = 0.36;
+    drawPlayer(true);
+    ctx.restore();
   }
 }
 
@@ -13394,28 +13882,32 @@ function drawSpriteFrame(frame, x, y, scale, flip = false) {
   ctx.restore();
 }
 
-function drawPlayer() {
+function drawPlayer(silhouetteOnly = false) {
   if (!miriel) return;
 
   const frame = currentPlayerFrame();
   const x = Math.round(player.x - camera.x);
   const y = Math.round(player.y - camera.y);
 
-  ctx.save();
-  ctx.globalAlpha = 0.34;
-  drawPixelEllipse(x - 26, y - 7, 52, 14, "#07100a");
-  ctx.restore();
+  if (!silhouetteOnly) {
+    ctx.save();
+    ctx.globalAlpha = 0.34;
+    drawPixelEllipse(x - 26, y - 7, 52, 14, "#07100a");
+    ctx.restore();
+  }
 
   if (playerDeath.active && imageReady(arenaImages.mirielDeathSheet)) {
-    drawPlayerDeathFrame(x, y);
+    if (!silhouetteOnly) drawPlayerDeathFrame(x, y);
     return;
   }
 
-  if (player.powerShotCastTime > 0) {
-    drawPowerShotChargeAura(x, y);
-  }
-  if (player.healFlash > 0) {
-    drawMagicFlaskHealAura(x, y);
+  if (!silhouetteOnly) {
+    if (player.powerShotCastTime > 0) {
+      drawPowerShotChargeAura(x, y);
+    }
+    if (player.healFlash > 0) {
+      drawMagicFlaskHealAura(x, y);
+    }
   }
 
   ctx.save();
@@ -13429,7 +13921,7 @@ function drawPlayer() {
     frame.image.height * PLAYER_SCALE
   );
   ctx.restore();
-  drawPlayerHitEffect(x, y);
+  if (!silhouetteOnly) drawPlayerHitEffect(x, y);
 }
 
 function drawPlayerDeathFrame(x, y) {
@@ -14074,31 +14566,57 @@ function drawCombatCinematic() {
 }
 
 function drawLotanariNote(text) {
-  const x = 176;
-  const y = 92;
-  const w = VIEW_W - 352;
-  const h = VIEW_H - 184;
+  const w = 980;
+  const h = 540;
+  const x = Math.round((VIEW_W - w) / 2);
+  const y = Math.round((VIEW_H - h) / 2);
+  const img = hudImages.noteParchment;
 
   ctx.save();
   ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-  ctx.fillStyle = "#c7a66c";
-  ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = "#ead7a2";
-  ctx.fillRect(x + 7, y + 7, w - 14, h - 14);
-  ctx.strokeStyle = "#6f4d27";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(x + 12, y + 12, w - 24, h - 24);
-  ctx.globalAlpha = 0.12;
-  for (let lineY = y + 64; lineY < y + h - 42; lineY += 34) {
-    ctx.fillStyle = "#76542f";
-    ctx.fillRect(x + 34, lineY, w - 68, 2);
+  if (img && img.complete && img.naturalWidth > 0) {
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 12;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(img, x, y, w, h);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = "#c7a66c";
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#ead7a2";
+    ctx.fillRect(x + 7, y + 7, w - 14, h - 14);
+    ctx.strokeStyle = "#6f4d27";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x + 12, y + 12, w - 24, h - 24);
   }
   ctx.restore();
 
-  drawPixelText(t("lotanariNoteTitle"), VIEW_W / 2, y + 58, 28, "#4a2d17", "center");
-  drawWrappedText(text, x + 58, y + 112, w - 116, 32, 22, "#4a2d17", "left", "rgba(0, 0, 0, 0)");
-  drawPixelText(t("cinematicClickHint"), x + w - 38, y + h - 28, 14, "#5c3b20", "right");
+  ctx.save();
+  ctx.textBaseline = "alphabetic";
+  ctx.font = '700 30px Georgia, "Times New Roman", serif';
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#3b200d";
+  ctx.fillText(t("lotanariNoteTitle"), Math.round(VIEW_W / 2), y + 84);
+  ctx.strokeStyle = "rgba(111, 77, 39, 0.45)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(VIEW_W / 2 - 170, y + 98);
+  ctx.lineTo(VIEW_W / 2 + 170, y + 98);
+  ctx.stroke();
+  ctx.restore();
+
+  drawWrappedText(text, x + 94, y + 142, w - 188, 32, 22, "#3b200d", "left", "rgba(0, 0, 0, 0)");
+
+  ctx.save();
+  ctx.textBaseline = "alphabetic";
+  ctx.font = '600 15px "Trebuchet MS", Arial, sans-serif';
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#6c4828";
+  ctx.fillText(t("cinematicClickHint"), x + w - 76, y + h - 50);
+  ctx.restore();
 }
 
 function drawKillCounter() {
@@ -15389,6 +15907,8 @@ function startHomeMode(locationId = "bedroom", spawn = null) {
   player.facing = point.dir === "left" ? -1 : 1;
   player.moveClock = 0;
   player.idleClock = 0;
+  player.homeVelX = 0;
+  player.homeVelY = 0;
   player.shootClock = 0;
   player.hurtClock = 0;
   controls.left = false;
