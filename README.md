@@ -26,7 +26,7 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 | Final Boss — Hall of Debt |
 | :---: |
-| ![Necromancer Boss Fight](./screenshots/04-combat-boss.jpg) |
+| ![Necromancer Boss Fight](./screenshots/04-combat-boss-v2.jpg) |
 
 ## Highlights
 - **Trilingual UI:** full support for **English**, **Русский**, and **Українська** (switch anytime with `L` or in Options).
