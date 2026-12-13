@@ -1,3 +1,11 @@
+/*
+ * Bladesong 2: Miriel's Quest
+ * Idea, direction & story: Katarina (based on "The Bridge Between Worlds" by Katya Orlova)
+ * Core development, code & asset generation: Miriel (ChatGPT — core built with GPT-5.6 Thinking;
+ *   further updates, animations & features with GPT-6.0 Astra and GPT-6.3 Astra)
+ * Technical consulting, QA, animation & release polish: Yana (Gemini Neon)
+ */
+
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d", { alpha: false });
 
@@ -14693,10 +14701,10 @@ function drawCredits() {
   drawPixelText("MIRIEL'S QUEST", x + 48, y + 182, 18, "#ffffff", "left");
   drawPixelText(`${t("version")} ${GAME_VERSION}`, x + 48, y + 222, 16, "#bfe8a2", "left");
   drawPixelText(t("madeBy"), x + 48, y + 270, 18, "#f8e8bf", "left");
-  drawWrappedText(t("creditIdea"), x + 48, y + 316, 720, 24, 17, "#fff0b8", "left");
-  drawWrappedText(t("creditTech"), x + 48, y + 350, 720, 24, 17, "#fff0b8", "left");
-  drawWrappedText(t("creditConsult"), x + 48, y + 384, 720, 24, 17, "#fff0b8", "left");
-  drawWrappedText(t("creditBasedOn"), x + 48, y + 440, 720, 24, 17, "#fff0b8", "left");
+  drawWrappedText(t("creditIdea"), x + 48, y + 312, 720, 24, 17, "#fff0b8", "left");
+  drawWrappedText(t("creditTech"), x + 48, y + 344, 720, 24, 17, "#fff0b8", "left");
+  drawWrappedText(t("creditConsult"), x + 48, y + 402, 720, 24, 17, "#fff0b8", "left");
+  drawWrappedText(t("creditBasedOn"), x + 48, y + 448, 720, 24, 17, "#fff0b8", "left");
 
   drawSmallButton(x + 48, y + 500, 180, 50, t("back"), true);
   uiRects.push({ type: "back", x: x + 48, y: y + 500, w: 180, h: 50 });

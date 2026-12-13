@@ -42,3 +42,8 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 - **Skills:** `1` Power Shot • `2` Fire Arrow • `3` Light Arrow • `4` Magic Flask
 - **Pause:** `P`
 - **Switch Language:** `L`
+
+## Credits & AI Disclosure
+- **Idea, direction & story:** Katarina — based on the novel *"The Bridge Between Worlds"* by Katya Orlova.
+- **Core development, code & asset generation:** Miriel (ChatGPT) — the entire core architecture and bulk of the game were built with **GPT-5.6 Thinking**, with subsequent iterations, animations, and new features developed using **GPT-6.0 Astra** and **GPT-6.3 Astra**.
+- **Technical consulting, QA, animation & release polish:** Yana (**Gemini Neon**).
