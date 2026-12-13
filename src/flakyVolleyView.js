@@ -212,9 +212,10 @@
     const pointer = { x: -1000, y: -1000 };
     let menu = "mode";
     let water = null;
+    let stroke = 0, facing = 1, glide = 0, lean = 0, lastX = s.playerX;
     let failed = false;
     for (const [key, file] of Object.entries({
-      bg: "pool-background-v1.webp", seal: "flaky-poses-v1.webp", ball: "ball-rotations-v1.webp",
+      bg: "pool-background-v1.webp", seal: "flaky-swim-v2.webp", ball: "ball-rotations-v1.webp",
       hands: "miriel-hands-v1.webp?v=20260907-cream-sleeves-2",
     })) {
       const image = new Image();
@@ -238,15 +239,17 @@
       }
 
       const flaky = point(s.flakyX, 0.18);
-      const going = s.phase === "outgoing";
-      const left = going && s.ball.target.x < s.flakyX - 0.015;
-      const right = going && s.ball.target.x > s.flakyX + 0.015;
-      const crop = left ? [510, 175, 510, 265] : right ? [1035, 190, 495, 260] : [50, 155, 410, 280];
-      const swimTarget = s.ai?.predictedX ?? s.ball?.target?.x ?? s.flakyX;
-      const swimDirection = Math.sign(swimTarget - s.flakyX) || 1;
-      drawFlakyWaterMotion(ctx, flaky.x, flaky.y, s.time, swimDirection, going && Math.abs(swimTarget - s.flakyX) > 0.012);
-      if (images.seal.complete && images.seal.naturalWidth) {
-        ctx.drawImage(images.seal, ...crop, flaky.x - 73, flaky.y - 77 + Math.sin(s.time * 3) * 2, 146, 94);
+      const moving = glide > 0;
+      const bob = Math.sin(s.time * 2.6) * 2 + Math.sin(stroke * Math.PI * 2) * 1.4;
+      const serve = s.phase === "incoming" ? Math.max(0, 1 - s.ball.t / .32) : 0;
+      drawFlakyWaterMotion(ctx, flaky.x, flaky.y, s.time, facing, moving);
+      if (images.seal.naturalWidth) {
+        ctx.save();
+        ctx.translate(flaky.x, flaky.y - 6 + bob - serve * 12);
+        const size = moving ? 2.55 : 2.27;
+        ctx.scale(size, size);
+        root.drawFlakyStroke(ctx, images.seal, { view: moving ? "side" : "front", facing, stroke }, 0);
+        ctx.restore();
       } else ellipse(ctx, flaky.x, flaky.y - 30, 40, 35, "#eee9dc");
 
       const hand = point(s.playerX, 1);
@@ -254,16 +257,19 @@
       if (!menu) {
         ellipse(ctx, hand.x, hand.y, 58, 14, canHit ? "#96f3aa99" : "#fff1d455");
         if (images.hands.complete && images.hands.naturalWidth) {
-          const frame = s.cooldown > 0.07 ? 1 : 0;
+          const ready = s.phase === "incoming" ? Math.max(0, Math.min(1, (s.ball.y - .45) / .4)) : 0;
+          const swing = Math.sin(Math.PI * s.cooldown / .24);
+          const lift = Math.sin(s.time * 2.5) * 3 + ready * 12 + swing * 34;
+          const closed = swing > .28;
           const sourceW = images.hands.naturalWidth / 2;
-          const drawW = frame === 1 ? 285 : 275;
-          const drawH = drawW * 540 / sourceW;
-          const lift = frame === 1 ? 14 : (s.phase === "incoming" && s.ball?.y > 0.56 ? 6 : 0);
-          ctx.drawImage(
-            images.hands,
-            frame * sourceW, 176, sourceW, 540,
-            hand.x - drawW / 2, hand.y - 82 - lift, drawW, drawH,
-          );
+          const width = 275 + swing * 12;
+          ctx.save();
+          ctx.translate(hand.x, hand.y + 84 - lift);
+          ctx.rotate(lean * .105 + Math.sin(s.time * 1.8) * .018);
+          // Align both pairs of wrists despite the differing margins of the poses.
+          ctx.drawImage(images.hands, closed ? sourceW : 0, 176, sourceW, 610,
+            -width / 2 + (closed ? 12 : -4), -166 - (closed ? 46 : 0), width, 610 * width / sourceW);
+          ctx.restore();
         } else {
           ctx.strokeStyle = canHit ? "#b0ffc0" : "#f9e5c1";
           ctx.lineWidth = 5;
@@ -332,16 +338,23 @@
       game,
       draw,
       update(dt) {
-        if (menu) {
-          game.update(dt);
-          return;
-        }
-        if (!s.paused) {
+        if (s.paused) return;
+        const oldX = s.flakyX;
+        if (!menu) {
           const direction = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0)
             - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
           game.move(s.playerX + direction * dt * 0.65);
         }
         game.update(dt);
+        const dx = s.flakyX - oldX;
+        if (Math.abs(dx) > .00001) {
+          facing = Math.sign(dx);
+          glide = .09;
+        } else glide = Math.max(0, glide - dt);
+        stroke = (stroke + dt * (glide > 0 ? 2.4 : 1.16)) % 1;
+        const velocity = (s.playerX - lastX) / Math.max(.001, dt);
+        lean += (Math.max(-1, Math.min(1, velocity)) - lean) * (1 - Math.exp(-12 * dt));
+        lastX = s.playerX;
       },
       move(px, py) {
         keys.clear();

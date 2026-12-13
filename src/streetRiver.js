@@ -1,70 +1,34 @@
-/* Exact-mask animated water beneath the Annuminas bridge. */
+/* Water-only outline in native street coordinates. The two banks share
+   the same current, including the section hidden beneath the bridge. */
 (function (root) {
   "use strict";
+  const bounds = { x: 1248, y: 660, w: 424, h: 281 };
 
-  const BOUNDS = { x: 1270, y: 670, w: 402, h: 271 };
-
-  function createStreetRiverRenderer(background, exactMask) {
-    const layer = document.createElement("canvas");
-    layer.width = BOUNDS.w;
-    layer.height = BOUNDS.h;
-    const water = layer.getContext("2d");
-    const mask = document.createElement("canvas");
-    mask.width = BOUNDS.w;
-    mask.height = BOUNDS.h;
-    const maskContext = mask.getContext("2d");
-
-    function refreshMask() {
-      if (!exactMask?.complete || exactMask.naturalWidth <= 0) return false;
-      maskContext.clearRect(0, 0, BOUNDS.w, BOUNDS.h);
-      maskContext.drawImage(
-        exactMask,
-        BOUNDS.x, BOUNDS.y, BOUNDS.w, BOUNDS.h,
-        0, 0, BOUNDS.w, BOUNDS.h,
-      );
-      return true;
+  function channel(x, y) {
+    const u = x - 1232, v = y - 601;
+    if (u < 241) {
+      // Opening under the arch, bounded by the abutment on the left.
+      const arch = 261 + .0052 * (u - 144) ** 2 + .000039 * Math.max(0,u-145)**3;
+      const bank = u < 121 ? 356 - .46*u : 281 - .72*(u-121);
+      return u < 234 && v >= Math.max(arch,bank);
     }
-
-    function draw(ctx, time) {
-      if (!background?.complete || background.naturalWidth <= 0 || !refreshMask()) return;
-      const phase = time * Math.PI * 0.42;
-      water.clearRect(0, 0, BOUNDS.w, BOUNDS.h);
-      water.imageSmoothingEnabled = true;
-      for (let localY = 0; localY < BOUNDS.h; localY += 3) {
-        const worldY = BOUNDS.y + localY;
-        const drift = Math.sin(localY * 0.085 - phase * 2.4) * 1.05
-          + Math.sin(localY * 0.031 - phase * 1.15) * 0.55;
-        water.drawImage(
-          background,
-          BOUNDS.x,
-          worldY,
-          BOUNDS.w,
-          3,
-          drift,
-          localY,
-          BOUNDS.w,
-          3,
-        );
-      }
-      for (let index = 0; index < 8; index += 1) {
-        const progress = ((time * 0.16 + index / 8) % 1 + 1) % 1;
-        const x = 24 + (index % 5) * 86 + Math.sin(time * 0.7 + index) * 7;
-        const y = -18 + progress * (BOUNDS.h + 42);
-        water.beginPath();
-        water.moveTo(x - 20, y + 2);
-        water.quadraticCurveTo(x, y - 3, x + 24, y + 2);
-        water.strokeStyle = `rgba(128, 208, 220, ${0.08 + 0.05 * Math.sin(progress * Math.PI)})`;
-        water.lineWidth = 1.2;
-        water.stroke();
-      }
-      water.globalCompositeOperation = "destination-in";
-      water.drawImage(mask, 0, 0);
-      water.globalCompositeOperation = "source-over";
-      ctx.drawImage(layer, BOUNDS.x, BOUNDS.y);
-    }
-
-    return { draw, bounds: { ...BOUNDS } };
+    return v > 300 - .505*u && v < 186 + .64*(u-242) &&
+      (u < 314 || u > 344 || v < 203 + .65*Math.abs(u-329));
   }
 
-  root.createStreetRiverRenderer = createStreetRiverRenderer;
+  root.createStreetRiverRenderer = function (background) {
+    let source = background;
+    // Use a readable lossless crop for browsers that isolate file:// images.
+    if (root.location?.protocol === "file:") {
+      source = new Image();
+      const script = document.createElement("script");
+      script.src = "./assets/locations/overlays/canal-source.js";
+      script.onload = () => {
+        source.src = root.canalSource;
+        delete root.canalSource;
+      };
+      document.head.appendChild(script);
+    }
+    return { bounds, draw: root.createSceneWater(source, false, { ...bounds, channel }) };
+  };
 })(globalThis);

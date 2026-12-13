@@ -52,3 +52,13 @@
     { "src": "./assets/miriel_34/frames/shoot-5.webp", "width": 280, "height": 264, "anchorX": 112, "anchorY": 258, "scale": 0.3 }
   ]
 };
+
+for (const [name, anchors] of Object.entries({
+  hair: [95, 95, 96, 96, 96],
+  bow: [95, 97, 98, 97, 98],
+})) {
+  window.miriel34Meta[name] = anchors.map((anchorX, i) => ({
+    src: "./assets/miriel_34/idle-" + name + "/frame-" + i + ".webp",
+    width: 212, height: 240, anchorX, anchorY: 235, scale: 0.3,
+  }));
+}

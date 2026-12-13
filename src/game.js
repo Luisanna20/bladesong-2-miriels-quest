@@ -148,6 +148,7 @@ const PITCHFORK_ZOMBIE_DEATH_SCALE = 0.16;
 const PITCHFORK_ZOMBIE_HP = 4;
 const PITCHFORK_ZOMBIE_WALK_SPEED = 34;
 const PITCHFORK_ZOMBIE_ATTACK_SPEED = 48;
+const FARMER_SWING_PREVIEW_RANGE = 82;
 const FAT_ZOMBIE_SCALE = 0.31;
 const FAT_ZOMBIE_HP = 10;
 const FAT_ZOMBIE_WALK_SPEED = 24;
@@ -430,6 +431,7 @@ const CRYPT_BRAZIER_ARCHER_SPAWNS = [
 const CRYPT_AMBUSH_CHEST = { x: 1320, y: 244, radius: 128 };
 const CRYPT_ALTAR_NOTE = { x: 836, y: 286, radius: 118 };
 const CRYPT_ALTAR_PASSAGE = { x: 836, y: 300, radius: 128 };
+let altarOpeningAt = -Infinity;
 const LOWER_CATACOMB_SPIRIT_SPAWNS = [
   { x: 410, y: 340 },
   { x: 690, y: 270 },
@@ -461,9 +463,11 @@ const DEAD_BARRACKS_SPAWN = { x: 235, y: 475, dir: "right" };
 const DEAD_BARRACKS_RETURN_ZONE = { x1: 0, y1: 285, x2: 105, y2: 620 };
 const DEAD_BARRACKS_GATE_ZONE = { x1: 1505, y1: 265, x2: 1672, y2: 715 };
 const NECROMANCER_HALL_FROM_BARRACKS_SPAWN = { x: 180, y: 520, dir: "right" };
-const LOTANARI_CAGE_POSITION = { x: 825, y: 198 };
-const LOTANARI_CAPTIVE_DEFAULT_LAYOUT = { x: 853, y: 218, scale: 1.8 };
-const LOTANARI_PRISON_DEFAULT_LAYOUT = { x: 852, y: 237, scale: 1 };
+const NECROMANCER_THRONE = { x: 855, y: 209 };
+const NECROMANCER_LANDING = { x: 855, y: 396 };
+const LOTANARI_CAGE_POSITION = { x: 661, y: 379 };
+const LOTANARI_CAPTIVE_DEFAULT_LAYOUT = { x: LOTANARI_CAGE_POSITION.x, y: LOTANARI_CAGE_POSITION.y - 18, scale: .425 };
+const LOTANARI_PRISON_DEFAULT_LAYOUT = { ...LOTANARI_CAGE_POSITION, scale: 1 };
 const LOTANARI_CAPTIVE_LAYOUT = { ...LOTANARI_CAPTIVE_DEFAULT_LAYOUT };
 const LOTANARI_PRISON_LAYOUT = { ...LOTANARI_PRISON_DEFAULT_LAYOUT };
 const LOTANARI_CAGE_TUNE_OBJECTS = [LOTANARI_CAPTIVE_LAYOUT, LOTANARI_PRISON_LAYOUT];
@@ -720,13 +724,13 @@ const hallDebtCinematicSteps = [
   { key: "hallIntroArrival", camera: { x: 260, y: 525 } },
   { key: "hallIntroMirielSees", camera: LOTANARI_CAGE_POSITION },
   { key: "hallIntroLotanariWarns", camera: LOTANARI_CAGE_POSITION },
-  { key: "hallIntroNecroGreets", camera: { x: 1250, y: 430 } },
+  { key: "hallIntroNecroGreets", camera: NECROMANCER_THRONE },
   { key: "hallIntroMirielRefuses", camera: { x: 260, y: 525 } },
-  { key: "hallIntroNecroClaims", camera: { x: 1250, y: 430 } },
+  { key: "hallIntroNecroClaims", camera: NECROMANCER_THRONE },
   { key: "hallIntroLotanariAnchors", camera: LOTANARI_CAGE_POSITION },
-  { key: "hallIntroNecroSilences", camera: { x: 1250, y: 430 } },
+  { key: "hallIntroNecroSilences", camera: NECROMANCER_THRONE },
   { key: "hallIntroMirielVow", camera: { x: 260, y: 525 } },
-  { key: "hallIntroBattle", camera: { x: 1250, y: 430 } },
+  { key: "hallIntroBattle", camera: NECROMANCER_THRONE },
 ];
 const endingHallCinematicSteps = [
   { key: "endingHallLotanariThanks", camera: LOTANARI_CAGE_POSITION },
@@ -745,6 +749,7 @@ const ENDING_GARDEN_CAMERA = { x: HOME_MAP_W - VIEW_W, y: 0 };
 const ENDING_CREDITS_SPEED = 52;
 const ENDING_CREDITS_FINISH_OFFSET = 1500;
 const endingRuntime = {
+  laughterPlayed: false,
   corpse: null,
   lotanariX: LOTANARI_CAGE_POSITION.x,
   lotanariY: LOTANARI_CAGE_POSITION.y,
@@ -755,10 +760,10 @@ const endingRuntime = {
   inputCooldown: 0,
 };
 const endingGardenCast = {
-  grimgold: { x: 690, y: 382, dir: "down", facing: 1, isMoving: false, moveClock: 0, idleFrame: 0, wait: 1 },
-  lotanari: { x: 860, y: 370 },
-  katarina: { x: 1015, y: 382, dir: "down", facing: 1, isMoving: false, moveClock: 0, idleFrame: 0, wait: 1 },
-  miriel: { x: 1145, y: 388, dir: "down", facing: 1, isMoving: false, moveClock: 0, idleFrame: 0, wait: 1 },
+  grimgold: { x: 858, y: 372, dir: "right", facing: -1, isMoving: false, moveClock: 0, idleFrame: 0, wait: 1 },
+  lotanari: { x: 946, y: 358 },
+  katarina: { x: 1003, y: 379, dir: "right", facing: -1, isMoving: false, moveClock: 0, idleFrame: 0, wait: 1 },
+  miriel: { x: 910, y: 435, dir: "upRight", facing: 1, isMoving: false, moveClock: 0, idleFrame: 0, wait: 1 },
 };
 const ENDING_GARDEN_LOTANARI_SCALE = 1.8;
 const barnEncounterCinematicSteps = [
@@ -1334,6 +1339,17 @@ const homeLocations = {
       { id: "stairs", labelKey: "homeExitBedroomToHall", x: 1000, y: 600, target: "hall", spawn: { x: 1060, y: 525, dir: "down" } },
     ],
   },
+  bathroom: {
+    nameKey: "bathName", imageKey: "bathroom", start: {x: 475, y: 538, dir: "right"},
+    exits: [
+      {id: "bathHall", labelKey: "homeExitKitchenToHall", x: 413, y: 533, target: "hall", spawn: {x: 1455, y: 626, dir: "left"}},
+      {id: "privy", labelKey: "bathPrivy", x: 499, y: 426, target: "privy", spawn: {x: 836, y: 585, dir: "up"}},
+    ],
+  },
+  privy: {
+    nameKey: "privyName", imageKey: "privy", start: {x: 836, y: 585, dir: "up"},
+    exits: [{id: "backBath", labelKey: "bathBack", x: 836, y: 605, target: "bathroom", spawn: {x: 511, y: 472, dir: "down"}}],
+  },
   hall: {
     nameKey: "homeHall",
     imageKey: "hall",
@@ -1345,6 +1361,7 @@ const homeLocations = {
     exits: [
       { id: "upstairs", labelKey: "homeExitHallToBedroom", x: 1060, y: 525, target: "bedroom", spawn: { x: 1000, y: 600, dir: "up" } },
       { id: "kitchen", labelKey: "homeExitHallToKitchen", x: 1390, y: 285, target: "kitchen", spawn: { x: 835, y: 760, dir: "up" } },
+      { id: "bathroom", labelKey: "bathEnter", x: 1510, y: 631, target: "bathroom" },
       { id: "frontDoor", labelKey: "homeExitHallToStreet", x: 835, y: 735, target: "street", spawn: STREET_FROM_HOME_SPAWN, requiresDoorStatus: "armed" },
     ],
   },
@@ -1470,7 +1487,7 @@ const oldTownsmanHome = {
   moveClock: 0,
   idleFrame: 0,
   isMoving: false,
-  walkFps: 5,
+  walkFps: 7,
   wait: 0.8,
   path: [],
   pathIndex: 0,
@@ -1479,6 +1496,7 @@ const oldTownsmanHome = {
 };
 
 const forestZombieHome = {
+  walkDistance: 0,
   x: homeQuestPoints.forestZombie.startX,
   y: homeQuestPoints.forestZombie.startY,
   dir: "down",
@@ -1500,6 +1518,8 @@ const strangePeasantHome = {
   dir: "right",
   facing: -1,
   moveClock: 0,
+  walkFps: 6,
+  isMoving: false,
   wait: 0.8,
   routeIndex: 1,
 };
@@ -1731,6 +1751,9 @@ const doorKnockSound = new Audio("./assets/audio/door-knock.mp3");
 doorKnockSound.preload = "auto";
 doorKnockSound.loop = true;
 doorKnockSound.volume = state.sfxVolume * DOOR_KNOCK_VOLUME;
+// Small Group Laughter by mrmunk, CC0, trimmed and faded.
+// https://freesound.org/people/mrmunk/sounds/337795/
+const gardenLaughter = new Audio("./assets/audio/garden-laughter.mp3");
 const flakyPoolSound = new Audio("./assets/audio/flaky-pool.mp3");
 flakyPoolSound.preload = "auto";
 flakyPoolSound.loop = true;
@@ -1860,6 +1883,7 @@ let homePeasant = null;
 let homeOldTownsman = null;
 let homeStreetGuard = null;
 let homeZombieGranny = null;
+let grannyWalkFrames = null;
 let zombieSprites = null;
 let pitchforkZombieSprites = null;
 let fatZombieSprites = null;
@@ -1871,6 +1895,8 @@ let skeletonArcherSprites = null;
 let deathKnightSprites = null;
 let arcaneKnightSprites = null;
 const locationImages = {
+  bathroom: new Image(),
+  privy: new Image(),
   story: new Image(),
   bedroomDialog: new Image(),
   bedroom: new Image(),
@@ -1890,6 +1916,7 @@ const locationImages = {
   cryptBrazier: new Image(),
   cryptAmbush: new Image(),
   cryptAltar: new Image(),
+  cryptAltarStairs: new Image(),
   lowerCatacomb: new Image(),
   tunnelBoneGallery: new Image(),
   tunnelFloodedEcho: new Image(),
@@ -1903,6 +1930,7 @@ const homeImages = {
   ambientMouse: new Image(),
   gardenButterflies: new Image(),
   gardenFlakySprites: new Image(),
+  gardenFlakySwim: new Image(),
   gardenBenchSit: new Image(),
   hallFire: [new Image(), new Image()],
   forestDuck: new Image(),
@@ -1912,10 +1940,8 @@ const homeImages = {
   kitchenTable: new Image(),
   streetLanternUpper: new Image(),
   streetLanternLower: new Image(),
-  streetFountain: [new Image(), new Image(), new Image(), new Image()],
   streetBirds: new Image(),
   streetForeground: new Image(),
-  streetRiverMask: new Image(),
   streetGuardPost: new Image(),
   gardenPoolWater: [new Image(), new Image(), new Image(), new Image()],
   gardenFlaky: [new Image(), new Image(), new Image(), new Image()],
@@ -1956,7 +1982,7 @@ const arenaImages = {
   fireArrow: new Image(),
   fireArrowIcon: new Image(),
   magicFlaskCap: new Image(),
-  bruteChargeDust: new Image(),
+
   bruteChargeLane: new Image(),
   headmanAoe: new Image(),
   headmanCrystal: new Image(),
@@ -1971,8 +1997,8 @@ const arenaImages = {
   necromancerTrapOrb: new Image(),
   necromancerLifeDrainSheet: new Image(),
   necromancerGraveTrapSheet: new Image(),
-  lotanariPrison: new Image(),
-  lotanariPrisonFront: new Image(),
+  gardenLaughter: new Image(),
+  lotanariStomp: new Image(),
   lotanariFreedSheet: new Image(),
   necromancerAnchorBone: new Image(),
   necromancerAnchorBlood: new Image(),
@@ -2046,6 +2072,8 @@ galleryImages[10].src = "./assets/gallery/miri-011-flaky-fish-mountain.webp";
 locationImages.story.src = "./assets/locations/story-page-001.webp";
 locationImages.bedroomDialog.src = "./assets/locations/bedroom-dialog.webp";
 locationImages.bedroom.src = "./assets/locations/bedroom-clean.webp";
+locationImages.bathroom.src = "./assets/locations/bathroom-concept-v1.webp";
+locationImages.privy.src = "./assets/bathroom/privy.webp";
 locationImages.hall.src = "./assets/locations/hall-first-floor.webp";
 locationImages.kitchen.src = "./assets/locations/kitchen.webp";
 locationImages.garden.src = "./assets/locations/garden-fresh-concept-v2-no-flaky-1672x941.webp";
@@ -2062,6 +2090,7 @@ locationImages.cryptHub.src = "./assets/locations/crypt/crypt-hub.webp";
 locationImages.cryptBrazier.src = "./assets/locations/crypt/crypt-brazier-room.webp";
 locationImages.cryptAmbush.src = "./assets/locations/crypt/crypt-ambush-room.webp";
 locationImages.cryptAltar.src = "./assets/locations/crypt/crypt-altar-room.webp";
+locationImages.cryptAltarStairs.src = "./assets/locations/overlays/crypt-altar-stairs.webp";
 locationImages.lowerCatacomb.src = "./assets/locations/crypt/lower-catacomb.webp";
 locationImages.tunnelBoneGallery.src = "./assets/locations/crypt/tunnel-bone-gallery.webp";
 locationImages.tunnelFloodedEcho.src = "./assets/locations/crypt/tunnel-flooded-echo.webp";
@@ -2073,6 +2102,7 @@ homeImages.fish.src = "./assets/ui/hud/fish-icon.webp";
 homeImages.ambientMouse.src = "./assets/characters/ambient/field-mouse-poses-v1.webp";
 homeImages.gardenButterflies.src = "./assets/characters/ambient/garden-butterflies-v1.webp";
 homeImages.gardenFlakySprites.src = "./assets/minigames/flaky-pool/flaky-poses-v1.webp";
+homeImages.gardenFlakySwim.src = "./assets/minigames/flaky-pool/flaky-swim-v2.webp";
 homeImages.gardenBenchSit.src = "./assets/miriel_home_34/garden-bench-sit-v1.webp";
 homeImages.hallFire[0].src = "./assets/locations/overlays/hall-fire-source-v1-frame-0.webp";
 homeImages.hallFire[1].src = "./assets/locations/overlays/hall-fire-source-v1-frame-1.webp";
@@ -2083,13 +2113,8 @@ homeImages.hallArmchair.src = "./assets/locations/overlays/hall-armchair.webp";
 homeImages.kitchenTable.src = "./assets/locations/overlays/kitchen-table.webp";
 homeImages.streetLanternUpper.src = "./assets/locations/overlays/street-lantern-upper.webp";
 homeImages.streetLanternLower.src = "./assets/locations/overlays/street-lantern-lower.webp";
-homeImages.streetFountain[0].src = "./assets/locations/overlays/street-fountain-anim-v6-frame-0.webp";
-homeImages.streetFountain[1].src = "./assets/locations/overlays/street-fountain-anim-v6-frame-1.webp";
-homeImages.streetFountain[2].src = "./assets/locations/overlays/street-fountain-anim-v6-frame-2.webp";
-homeImages.streetFountain[3].src = "./assets/locations/overlays/street-fountain-anim-v6-frame-3.webp";
 homeImages.streetBirds.src = "./assets/characters/ambient/street-birds-v1.webp?v=20260910-1";
 homeImages.streetForeground.src = "./assets/locations/overlays/street-foreground-v1.webp";
-homeImages.streetRiverMask.src = "./assets/locations/street-river-water-mask-v1.webp?v=20260907-1";
 homeImages.streetGuardPost.src = "./assets/characters/city-npcs/arnor-guard-idle-v5.webp?v=20261124-1";
 homeImages.gardenPoolWater[0].src = "./assets/locations/overlays/garden-pool-water-anim-v1-frame-0.webp";
 homeImages.gardenPoolWater[1].src = "./assets/locations/overlays/garden-pool-water-anim-v1-frame-1.webp";
@@ -2118,7 +2143,7 @@ diceImages.roll.forEach((image, index) => {
   image.src = `./assets/minigames/dice/roll-frames-v1/dice-roll-frame-${String(index + 1).padStart(2, "0")}-v1.webp`;
 });
 arenaImages.magicFlaskCap.src = "./assets/items/magic-flask-cap.webp";
-arenaImages.bruteChargeDust.src = "./assets/effects/brute-charge-dust-v1.webp";
+
 arenaImages.bruteChargeLane.src = "./assets/effects/brute-charge-lane-v1.webp";
 arenaImages.headmanAoe.src = "./assets/effects/headman-aoe-sheet-alpha.webp";
 arenaImages.headmanCrystal.src = "./assets/effects/headman-crystal.webp";
@@ -2133,8 +2158,8 @@ arenaImages.necromancerTrapBorder.src = "./assets/effects/necromancer-trap-borde
 arenaImages.necromancerTrapOrb.src = "./assets/effects/necromancer-trap-orb-v1.webp";
 arenaImages.necromancerLifeDrainSheet.src = "./assets/effects/necromancer-life-drain-sheet-v1.webp";
 arenaImages.necromancerGraveTrapSheet.src = "./assets/effects/necromancer-grave-trap-sheet-v1.webp";
-arenaImages.lotanariPrison.src = "./assets/effects/lotanari-prison-back-v2.webp";
-arenaImages.lotanariPrisonFront.src = "./assets/effects/lotanari-prison-front-v2.webp";
+arenaImages.gardenLaughter.src = "./assets/characters/garden-laughter.webp";
+arenaImages.lotanariStomp.src = "./assets/characters/lotanari-stomp.webp";
 arenaImages.lotanariFreedSheet.src = "./assets/characters/lotanari-freed-sheet-v4.webp";
 arenaImages.necromancerAnchorBone.src = "./assets/effects/necromancer-anchor-bone-v1.webp";
 arenaImages.necromancerAnchorBlood.src = "./assets/effects/necromancer-anchor-blood-v1.webp";
@@ -2142,7 +2167,7 @@ arenaImages.necromancerAnchorGhost.src = "./assets/effects/necromancer-anchor-gh
 arenaImages.wanderingSpirit.src = "./assets/enemies/wandering-spirit.webp";
 arenaImages.drownedEchoSpirit.src = "./assets/enemies/drowned-echo-spirit.webp";
 arenaImages.boundSoulSpirit.src = "./assets/enemies/bound-soul-spirit.webp";
-arenaImages.spectralGuardian.src = "./assets/enemies/spectral-guardian.webp";
+arenaImages.spectralGuardian.src = "./assets/enemies/guardian-v3.webp";
 arenaImages.spectralGuardianWard.src = "./assets/effects/spectral-guardian-ward-v1.webp";
 arenaImages.spectralGuardianBinding.src = "./assets/effects/spectral-guardian-binding-v1.webp";
 arenaImages.spectralBoneLance.src = "./assets/effects/spectral-bone-lance-v1.webp";
@@ -2162,7 +2187,7 @@ arenaImages.mirielPowerShotChargeSheet.src = "./assets/effects/miriel-power-shot
 arenaImages.mirielDeathSheet.src = "./assets/characters/miriel-death-sheet-v1.webp";
 arenaImages.brokenBoneDaggers.src = "./assets/items/broken-bone-daggers.webp";
 arenaImages.necromancerProjection.src = "./assets/characters/necromancer-projection.webp";
-arenaImages.lotanariCaptive.src = "./assets/characters/lotanari-captive-v2.webp";
+arenaImages.lotanariCaptive.src = "./assets/characters/lotanari-bound.webp";
 arenaImages.cryptBrazierFlame[0].src = "./assets/effects/crypt-brazier-flame-frame-0.webp";
 arenaImages.cryptBrazierFlame[1].src = "./assets/effects/crypt-brazier-flame-frame-1.webp";
 arenaImages.cryptBrazierFlame[2].src = "./assets/effects/crypt-brazier-flame-frame-2.webp";
@@ -2212,6 +2237,27 @@ if (window.arnorGuardHome34Meta) {
   });
 }
 
+{
+  // Register each pose by the head centre and the planted sole.
+  const anchors = {
+    down: [97, 101, 99, 91, 94, 101],
+    up: [94, 102, 102, 101, 96, 105],
+    right: [101, 101, 110, 103, 97, 104],
+  };
+  const walk = {};
+  for (const [dir, xs] of Object.entries(anchors)) {
+    const order = dir === "up" ? [0, 1, 2, 5, 3, 4] : [0, 1, 2, 3, 4, 5];
+    walk[dir] = order.map(i => ({
+      src: `./assets/zombie_granny_home_34/walk/${dir}/frame-${i}.webp`,
+      width: 196, height: 320, anchorX: xs[i], anchorY: 312,
+    }));
+  }
+  loadCharacterFrames(walk).then(frames => {
+    grannyWalkFrames = frames;
+    zombieGrannyHome.walkFps = 5.5;
+  }).catch(error => console.warn("Granny walk unavailable", error));
+}
+
 loadCharacterFrames(window.zombieGrannyHome34Meta).then((frames) => {
   homeZombieGranny = frames;
 }).catch((error) => {
@@ -2225,18 +2271,47 @@ loadZombieFrames().then((frames) => {
 });
 
 loadEnemyFrames(window.pitchforkZombie34Meta).then((frames) => {
+  // The front row repeats the leading foot. Reflect only the legs below the tunic.
+  const pose = frames.walkDown[2];
+  const corrected = document.createElement("canvas");
+  corrected.width = pose.width;
+  corrected.height = pose.height;
+  const painter = corrected.getContext("2d");
+  painter.drawImage(pose.image, 0, 0, 336, 143, 0, 0, 336, 143);
+  painter.translate(2 * pose.anchorX, 0);
+  painter.scale(-1, 1);
+  painter.drawImage(pose.image, 0, 143, 336, 89, 0, 143, 336, 89);
+  pose.image = corrected;
   pitchforkZombieSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
 loadEnemyFrames(window.fatZombie34Meta).then((frames) => {
+  completeBrutePoses(frames);
   fatZombieSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
 loadEnemyFrames(window.bossZombie34Meta).then((frames) => {
+  frames.blockDown = frames.block;
+  // Alternate the planted leg without reversing the sword or the armour.
+  for (const [row, y, half] of [[frames.walkDown, 184, 54], [frames.walkUp, 197, 50]]) {
+    for (const frame of row.slice(2)) {
+      const c = document.createElement("canvas");
+      c.width = frame.width;
+      c.height = frame.height;
+      const g = c.getContext("2d");
+      g.drawImage(frame.image, 0, 0);
+      const x = frame.anchorX - half;
+      g.clearRect(x, y, half * 2, frame.height - y);
+      g.translate(frame.anchorX * 2, 0);
+      g.scale(-1, 1);
+      g.drawImage(frame.image, x, y, half * 2, frame.height - y, x, y, half * 2, frame.height - y);
+      frame.image = c;
+    }
+  }
   bossZombieSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
@@ -2248,31 +2323,31 @@ loadCharacterFrames(window.headmanBoss34Meta).then((frames) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadEnemyFrames(window.mainNecromancer34Meta).then((frames) => {
+loadCharacterFrames(window.mainNecromancer34Meta).then((frames) => {
   mainNecromancerSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadEnemyFrames(window.skeletonShield34Meta).then((frames) => {
+loadCharacterFrames(window.skeletonShield34Meta).then((frames) => {
   skeletonShieldSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadEnemyFrames(window.skeletonArcher34Meta).then((frames) => {
+loadCharacterFrames(window.skeletonArcher34Meta).then((frames) => {
   skeletonArcherSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadEnemyFrames(window.deathKnight34Meta).then((frames) => {
+loadCharacterFrames(window.deathKnight34Meta).then((frames) => {
   deathKnightSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadEnemyFrames(window.arcaneKnight34Meta).then((frames) => {
+loadCharacterFrames(window.arcaneKnight34Meta).then((frames) => {
   arcaneKnightSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
@@ -2283,7 +2358,27 @@ tryPlayTitleMusic();
 requestAnimationFrame(loop);
 const developerScene = DEVELOPER_MODE_ENABLED ? new URLSearchParams(window.location.search).get("dev") : null;
 const developerSaveTest = new URLSearchParams(window.location.search).get("saveTest") === "1";
-if (developerScene?.startsWith("crypt")) {
+if (developerScene === "bathToys") {
+  setTimeout(() => {
+    state.lang = "ru";
+    state.gameCompleted = state.freeRoam = true;
+    state.flakyQuestStatus = "complete";
+    startHomeMode("bathroom", {x:944, y:550, dir:"up"});
+    bath.activate("fill");
+    bath.update(6);
+    bath.activate("foam");
+    bath.update(2);
+    bath.activate("change");
+    bath.activate("playBath");
+  }, 0);
+} else if (developerScene === "bathroom" || developerScene === "bathroomPost") {
+  setTimeout(() => {
+    state.lang = "ru";
+    state.gameCompleted = state.freeRoam = developerScene === "bathroomPost";
+    state.flakyQuestStatus = "complete";
+    startHomeMode("hall", {x: 1455, y: 626, dir: "right"});
+  }, 0);
+} else if (developerScene?.startsWith("crypt")) {
   setTimeout(() => startCryptDeveloperScene(developerScene), 0);
 } else if (developerScene?.startsWith("clearingTrap")) {
   setTimeout(() => startClearingTrapDeveloperScene(developerScene), 0);
@@ -2334,6 +2429,39 @@ if (developerScene?.startsWith("crypt")) {
       state.homeDialogueNode = "torenPondIntro";
     }
   }, 0);
+} else if (developerScene === "armorIdle") {
+  setTimeout(() => {
+    state.lang = "ru";
+    state.homeMirielOutfit = "combat";
+    startHomeMode("street", { x: 610, y: 560, dir: "right" });
+  }, 0);
+} else if (developerScene === "homeStretch") {
+  setTimeout(() => {
+    state.lang = "ru";
+    state.homeMirielOutfit = "home";
+    startHomeMode("bedroom");
+  }, 0);
+} else if (developerScene === "gatePeasant") {
+  setTimeout(() => {
+    state.lang = "ru";
+    prepareDaskwoodProgress();
+    startHomeMode("daskwood", { x: 1220, y: 284, dir: "up" });
+  }, 0);
+} else if (developerScene === "grannyWalk") {
+  setTimeout(() => {
+    // Exercise all four directions inside the preview room.
+    homeQuestPoints.zombieGranny.patrol = [
+      { x: 1220, y: 560 }, { x: 1080, y: 560 },
+      { x: 1080, y: 455 }, { x: 1220, y: 455 },
+    ];
+    state.lang = "ru";
+    startHomeMode("daskwoodHouse", { x: 1010, y: 670, dir: "up" });
+  });
+} else if (developerScene === "streetCanal") {
+  setTimeout(() => {
+    state.homeMirielOutfit = "combat";
+    startHomeMode("street", { x: 1080, y: 856, dir: "right" });
+  }, 0);
 } else if (developerScene === "streetNpcs") {
   setTimeout(() => {
     state.lang = "ru";
@@ -2342,6 +2470,11 @@ if (developerScene?.startsWith("crypt")) {
     startHomeMode("street", guardPreview
       ? { x: 610, y: 560, dir: "left" }
       : { x: 900, y: 760, dir: "right" });
+  }, 0);
+} else if (developerScene === "flakySwim") {
+  setTimeout(() => {
+    state.homeMirielOutfit = "home";
+    startHomeMode("garden", { x: 1150, y: 410, dir: "up" });
   }, 0);
 } else if (developerScene === "gardenButterflies") {
   setTimeout(() => {
@@ -2433,7 +2566,39 @@ function dialogueChoiceLabel(choice) {
 }
 
 async function loadMirielFrames() {
-  return loadCharacterFrames(window.miriel34Meta);
+  const frames = await loadCharacterFrames(window.miriel34Meta);
+  const rest = frames.hair[0];
+  // Keep the boots fixed below the moving tip of the bow.
+  function composite(frame, paint) {
+    const image = document.createElement("canvas");
+    image.width = frame.width;
+    image.height = frame.height;
+    const g = image.getContext("2d");
+    g.drawImage(frame.image, 0, 0);
+    paint(g);
+    return { ...frame, image };
+  }
+  frames.bow[0] = rest;
+  for (const poses of [frames.hair, frames.bow]) {
+    for (let i = 1; i < poses.length; i++) {
+      const dx = poses[i].anchorX - rest.anchorX;
+      poses[i] = composite(poses[i], g => {
+        g.clearRect(75 + dx, 189, 52, 51);
+        g.drawImage(rest.image, 75, 189, 52, 51, 75 + dx, 189, 52, 51);
+      });
+    }
+  }
+  // Reuse the closed eyelids from the hair gesture. No per-frame canvas allocation.
+  const lids = frames.hair[3].image;
+  frames.blink = {
+    down: composite(rest, g => g.drawImage(lids, 86, 36, 31, 11, 85, 36, 31, 11)),
+    right: composite(frames.right[0], g => g.drawImage(lids, 107, 36, 11, 11, 118, 35, 13, 11)),
+    downRight: composite(frames.downRight[0], g => {
+      g.drawImage(lids, 87, 36, 12, 11, 111, 35, 13, 11);
+      g.drawImage(lids, 107, 36, 11, 11, 131, 35, 5, 10);
+    }),
+  };
+  return frames;
 }
 
 async function loadCharacterFrames(meta) {
@@ -2476,6 +2641,7 @@ async function loadEnemyFrames(meta) {
   if (meta.spawn) {
     result.spawn = {
       head: await loadFrame(meta.spawn.head),
+      rise: meta.spawn.rise ? await loadFrameList(meta.spawn.rise) : null,
       hole: await loadFrame(meta.spawn.hole),
     };
   }
@@ -2504,21 +2670,25 @@ function loadImage(src) {
 }
 
 function loop(now) {
-  const dt = Math.min(0.033, (now - previousTime) / 1000 || 0.016);
+  const elapsed = Math.max(0, (now - previousTime) / 1000);
+  const dt = Math.min(0.033, elapsed || 0.016);
   previousTime = now;
 
-  update(dt);
+  update(dt, document.hidden ? 0 : Math.min(elapsed, 0.25));
   draw(now * 0.001);
   requestAnimationFrame(loop);
 }
 
-function update(dt) {
+function update(dt, idleDt = dt) {
+  bath.syncSound();
+  if (developerScene === "necromancerPoses" || developerScene === "spiritPoses" || developerScene === "barracksPoses" || developerScene === "skeletonPoses" || developerScene === "headmanPoses" || developerScene === "bossPoses" || developerScene === "farmerWalk" || developerScene === "shambler" || developerScene === "shieldWalk") return;
   if (state.saveNoticeTime > 0) {
     state.saveNoticeTime = Math.max(0, state.saveNoticeTime - dt);
     if (state.saveNoticeTime === 0) state.saveNotice = "";
   }
   updateHomeAmbience(dt);
 
+  if (state.screen === "bathToys") { bathToys.update(dt); return; }
   if (state.screen === "archery") { archeryView.update(dt); return; }
   if (state.screen === "flakyVolley") {
     flakyVolleyView.update(dt);
@@ -2541,7 +2711,7 @@ function update(dt) {
   }
 
   if (state.screen === "home") {
-    if (!state.paused) updateHome(dt);
+    if (!state.paused) updateHome(dt, idleDt);
     return;
   }
 
@@ -2606,6 +2776,9 @@ function update(dt) {
     player.moveClock = 0;
   }
 
+  player.combatRest = moving || castingPowerShot || player.shootClock > 0
+    ? 0 : (player.combatRest || 0) + idleDt;
+
   if (player.shootClock > 0) {
     player.shootClock = Math.max(0, player.shootClock - dt);
   }
@@ -2652,7 +2825,15 @@ function updateStory(dt) {
   }
 }
 
-function updateHome(dt) {
+function updateHome(dt, idleDt = dt) {
+  if (state.sceneFade > 0) state.sceneFade = Math.max(0, state.sceneFade - dt);
+  if (state.homeLocation === "bathroom") {
+    bath.update(dt);
+    if (bath.seated) {
+      state.homeMessageTime = Math.max(0, state.homeMessageTime - dt);
+      return;
+    }
+  }
   maybeStartDoorQuest();
 
   if (state.homeLocation === "garden") {
@@ -2703,7 +2884,13 @@ function updateHome(dt) {
     setPlayerDirection(nx, ny);
   } else {
     player.moveClock = 0;
-    player.idleClock = state.homeMirielOutfit === "home" ? player.idleClock + dt : 0;
+    const previousIdle = player.idleClock;
+    player.idleClock += idleDt;
+    if (state.homeMirielOutfit === "combat" &&
+        armorIdleCycle(previousIdle) !== armorIdleCycle(player.idleClock)) {
+      const inspectBow = Math.random() < (isForestHomeLocation() ? 0.75 : 0.3);
+      player.armorGesture = inspectBow ? "bow" : "hair";
+    }
   }
 
   if (state.homeMessageTime > 0) {
@@ -2758,6 +2945,8 @@ function moveHomeActor(actor, dx, dy, locationId = state.homeLocation) {
 }
 
 function isHomeWalkablePoint(x, y, locationId = state.homeLocation) {
+  if (bath.inside(locationId)) return bath.walkable(locationId, x, y);
+  if (locationId === "hall" && x > 1522 && y > 510 && y < 676) return false;
   const location = homeLocations[locationId] || homeLocations.bedroom;
   if (!location.walkMask) return true;
 
@@ -3011,48 +3200,47 @@ function updateOldTownsmanHome(dt) {
     chooseOldTownsmanRoamTarget();
   }
 
-  const target = oldTownsmanHome.path[oldTownsmanHome.pathIndex];
-  if (!target) {
-    oldTownsmanHome.wait = 0.4;
-    oldTownsmanHome.moveClock = 0;
-    oldTownsmanHome.isMoving = false;
-    return;
-  }
-
-  const dx = target.x - oldTownsmanHome.x;
-  const dy = target.y - oldTownsmanHome.y;
-  const distance = Math.hypot(dx, dy);
-
-  if (distance < 7) {
-    oldTownsmanHome.x = target.x;
-    oldTownsmanHome.y = target.y;
-    oldTownsmanHome.pathIndex += 1;
-    if (oldTownsmanHome.pathIndex >= oldTownsmanHome.path.length) {
-      oldTownsmanHome.wait = 0.45 + Math.random() * 1.1;
+  const npc = oldTownsmanHome;
+  const speed = HOME_OLD_TOWNSMAN_PATROL_SPEED;
+  let remaining = speed * dt;
+  const startX = npc.x, startY = npc.y;
+  // Consume only the distance available this tick, even across path corners.
+  while (remaining > 0 && npc.pathIndex < npc.path.length) {
+    const target = npc.path[npc.pathIndex];
+    const dx = target.x - npc.x, dy = target.y - npc.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance < 0.01) {
+      npc.pathIndex++;
+      continue;
     }
-    oldTownsmanHome.moveClock = 0;
-    oldTownsmanHome.isMoving = false;
-    oldTownsmanHome.stuckClock = 0;
-    return;
+    const step = Math.min(distance, remaining);
+    moveHomeActor(npc, dx * step / distance, dy * step / distance, "street");
+    remaining -= step;
+    if (Math.hypot(target.x - npc.x, target.y - npc.y) < 0.01) npc.pathIndex++;
+    else break;
   }
 
-  const nx = dx / distance;
-  const ny = dy / distance;
-  const moved = moveHomeActor(
-    oldTownsmanHome,
-    nx * HOME_OLD_TOWNSMAN_PATROL_SPEED * dt,
-    ny * HOME_OLD_TOWNSMAN_PATROL_SPEED * dt,
-    "street",
-  );
-  oldTownsmanHome.moveClock = moved ? oldTownsmanHome.moveClock + dt : 0;
-  oldTownsmanHome.isMoving = moved;
-  oldTownsmanHome.stuckClock = moved ? 0 : oldTownsmanHome.stuckClock + dt;
-  if (oldTownsmanHome.stuckClock > 0.8) {
-    chooseOldTownsmanRoamTarget();
-    oldTownsmanHome.wait = 0.15;
-    oldTownsmanHome.stuckClock = 0;
+  const dx = npc.x - startX, dy = npc.y - startY;
+  const travelled = Math.hypot(dx, dy);
+  if (npc.pathIndex >= npc.path.length) {
+    npc.wait = npc.path.length ? 0.45 + Math.random() * 1.1 : 0.4;
+    npc.moveClock = 0;
+    npc.isMoving = false;
+    npc.stuckClock = 0;
+    return;
   }
-  setHomeNpcDirection(oldTownsmanHome, nx, ny);
+  npc.isMoving = travelled > 0.001;
+  if (npc.isMoving) {
+    npc.moveClock += travelled / speed;
+    npc.stuckClock = 0;
+    setHomeNpcDirection(npc, dx, dy);
+  } else {
+    npc.stuckClock += dt;
+    if (npc.stuckClock > 0.35) {
+      chooseOldTownsmanRoamTarget();
+      npc.stuckClock = 0;
+    }
+  }
 }
 
 function chooseOldTownsmanRoamTarget() {
@@ -3299,6 +3487,7 @@ function resetForestZombieHome() {
   forestZombieHome.state = "walk";
   forestZombieHome.stateTime = 0;
   forestZombieHome.pulse = 0;
+  forestZombieHome.walkDistance = 0;
 }
 
 function isForestZombieVisible() {
@@ -3325,6 +3514,7 @@ function updateForestZombieHome(dt) {
   const ny = dy / distance;
   const moved = moveHomeActor(forestZombieHome, nx * HOME_FOREST_ZOMBIE_PATROL_SPEED * dt, ny * HOME_FOREST_ZOMBIE_PATROL_SPEED * dt, "forest2");
   forestZombieHome.moveClock = moved ? forestZombieHome.moveClock + dt : 0;
+  if (moved) forestZombieHome.walkDistance += HOME_FOREST_ZOMBIE_PATROL_SPEED * dt;
   setZombieDirection(forestZombieHome, nx, ny);
 }
 
@@ -3343,6 +3533,7 @@ function resetStrangePeasantHome() {
   strangePeasantHome.dir = "right";
   strangePeasantHome.facing = -1;
   strangePeasantHome.moveClock = 0;
+  strangePeasantHome.isMoving = false;
   strangePeasantHome.wait = 0.8;
   strangePeasantHome.routeIndex = 1;
 }
@@ -3372,19 +3563,24 @@ function updateStrangePeasantHome(dt) {
   const dy = target.y - strangePeasantHome.y;
   const distance = Math.hypot(dx, dy);
 
-  if (distance < 5) {
+  const step = HOME_PEASANT_PATROL_SPEED * dt;
+  if (distance <= step) {
     strangePeasantHome.x = target.x;
     strangePeasantHome.y = target.y;
     strangePeasantHome.wait = target.wait || 0.7;
     strangePeasantHome.routeIndex = (strangePeasantHome.routeIndex + 1) % homeQuestPoints.strangePeasant.patrol.length;
     strangePeasantHome.moveClock = 0;
+    strangePeasantHome.isMoving = false;
     return;
   }
 
   const nx = dx / distance;
   const ny = dy / distance;
-  const moved = moveHomeActor(strangePeasantHome, nx * HOME_PEASANT_PATROL_SPEED * dt, ny * HOME_PEASANT_PATROL_SPEED * dt, "daskwood");
-  strangePeasantHome.moveClock = moved ? strangePeasantHome.moveClock + dt : 0;
+  const oldX = strangePeasantHome.x, oldY = strangePeasantHome.y;
+  moveHomeActor(strangePeasantHome, nx * step, ny * step, "daskwood");
+  const travelled = Math.hypot(strangePeasantHome.x - oldX, strangePeasantHome.y - oldY);
+  strangePeasantHome.isMoving = travelled > 0.001;
+  strangePeasantHome.moveClock += travelled / HOME_PEASANT_PATROL_SPEED;
   setHomeNpcDirection(strangePeasantHome, nx, ny);
 }
 
@@ -3463,6 +3659,8 @@ function takeTravelGear() {
   if (state.doorQuestStatus !== "travelPrep") return;
 
   state.homeMirielOutfit = "combat";
+  player.idleClock = 0;
+  player.armorGesture = null;
   state.doorQuestStatus = "armed";
   showHomeMessage(state.katarinaFarewellPending ? "homeFarewellReminder" : "homeGearTaken", 2.8);
   autosaveGame("road_quest_started");
@@ -3930,14 +4128,17 @@ function hitNecromancerAnchor(anchor, arrow) {
     anchor.broken = true;
     // Completing the ritual is a skill check, not a cooldown tax.
     if (anchor.type === "bone") player.powerShotCooldown = 0;
+    const captiveBoss = zombies.find(z => z.kind === "mainNecromancer");
+    if (captiveBoss) {
+      captiveBoss.lotanariGesture = 4;
+      captiveBoss.lotanariResponse = 1.4;
+    }
     if (anchor.type === "blood") player.fireArrowSkillCooldown = 0;
     if (anchor.type === "ghost") player.lightArrowSkillCooldown = 0;
     state.necromancerPhase = necromancerAnchors.every((item) => item.broken) ? 2 : 1;
     if (state.necromancerPhase === 2) beginNecromancerSecondPhase();
-    showLevelMessage(
-      t(state.necromancerPhase === 2 ? "necromancerPhaseTwo" : "necromancerAnchorBroken"),
-      2.8
-    );
+    if (state.necromancerPhase === 2) showLevelMessage(t("necromancerDuel"), 3);
+    else showLevelMessage(t("necromancerAnchorBroken"), 1.5);
   }
 }
 
@@ -3993,7 +4194,7 @@ function beginNecromancerVeilPhase(boss) {
   necromancerSoulBursts.length = 0;
   necromancerSoulFragments.length = 0;
   necromancerGraveTrapOrbs.length = 0;
-  showLevelMessage(t("necromancerPhaseThree"), 3.0);
+  showLevelMessage(t("necromancerVeil"), 3);
 }
 
 function arrowDamageForTarget(arrow, zombie) {
@@ -4023,6 +4224,7 @@ function updateZombies(dt) {
   for (const zombie of zombies) {
     zombie.stateTime += dt;
     zombie.pulse += dt;
+    if (zombie.lotanariResponse > 0) zombie.lotanariResponse = Math.max(0, zombie.lotanariResponse - dt);
     zombie.hit = Math.max(0, zombie.hit - dt);
     if (zombie.blockFlash > 0) zombie.blockFlash -= dt;
     if (zombie.slowTime > 0) zombie.slowTime = Math.max(0, zombie.slowTime - dt);
@@ -4060,17 +4262,23 @@ function updateZombies(dt) {
     }
 
     if (zombie.kind === "mainNecromancer") {
+      const wasSpear = zombie.state === "soulSpear" && zombie.attackSequenceIndex !== 2;
+      zombie.releaseTime = Math.max(0, (zombie.releaseTime || 0) - dt);
       updateMainNecromancer(zombie, dt);
+      if (wasSpear && zombie.state === "walk") {
+        zombie.releaseTime = .17;
+        zombie.releasePose = zombie.dir === "right" ? "spearRight" : zombie.dir === "up" ? "spearUp" : "spearDown";
+      }
       continue;
     }
 
-    if (zombie.kind === "skeletonShield") {
-      updateSkeletonShield(zombie, dt);
-      continue;
-    }
-
-    if (zombie.kind === "skeletonArcher") {
-      updateSkeletonArcher(zombie, dt);
+    if (zombie.kind === "skeletonShield" || zombie.kind === "skeletonArcher") {
+      const x = zombie.x, y = zombie.y;
+      if (zombie.kind === "skeletonShield") updateSkeletonShield(zombie, dt);
+      else updateSkeletonArcher(zombie, dt);
+      const dx = zombie.x - x, dy = zombie.y - y;
+      zombie.walkDistance += Math.hypot(dx, dy);
+      zombie.backStep = dx * zombie.dirX + dy * zombie.dirY < 0;
       continue;
     }
 
@@ -4084,18 +4292,18 @@ function updateZombies(dt) {
       continue;
     }
 
-    if (zombie.kind === "deathKnight") {
-      updateDeathKnight(zombie, dt);
-      continue;
-    }
-
-    if (zombie.kind === "arcaneKnight") {
-      updateArcaneKnight(zombie, dt);
+    if (zombie.kind === "deathKnight" || zombie.kind === "arcaneKnight") {
+      const x = zombie.x, y = zombie.y;
+      if (zombie.kind === "deathKnight") updateDeathKnight(zombie, dt);
+      else updateArcaneKnight(zombie, dt);
+      advanceBarracksPose(zombie, x, y);
       continue;
     }
 
     if (zombie.kind === "brute" && state.combatLocation === COMBAT_LOCATION_CLEARING) {
+      const x = zombie.x, y = zombie.y;
       updateClearingShieldZombie(zombie, dt);
+      advanceBrutePose(zombie, x, y, dt);
       continue;
     }
 
@@ -4108,7 +4316,16 @@ function updateZombies(dt) {
 
     zombie.state = distance < ZOMBIE_ATTACK_RANGE ? "attack" : "walk";
     const speed = zombie.state === "attack" ? zombie.attackSpeed : zombie.walkSpeed;
+    const fromX = zombie.x, fromY = zombie.y;
     moveZombie(zombie, zombie.dirX * speed * dt, zombie.dirY * speed * dt);
+    if (zombie.kind === "brute") {
+      advanceBrutePose(zombie, fromX, fromY, dt);
+    } else if (zombie.kind === "pitchfork") {
+      advanceFarmerPose(zombie, Math.hypot(zombie.x - fromX, zombie.y - fromY), distance, dt);
+    } else if (zombie.kind === "normal") {
+      zombie.walkDistance += Math.hypot(zombie.x - fromX, zombie.y - fromY);
+      zombie.reachTime = distance < 58 ? (zombie.reachTime ?? 0) + dt : 0;
+    }
 
     if (distance < 36 && player.hurtClock <= 0 && player.hp > 0) {
       if (zombie.kind === "pitchfork") {
@@ -5156,6 +5373,7 @@ function beginClearingShieldCharge(brute, nx, ny) {
 }
 
 function beginClearingShieldChargeRecovery(brute) {
+  brute.lastChargeDuration = brute.stateTime;
   brute.state = "bruteChargeRecovery";
   brute.stateTime = 0;
   brute.actionTime = FAT_ZOMBIE_CHARGE_RECOVERY;
@@ -5310,6 +5528,7 @@ function clearingBossGuardActive(boss) {
 }
 
 function setClearingBossAction(boss, action, duration) {
+  if (action === "bossRecovery") boss.recoveringFrom = boss.state;
   boss.state = action;
   boss.stateTime = 0;
   boss.actionTime = duration;
@@ -5497,7 +5716,15 @@ function updateBossZombie(boss, dt) {
   const slowFactor = boss.slowTime > 0 ? 0.68 : 1;
   const speed = (boss.summonWardActive ? (boss.enraged ? BOSS_ZOMBIE_ENRAGED_SPEED : boss.walkSpeed)
     : boss.enraged ? BOSS_PRESSURE_RAGE_SPEED : BOSS_PRESSURE_SPEED) * slowFactor;
+  const x = boss.x, y = boss.y;
   moveZombie(boss, boss.dirX * speed * dt, boss.dirY * speed * dt);
+  const oldStep = Math.floor(boss.walkDistance / 24);
+  boss.walkDistance += Math.min(Math.hypot(boss.x - x, boss.y - y), 144 * dt);
+  if (oldStep !== Math.floor(boss.walkDistance / 24)) {
+    boss.stepX = boss.x + (oldStep % 2 ? 15 : -15);
+    boss.stepY = boss.y;
+    boss.stepTime = boss.pulse;
+  }
 }
 
 function updateMainNecromancer(boss, dt) {
@@ -5522,6 +5749,10 @@ function updateMainNecromancer(boss, dt) {
     if (boss.state === "lifeDrain") {
       boss.hp = Math.min(boss.maxHp, boss.hp + NECROMANCER_LIFE_DRAIN_HEAL_PER_SECOND * dt);
       drainLotanariLife(boss, dt);
+      if (boss.actionTime <= 0) {
+        boss.lotanariGesture = 12;
+        boss.lotanariResponse = 1.4;
+      }
     }
     if (boss.actionTime <= 0) {
       boss.soulBurstShield = false;
@@ -5603,16 +5834,21 @@ function maneuverMainNecromancer(boss, dt, desiredDistance, speed = NECROMANCER_
   const radial = clamp((distance - desiredDistance) / 150, -0.68, 0.64);
   const tangentX = -ny * boss.strafeDirection;
   const tangentY = nx * boss.strafeDirection;
-  const moveX = nx * radial + tangentX * 0.78;
-  const moveY = ny * radial + tangentY * 0.78;
+  // Keep a destination across casts, including the forced return to centre.
+  if (boss.crossingSouth == null || boss.y < 415) boss.crossingSouth = true;
+  if (boss.y > 645) boss.crossingSouth = false;
+  const toward = boss.crossingSouth ? 1 : -1;
+  const avoid = distance < 165 ? (boss.x < player.x ? -1 : 1) * .95 : 0;
+  const moveX = nx * radial + tangentX * .68 + avoid + clamp((836-boss.x)/580,-.6,.6);
+  const moveY = ny * radial * .52 + tangentY * .47 + toward * .94;
   const moveLength = Math.hypot(moveX, moveY) || 1;
   const vx = moveX / moveLength;
   const vy = moveY / moveLength;
   setZombieDirection(boss, vx, vy);
 
   if (!moveZombie(boss, vx * speed * dt, vy * speed * dt)) {
-    const fallbackX = nx * radial;
-    const fallbackY = ny * radial;
+    const fallbackX = boss.x < 836 ? 1 : -1;
+    const fallbackY = toward * .25;
     const fallbackLength = Math.hypot(fallbackX, fallbackY) || 1;
     moveZombie(
       boss,
@@ -5701,6 +5937,8 @@ function teleportMainNecromancer(boss) {
 }
 
 function interruptNecromancerLifeDrain(boss) {
+  boss.lotanariGesture = 16;
+  boss.lotanariResponse = 1.4;
   playBossVoice(boss, "hurt", true);
   boss.actionTime = 0;
   boss.actionTriggered = false;
@@ -5769,6 +6007,7 @@ function updateVeilNecromancer(boss, dt) {
     if (attack === 0) {
       boss.state = "soulSpear";
       boss.actionTime = 0.92;
+      setZombieDirection(boss, player.x - boss.x, player.y - boss.y);
       boss.actionTargetX = player.x;
       boss.actionTargetY = player.y;
       createNecromancerSoulSpear(boss, boss.actionTargetX, boss.actionTargetY);
@@ -6100,7 +6339,11 @@ function updateHeadmanBoss(boss, dt) {
   }
 
   boss.state = "walk";
+  const oldX = boss.x, oldY = boss.y;
   moveZombie(boss, boss.dirX * boss.walkSpeed * dt, boss.dirY * boss.walkSpeed * dt);
+  const step = Math.hypot(boss.x - oldX, boss.y - oldY);
+  boss.walkDistance += step;
+  boss.standing = step === 0;
 }
 
 function headmanShieldActive() {
@@ -6718,6 +6961,11 @@ function currentCombatCinematicKeys() {
 }
 
 function startCombatCinematic(id) {
+  if (id === "hallDebt") {
+    const boss = zombies.find(z => z.kind === "mainNecromancer");
+    if (boss) Object.assign(boss, NECROMANCER_THRONE, { dir:"down", facing:1, throneTime:0 });
+    camera.y = 0;
+  }
   state.combatCinematic = id;
   state.combatCinematicIndex = 0;
   controls.left = false;
@@ -6728,6 +6976,15 @@ function startCombatCinematic(id) {
 }
 
 function updateCombatCinematic(dt) {
+  if (state.combatCinematic === "hallDebt" && state.combatCinematicIndex >= hallDebtCinematicSteps.length) {
+    const boss = zombies.find(z => z.kind === "mainNecromancer");
+    if (!boss) return finishCombatCinematic();
+    boss.throneTime += dt;
+    const t = clamp((boss.throneTime - .42) / .98, 0, 1);
+    boss.y = lerp(NECROMANCER_THRONE.y, NECROMANCER_LANDING.y, t*t*(3-2*t));
+    if (t === 1) finishCombatCinematic();
+    return;
+  }
   if (state.combatCinematic !== "barnEncounter") return;
 
   const step = barnEncounterCinematicSteps[state.combatCinematicIndex];
@@ -6755,7 +7012,9 @@ function advanceCombatCinematic() {
     }
   }
 
+  if (state.combatCinematic === "hallDebt" && state.combatCinematicIndex >= hallDebtCinematicSteps.length) return true;
   state.combatCinematicIndex += 1;
+  if (state.combatCinematic === "hallDebt" && state.combatCinematicIndex === hallDebtCinematicSteps.length) return true;
   syncDaskwoodBarnCinematicFormation();
   if (state.combatCinematicIndex >= currentCombatCinematicKeys().length) {
     finishCombatCinematic();
@@ -6794,6 +7053,7 @@ function finishCombatCinematic() {
   }
   if (cinematic === "cryptNote") {
     state.cryptClueFound = true;
+    altarOpeningAt = performance.now() / 1000;
     state.lightArrowSkillUnlocked = true;
     player.lightArrowSkillCooldown = 0;
     showLevelMessage(t("lightArrowSkillLearned"), 6.0);
@@ -6811,6 +7071,8 @@ function finishCombatCinematic() {
     state.hallIntroSeen = true;
     const boss = zombies.find((zombie) => zombie.kind === "mainNecromancer");
     if (boss) {
+      Object.assign(boss, NECROMANCER_LANDING);
+      delete boss.throneTime;
       boss.attackCooldown = NECROMANCER_POST_INTRO_GRACE;
       boss.attackSequenceIndex = 0;
     }
@@ -6823,6 +7085,7 @@ function finishCombatCinematic() {
 }
 
 function startEndingSequence(corpse) {
+  endingRuntime.laughterPlayed = false;
   pauseFinalBossMusic();
   state.screen = "ending";
   state.paused = false;
@@ -6840,14 +7103,14 @@ function startEndingSequence(corpse) {
 
   corpse.hp = 0;
   corpse.state = "dying";
-  corpse.stateTime = 1;
+  corpse.stateTime = 0;
   corpse.hit = 0;
   endingRuntime.corpse = corpse;
   endingRuntime.lotanariX = LOTANARI_CAGE_POSITION.x;
   endingRuntime.lotanariY = LOTANARI_CAGE_POSITION.y;
   const approachSide = corpse.x >= LOTANARI_CAGE_POSITION.x ? -1 : 1;
-  endingRuntime.lotanariTargetX = corpse.x + approachSide * 72;
-  endingRuntime.lotanariTargetY = corpse.y + 8;
+  endingRuntime.lotanariTargetX = corpse.x + approachSide * 48;
+  endingRuntime.lotanariTargetY = corpse.y + 2;
   endingRuntime.lotanariMoveClock = 0;
   endingRuntime.kicksPlayed = 0;
   // Let the last combat clicks settle before accepting deliberate dialogue input.
@@ -6872,7 +7135,13 @@ function startEndingSequence(corpse) {
   camera.y = clamp(focusY - VIEW_H * 0.5, 0, currentCombatMapHeight() - VIEW_H);
 }
 
+const LOTANARI_STOMPS = [.94, 2.18, 4.02];
+const LOTANARI_STOMP_END = 5.6;
+
 function updateEndingSequence(dt) {
+  state.lotanariFreedTime += dt;
+  // Hold the remains in place for Lotanari after the collapse.
+  if (endingRuntime.corpse) endingRuntime.corpse.stateTime = Math.min(1, endingRuntime.corpse.stateTime + dt);
   state.endingTimer += dt;
   endingRuntime.inputCooldown = Math.max(0, endingRuntime.inputCooldown - dt);
 
@@ -6884,6 +7153,7 @@ function updateEndingSequence(dt) {
   }
 
   if (state.endingStage === "hallWalk") {
+    if (state.endingTimer < .45) return;
     endingRuntime.lotanariMoveClock += dt;
     const dx = endingRuntime.lotanariTargetX - endingRuntime.lotanariX;
     const dy = endingRuntime.lotanariTargetY - endingRuntime.lotanariY;
@@ -6895,7 +7165,7 @@ function updateEndingSequence(dt) {
       state.endingTimer = 0;
       return;
     }
-    const speed = 175;
+    const speed = 128;
     endingRuntime.lotanariX += dx / distance * Math.min(distance, speed * dt);
     endingRuntime.lotanariY += dy / distance * Math.min(distance, speed * dt);
     updateEndingHallCamera({
@@ -6907,13 +7177,13 @@ function updateEndingSequence(dt) {
 
   if (state.endingStage === "hallKick") {
     updateEndingHallCamera({ x: endingRuntime.corpse.x, y: endingRuntime.corpse.y });
-    while (endingRuntime.kicksPlayed < 3 && state.endingTimer >= 0.34 + endingRuntime.kicksPlayed * 0.60) {
+    while (endingRuntime.kicksPlayed < LOTANARI_STOMPS.length && state.endingTimer >= LOTANARI_STOMPS[endingRuntime.kicksPlayed]) {
       endingRuntime.kicksPlayed += 1;
       const kickDirection = endingRuntime.corpse.x >= endingRuntime.lotanariX ? 1 : -1;
       endingRuntime.corpse.x += kickDirection * 4;
       playRandomSfx(greatswordImpactSounds, 0.34);
     }
-    if (state.endingTimer >= 2.1) {
+    if (state.endingTimer >= LOTANARI_STOMP_END) {
       state.endingStage = "hallAfterKick";
       endingRuntime.inputCooldown = 0.65;
       state.endingTimer = 0;
@@ -6947,7 +7217,21 @@ function updateEndingSequence(dt) {
   }
 
   if (state.endingStage === "gardenDialogue") {
+    const line = endingGardenCinematicKeys[state.endingDialogueIndex];
     gardenFlakySwimmer.update(dt);
+    if (line === "endingGardenFlakyFish" || line === "endingGardenLaughter") {
+      const seal = gardenFlakySwimmer.flaky;
+      seal.state = "swim";
+      seal.opacity = 1;
+      seal.view = "front";
+      seal.targetX = 1140;
+      seal.targetY = 256;
+      seal.pauseTime = Math.hypot(seal.x-1140, seal.y-256) < 18 ? .5 : 0;
+    }
+    if (line === "endingGardenLaughter" && state.endingTimer >= 1.4 && !endingRuntime.laughterPlayed) {
+      endingRuntime.laughterPlayed = true;
+      playSfx(gardenLaughter, .46);
+    }
     state.endingFade = 0;
     return;
   }
@@ -6996,6 +7280,10 @@ function advanceEndingSequence() {
     endingRuntime.inputCooldown = 0.65;
     if (state.endingDialogueIndex < endingGardenCinematicKeys.length - 1) {
       state.endingDialogueIndex += 1;
+      state.endingTimer = 0;
+      if (endingGardenCinematicKeys[state.endingDialogueIndex] === "endingGardenLaughter") {
+        endingRuntime.inputCooldown = 3.6;
+      }
     } else {
       state.endingStage = "flakyCloseup";
       state.endingTimer = 0;
@@ -7098,36 +7386,40 @@ function drawEndingHall(time) {
   drawCombatBackground();
   const entities = [
     { type: "player", y: player.y },
-    { type: "lotanari", y: endingRuntime.lotanariY },
+    { type: "lotanari", y: state.endingStage === "hallKick" || state.endingStage === "hallAfterKick" ? Infinity : endingRuntime.lotanariY },
   ];
   if (endingRuntime.corpse) entities.push({ type: "corpse", y: endingRuntime.corpse.y });
   entities.sort((a, b) => a.y - b.y);
 
   for (const entity of entities) {
     if (entity.type === "player") drawPlayer();
-    else if (entity.type === "corpse") drawZombie(endingRuntime.corpse, time);
+    else if (entity.type === "corpse") {
+      const corpse = endingRuntime.corpse;
+      const age = lotanariImpactAge();
+      const press = age < .32 ? Math.sin(Math.sqrt(age / .32) * Math.PI) * (endingRuntime.kicksPlayed === 3 ? .24 : .17) : 0;
+      ctx.save();
+      const x = corpse.x - camera.x, y = corpse.y - camera.y + 8;
+      ctx.translate(x,y);
+      ctx.scale(1 + press*.32, 1 - press);
+      ctx.translate(-x,-y);
+      drawZombie(corpse,time);
+      ctx.restore();
+    }
     else {
-      const walking = state.endingStage === "hallWalk";
-      const kicking = state.endingStage === "hallKick";
-      const frame = walking
-        ? Math.floor(endingRuntime.lotanariMoveClock * 7) % 4
-        : kicking && state.endingTimer < 1.8 && state.endingTimer % 0.60 >= 0.24
-          ? 3
-          : 2;
-      drawEndingLotanari(endingRuntime.lotanariX, endingRuntime.lotanariY, frame);
+      if (state.endingStage === "hallDialogue" && state.lotanariFreedTime < 1.25) {
+        drawLotanariCage(time, null, Math.max(.001,state.lotanariFreedTime / 1.25));
+      } else drawLotanariFinale();
     }
   }
 
-  if (state.endingStage === "hallKick" && state.endingTimer < 1.8 && state.endingTimer % 0.60 >= 0.28) {
-    drawEndingKickImpact();
-  }
+  if (lotanariImpactAge() < .62) drawEndingKickImpact();
 
   if (state.endingStage === "hallDialogue") {
     const step = endingHallCinematicSteps[state.endingDialogueIndex];
     if (step) drawEndingDialogue(t(step.key));
   }
-  if (["hallWalk", "hallKick", "hallAfterKick"].includes(state.endingStage)) {
-    drawEndingDialogue(t("endingHallKickDescription"), state.endingStage === "hallAfterKick");
+  if (state.endingStage === "hallAfterKick") {
+    drawEndingDialogue(t("endingHallKickDescription"), true);
   }
 }
 
@@ -7150,26 +7442,107 @@ function drawEndingLotanari(worldX, worldY, frameIndex = 3, scale = 1) {
   ctx.restore();
 }
 
-function drawEndingKickImpact() {
-  if (!endingRuntime.corpse) return;
-  const x = endingRuntime.corpse.x - camera.x;
-  const y = endingRuntime.corpse.y - camera.y - 22;
-  const pulse = 1 - Math.abs(state.endingTimer % 0.60 - 0.45) / 0.18;
+function drawLotanariFinale() {
+  const image = arenaImages.lotanariStomp;
+  const { lotanariX, lotanariY, corpse } = endingRuntime;
+  const x = Math.round(lotanariX-camera.x), y = Math.round(lotanariY-camera.y);
+  const facing = corpse.x >= lotanariX ? 1 : -1;
+  const t = state.endingTimer;
+  let pose = 11;
+  if (state.endingStage === "hallDialogue") {
+    const sheet = arenaImages.lotanariCaptive;
+    if (!imageReady(sheet)) return;
+    const frame = state.lotanariFreedTime < 1.7 ? 1 : 2;
+    ctx.drawImage(sheet,frame*256,4*272,256,272,x-38,y-79,76,82);
+    return;
+  }
+  if (!imageReady(image)) return;
+  if (state.endingStage === "hallWalk") {
+    pose = t < .45 ? 4 : Math.floor(endingRuntime.lotanariMoveClock*8)%4;
+  } else if (state.endingStage === "hallKick") {
+    pose = 4;
+    for (let i=0;i<LOTANARI_STOMPS.length;i++) {
+      const age = t - LOTANARI_STOMPS[i];
+      const base = i === 1 ? 8 : 4;
+      if (age < (i === 2 ? -.65 : -.38)) break;
+      pose = age < 0 ? base+1 : age < .32 ? base+2 : i===2 && age>.67 ? 11 : base;
+    }
+  }
+  const pivot = [139,145,139,145,122,113,107,122,128,114,110,132][pose];
   ctx.save();
-  ctx.translate(x, y);
-  ctx.globalAlpha = clamp(pulse, 0, 1);
-  ctx.strokeStyle = "#f4df9e";
-  ctx.lineWidth = 4;
-  ctx.shadowColor = "#d6ae58";
-  ctx.shadowBlur = 12;
-  for (let index = 0; index < 6; index += 1) {
-    const angle = index * Math.PI / 3;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(angle) * 12, Math.sin(angle) * 12);
-    ctx.lineTo(Math.cos(angle) * 34, Math.sin(angle) * 34);
-    ctx.stroke();
+  ctx.translate(x,y);
+  ctx.scale(facing,1);
+  ctx.globalAlpha = .36;
+  drawPixelEllipse(-24,-5,48,10,"#080511");
+  ctx.globalAlpha = 1;
+  const scale = pose===6 || pose===10 ? .266 : .29;
+  ctx.drawImage(image,(pose%4)*256,Math.floor(pose/4)*272,256,272,-pivot*scale,-261*scale,256*scale,272*scale);
+  ctx.restore();
+}
+
+function lotanariImpactAge() {
+  if (state.endingStage !== "hallKick" || !endingRuntime.kicksPlayed) return Infinity;
+  return Math.max(0, state.endingTimer - LOTANARI_STOMPS[endingRuntime.kicksPlayed - 1]);
+}
+
+function drawEndingKickImpact() {
+  const age = lotanariImpactAge();
+  const hit = endingRuntime.kicksPlayed;
+  const side = Math.sign(endingRuntime.corpse.x - endingRuntime.lotanariX);
+  const x = endingRuntime.lotanariX - camera.x + side * (hit === 2 ? 19 : 25);
+  const y = endingRuntime.lotanariY - camera.y - 3;
+  const strength = hit === 3 ? 1.22 : .92;
+  drawFootDust(x, y, age, strength, side*.3, 0, hit);
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.shadowColor = "#9a50ff";
+  ctx.shadowBlur = 5;
+  for (let i=0; i<13; i++) {
+    const seed = i*17 + hit*7;
+    const t = age / (.38 + seed%7 * .04);
+    if (t >= 1) continue;
+    const dx = Math.sin(seed*2.37) * (10 + seed%23) * strength;
+    const rise = (9 + seed%19) * strength;
+    const px = x + dx*(1-(1-t)**2);
+    const py = y - rise*4*t*(1-t) - t*5;
+    ctx.globalAlpha = (1-t)*.88;
+    block(px,py,i%3 ? 2 : 3,2,i%3 ? "#9149d6" : "#dfbaff");
   }
   ctx.restore();
+}
+
+// Atlas rows, standing heights and staggered turn delays. Preserve the conversation circle.
+const LOTANARI_GARDEN_FOOT_OFFSET = 28;
+const gardenTurns = {
+  lotanari: [0, 84, .09],
+  miriel: [1, 83, .17],
+  katarina: [2, 91, 0],
+  grimgold: [3, 83, .13],
+};
+
+function drawGardenReaction(type) {
+  const image = arenaImages.gardenLaughter;
+  if (!imageReady(image) || endingGardenCinematicKeys[state.endingDialogueIndex] !== "endingGardenLaughter") return false;
+  const [row, height, delay] = gardenTurns[type];
+  const t = state.endingTimer - delay;
+  if (t < 0 || (type === "miriel" && t < .12)) return false;
+  const actor = endingGardenCast[type];
+  const x = actor.x - camera.x;
+  const y = actor.y - camera.y - (type === "lotanari" ? LOTANARI_GARDEN_FOOT_OFFSET : 0);
+  const laugh = t - 1.4;
+  const beat = Math.sin(laugh * (13 + row * .7));
+  const laughing = laugh > 0 && laugh < 3.85;
+  const frame = laughing ? (beat > 0 ? 3 : 2) : t < .2 && type !== "miriel" ? 0 : 1;
+  const scale = height / 240;
+  const sway = laughing ? Math.round(beat*1.5) : 0;
+  ctx.save();
+  ctx.globalAlpha = .30;
+  drawPixelEllipse(x-24,y-8,48,13,"#07100a");
+  ctx.globalAlpha = 1;
+  ctx.drawImage(image,frame*200,row*256,200,256,Math.round(x-100*scale)+sway,
+    Math.round(y-247*scale),Math.round(200*scale),Math.round(256*scale));
+  ctx.restore();
+  return true;
 }
 
 function drawEndingGarden(time) {
@@ -7187,11 +7560,19 @@ function drawEndingGarden(time) {
   ].sort((a, b) => a.y - b.y);
 
   for (const member of cast) {
+    if (drawGardenReaction(member.type)) continue;
+    if (member.type === "lotanari") {
+      const { x, y } = endingGardenCast.lotanari;
+      ctx.save();
+      ctx.globalAlpha = .30;
+      drawPixelEllipse(x-camera.x-24, y-camera.y-LOTANARI_GARDEN_FOOT_OFFSET-8, 48, 13, "#07100a");
+      ctx.restore();
+    }
     if (member.type === "grimgold") drawHomeCharacter(homeGrimgold, endingGardenCast.grimgold, time, 0.13);
     else if (member.type === "lotanari") drawEndingLotanari(
       endingGardenCast.lotanari.x,
       endingGardenCast.lotanari.y,
-      3,
+      2,
       ENDING_GARDEN_LOTANARI_SCALE
     );
     else if (member.type === "katarina") drawHomeCharacter(homeKatarina, endingGardenCast.katarina, time, 0.42);
@@ -7570,13 +7951,19 @@ function currentCombatCameraFocus() {
   }
 
   if (state.combatCinematic === "hallDebt") {
-    return hallDebtCinematicSteps[state.combatCinematicIndex]?.camera || player;
+    const focus = hallDebtCinematicSteps[state.combatCinematicIndex]?.camera || NECROMANCER_THRONE;
+    return { x: focus.x, y: focus.x === 260 ? 424 : 300 };
   }
 
   return player;
 }
 
 function updateHomeCamera() {
+  if (bath.inside(state.homeLocation)) {
+    camera.x = 196;
+    camera.y = 110;
+    return;
+  }
   if (developerScene?.startsWith("forestPond") && state.homeLocation === "forest1") {
     camera.x = 0;
     camera.y = Math.max(0, HOME_MAP_H - VIEW_H);
@@ -7622,6 +8009,27 @@ function setHomeNpcDirection(npc, dx, dy) {
 function draw(time) {
   ctx.imageSmoothingEnabled = false;
   uiRects.length = 0;
+  if (developerScene === "necromancerPoses") return drawNecromancerPreview(time);
+  if (developerScene === "spiritPoses") return drawSpiritPreview(time);
+  if (developerScene === "barracksPoses") return drawBarracksPreview(time);
+  if (developerScene === "skeletonPoses") return drawSkeletonPreview(time);
+  if (developerScene === "headmanPoses") return drawHeadmanPreview(time);
+  if (developerScene === "bossPoses") {
+    drawCommanderPreview(time);
+    return;
+  }
+  if (developerScene === "shieldWalk") {
+    drawBrutePreview(time);
+    return;
+  }
+  if (developerScene === "shambler") {
+    drawShamblerPreview(time);
+    return;
+  }
+  if (developerScene === "farmerWalk") {
+    drawFarmerPreview(time);
+    return;
+  }
 
   if (state.screen === "title") {
     drawTitle();
@@ -7639,6 +8047,8 @@ function draw(time) {
       if (state.pausePanel === "options") drawPauseOptions();
       else drawPauseMenu();
     }
+  } else if (state.screen === "bathToys") {
+    bathToys.draw();
   } else if (state.screen === "archery") {
     archeryView.draw(ctx, state.lang);
   } else if (state.screen === "flakyVolley") {
@@ -7676,8 +8086,7 @@ function draw(time) {
 
 function drawSaveNotice() {
   if (state.saveNoticeTime <= 0 || !state.saveNotice) return;
-  drawGlassPanel(VIEW_W - 286, 24, 250, 46, 0.72);
-  drawPixelText(state.saveNotice, VIEW_W - 52, 54, 16, "#bfe8a2", "right");
+  drawHudNotice(state.saveNotice, state.saveNoticeTime, 40, 260, VIEW_W - 34, "#bfe8a2", "right");
 }
 
 function drawPlayerDeathOverlay() {
@@ -7969,6 +8378,7 @@ function drawCoverImage(image, x, y, w, h) {
 }
 
 function drawHomeBackground(location) {
+  if (bath.inside(location.imageKey)) return bath.drawRoom(location.imageKey);
   const image = locationImages[location.imageKey];
   if (image?.complete && image.naturalWidth > 0) {
     ctx.drawImage(image, -Math.round(camera.x), -Math.round(camera.y), HOME_MAP_W, HOME_MAP_H);
@@ -7979,8 +8389,13 @@ function drawHomeBackground(location) {
 }
 
 function drawHomeLocationEffects(location, time) {
-  if (location.imageKey === "hall") drawHallFire(time);
+  if (location.imageKey === "hall") {
+    drawHallFire(time);
+    drawHallLantern(time);
+    bath.drawDoor();
+  }
   else if (location.imageKey === "kitchen") drawKitchenCauldron(time);
+  else if (location.imageKey === "daskwood") drawOutdoorLanterns(time, daskwoodLanterns);
   else if (location.imageKey === "forest1") drawForestPond(time);
   else if (location.imageKey === "street") {
     drawStreetRiver(time);
@@ -7995,13 +8410,14 @@ function drawHomeLocationEffects(location, time) {
 
 let streetRiverRenderer = null;
 function drawStreetRiver(time) {
-  if (!imageReady(locationImages.street) || !imageReady(homeImages.streetRiverMask)) return;
+  if (!imageReady(locationImages.street)) return;
   if (!streetRiverRenderer) {
-    streetRiverRenderer = window.createStreetRiverRenderer(locationImages.street, homeImages.streetRiverMask);
+    streetRiverRenderer = window.createStreetRiverRenderer(locationImages.street);
   }
   ctx.save();
   ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
-  streetRiverRenderer.draw(ctx, time);
+  const { bounds } = streetRiverRenderer;
+  if (camera.x + VIEW_W > bounds.x && camera.y + VIEW_H > bounds.y) streetRiverRenderer.draw(ctx, time);
   ctx.restore();
 }
 
@@ -8100,6 +8516,95 @@ function drawKitchenCauldron(time) {
   ctx.save();
   ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
   kitchenCauldronRenderer.draw(ctx, time);
+  if (camera.x + VIEW_W >= 1359) drawKitchenSink(ctx, time);
+  ctx.restore();
+}
+
+function drawKitchenSink(ctx, time) {
+  // Follow the stone lip, which widens toward the front of the basin.
+  const phase = time % 3.8;
+  const impact = phase - 1.62;
+  ctx.save();
+  // Occlusion on the exposed inner wall, stopping before the stone rim.
+  ctx.beginPath();
+  ctx.moveTo(1363, 531);
+  ctx.lineTo(1433, 531);
+  ctx.quadraticCurveTo(1432, 544, 1420, 544);
+  ctx.lineTo(1376, 544);
+  ctx.quadraticCurveTo(1363, 544, 1363, 531);
+  const lip = ctx.createLinearGradient(0, 531, 0, 544);
+  lip.addColorStop(0, "rgba(20,14,10,0)");
+  lip.addColorStop(.7, "rgba(20,14,10,.78)");
+  lip.addColorStop(1, "rgba(20,14,10,.42)");
+  ctx.fillStyle = lip;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(1360, 502);
+  ctx.quadraticCurveTo(1359, 494, 1369, 494);
+  ctx.lineTo(1416, 494);
+  ctx.quadraticCurveTo(1426, 494, 1427, 501);
+  ctx.bezierCurveTo(1429, 513, 1432, 521, 1433, 531);
+  ctx.quadraticCurveTo(1433, 540, 1420, 540);
+  ctx.lineTo(1376, 540);
+  ctx.bezierCurveTo(1368, 540, 1363, 537, 1363, 532);
+  ctx.lineTo(1362, 516);
+  ctx.closePath();
+  ctx.clip();
+
+  const water = ctx.createLinearGradient(1390, 494, 1390, 540);
+  water.addColorStop(0, "rgba(21,68,78,.68)");
+  water.addColorStop(.33, "rgba(33,123,141,.60)");
+  water.addColorStop(.84, "rgba(54,162,164,.52)");
+  water.addColorStop(1, "rgba(24,90,103,.67)");
+  ctx.fillStyle = water;
+  ctx.fillRect(1356, 487, 79, 59);
+  // The front lip shades the water just inside the basin.
+  const shade = ctx.createLinearGradient(0, 531, 0, 540);
+  shade.addColorStop(0, "rgba(6,20,23,0)");
+  shade.addColorStop(1, "rgba(6,20,23,.52)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(1360, 531, 74, 9);
+
+  // Broken reflections from the window and the warm brass fitting.
+  for (let i = 0; i < 23; i++) {
+    const wave = Math.sin(time * 1.7 + i * 2.41);
+    const x = 1364 + (i * 19) % 59 + wave * 1.6;
+    const y = 493 + (i * 13) % 49 + Math.sin(time * 1.2 + i);
+    ctx.fillStyle = x > 1400 ? "#ffda87" : "#bdfffa";
+    ctx.globalAlpha = .05 + .29 * Math.pow(.5 + .5 * wave, 2);
+    ctx.fillRect(Math.round(x), Math.round(y), 3 + i % 6, 1);
+  }
+  for (let i = 0; i < 2; i++) {
+    const p = (impact - i * .22) / 1.65;
+    if (p < 0 || p >= 1) continue;
+    const radius = 1 + 40 * p;
+    ctx.globalAlpha = .86 * (1 - p) ** 2;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(1390, 514, radius, radius * .63, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = "#caffff";
+    ctx.stroke();
+    ctx.translate(0, 1.3);
+    ctx.strokeStyle = "#154d63";
+    ctx.stroke();
+    ctx.translate(0, -1.3);
+  }
+  ctx.restore();
+
+  // Accumulate at the spout, then accelerate into the basin.
+  if (impact >= 0) return;
+  const size = Math.min(1, phase / 1.4);
+  const fall = Math.max(0, (phase - 1.4) / .22);
+  const y = 484 + 2 * size + 28 * fall ** 2;
+  ctx.save();
+  ctx.translate(1390, y);
+  ctx.scale(size, size * (1 + .35 * size * (1 - fall)));
+  ctx.fillStyle = "#72ccdc";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 1.8, 2.2 + .7 * fall, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#fff6ce";
+  ctx.fillRect(-1.1, -1.5, 1.5, 1.6);
   ctx.restore();
 }
 
@@ -8126,6 +8631,7 @@ function drawGardenFlaky(time) {
     gardenFlakySwimmer.flaky,
     { x: 0, y: 0 },
     time,
+    homeImages.gardenFlakySwim,
   );
   ctx.restore();
 }
@@ -8136,6 +8642,128 @@ function drawGardenFlakyFrame(frame) {
   ctx.ellipse(1185, 247, 55, 37, 0, 0, Math.PI * 2);
   ctx.clip();
   ctx.drawImage(frame, 0, 0, HOME_MAP_W, HOME_MAP_H);
+  ctx.restore();
+}
+
+let lanternGlow = null;
+function getLanternGlow() {
+  if (!lanternGlow) {
+    lanternGlow = document.createElement("canvas");
+    lanternGlow.width = 256;
+    lanternGlow.height = 256;
+    const light = lanternGlow.getContext("2d");
+    const glow = light.createRadialGradient(128, 128, 0, 128, 128, 128);
+    glow.addColorStop(0, "rgba(255, 208, 112, .68)");
+    glow.addColorStop(.16, "rgba(255, 175, 68, .39)");
+    glow.addColorStop(.5, "rgba(255, 153, 48, .13)");
+    glow.addColorStop(1, "rgba(255, 144, 40, 0)");
+    light.fillStyle = glow;
+    light.fillRect(0, 0, 256, 256);
+  }
+  return lanternGlow;
+}
+
+// Glass centre, pool of light on the path, and relative brightness.
+const daskwoodLanterns = [
+  [197, 803, 211, 834, 1],
+  [535, 632, 548, 665, 1],
+  [669, 464, 685, 495, 1],
+  [1053, 384, 1064, 413, .95],
+  [1146, 218, 1156, 256, .47],
+  [1297, 116, 1312, 166, .86],
+  [1423, 136, 1405, 180, .86],
+];
+
+const cryptEntranceLanterns = [
+  [671, 212, 689, 253, 1],
+  [874, 212, 856, 253, 1],
+];
+
+function drawOutdoorLanterns(time, lanterns) {
+  const glow = getLanternGlow();
+  const left = Math.round(camera.x);
+  const top = Math.round(camera.y);
+  ctx.save();
+  ctx.translate(-left, -top);
+  ctx.globalCompositeOperation = "screen";
+  for (let i = 0; i < lanterns.length; i++) {
+    const [x, y, px, py, strength] = lanterns[i];
+    if (px + 92 < left || px - 92 > left + VIEW_W ||
+        py + 42 < top || y - 50 > top + VIEW_H) continue;
+    const t = time * (.91 + .037 * i) + i * 2.17;
+    const flicker = .64 + .17 * Math.sin(t * 2.6) + .11 * Math.sin(t * 4.3 + i)
+      + .07 * Math.sin(t * 8.1);
+    const power = strength * flicker;
+    ctx.globalAlpha = power;
+    ctx.drawImage(glow, x - 12, y - 15 + Math.sin(t * 5), 24, 30);
+    ctx.globalAlpha = power * .55;
+    ctx.drawImage(glow, x - 46, y - 50, 92, 100);
+    ctx.globalAlpha = power * .43;
+    ctx.drawImage(glow, px - 92, py - 42, 184, 84);
+  }
+  ctx.restore();
+}
+
+// Positions of the painted flames on each hanging candle holder.
+const townHallCandles = [
+  [[294,218],[302,211],[307,209],[314,222],[320,219]],
+  [[127,465],[132,458],[135,474],[142,455],[149,465],[156,463]],
+  [[73,648],[81,656],[88,638],[97,656],[103,648]],
+  [[1350,225],[1356,231],[1363,215],[1371,232],[1377,224]],
+  [[1516,463],[1527,459],[1531,456],[1538,474],[1540,461],[1545,466]],
+  [[1569,653],[1575,661],[1583,644],[1591,660],[1598,654]],
+];
+
+function drawTownHallCandles(time) {
+  const glow = getLanternGlow();
+  const left = Math.round(camera.x);
+  const top = Math.round(camera.y);
+  ctx.save();
+  ctx.translate(-left, -top);
+  ctx.globalCompositeOperation = "screen";
+  for (let i = 0; i < townHallCandles.length; i++) {
+    const flames = townHallCandles[i];
+    const x = (flames[0][0] + flames[flames.length - 1][0]) / 2;
+    const y = flames[0][1];
+    if (x + 150 < left || x - 150 > left + VIEW_W ||
+        y + 130 < top || y - 90 > top + VIEW_H) continue;
+    const t = time * (.93 + i * .039) + i * 2.3;
+    const light = .58 + .17 * Math.sin(2.8 * t) + .09 * Math.sin(5.3 * t + i);
+    const inward = x < HOME_MAP_W / 2 ? 1 : -1;
+    ctx.globalAlpha = light * .77;
+    ctx.drawImage(glow, x - inward * 12 - 76, y - 90, 152, 166);
+    ctx.globalAlpha = light * .34;
+    ctx.drawImage(glow, x + inward * 54 - 96, y + 32, 192, 98);
+    for (let j = 0; j < flames.length; j++) {
+      const [fx, fy] = flames[j];
+      const phase = t * (6 + j * .4) + j * 3.7;
+      const sway = Math.sin(phase) * .9;
+      const height = 4 + Math.sin(phase * 1.6);
+      ctx.globalAlpha = light + .11 * Math.sin(phase);
+      ctx.drawImage(glow, fx - 9 + sway, fy - 13, 18, 24);
+      ctx.fillStyle = "#ffcc70";
+      ctx.beginPath();
+      ctx.moveTo(fx + sway, fy - height);
+      ctx.quadraticCurveTo(fx + 3, fy + 2, fx, fy + 2);
+      ctx.quadraticCurveTo(fx - 3, fy + 2, fx + sway, fy - height);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawHallLantern(time) {
+  const hallLanternGlow = getLanternGlow();
+  const warmth = .88 + .055 * Math.sin(time * 2.3) + .035 * Math.sin(time * 4.7 + 1.3)
+    + .02 * Math.sin(time * 7.1);
+  ctx.save();
+  ctx.translate(1264 - Math.round(camera.x), 182 - Math.round(camera.y));
+  ctx.globalCompositeOperation = "screen";
+  ctx.globalAlpha = warmth;
+  ctx.drawImage(hallLanternGlow, -94, -98, 188, 196);
+  // Diffuse reflection on the boards just below the wall.
+  ctx.globalAlpha = warmth * .32;
+  ctx.drawImage(hallLanternGlow, -112, 43, 224, 98);
   ctx.restore();
 }
 
@@ -8150,6 +8778,7 @@ function drawHallFire(time) {
 
 let forestPondRenderer = null;
 function drawForestPond(time) {
+  if (camera.y + VIEW_H < 590) return;
   const background = locationImages.forest1;
   if (!imageReady(background)) return;
   if (!forestPondRenderer) {
@@ -8449,7 +9078,7 @@ function drawHomeHotspots(time) {
   if (state.homeLocation === "daskwoodHouse" && state.magicFlaskBottleDropped && !state.magicFlaskBottleCollected) {
     drawQuestMarker(DASKWOOD_HOUSE_MAGIC_FLASK.x, DASKWOOD_HOUSE_MAGIC_FLASK.y - 44, time);
   }
-  if (nearestInteraction && nearestInteraction.kind !== "exit") {
+  if (nearestInteraction && nearestInteraction.kind !== "exit" && nearestInteraction.kind !== "bath") {
     drawFloatingActionPrompt(nearestInteraction);
   }
 }
@@ -8570,7 +9199,11 @@ function drawHomeEntities(time) {
     if (entity.type === "katarina") drawHomeCharacter(homeKatarina, katarinaHome, time, HOME_NPC_SCALE);
     else if (entity.type === "grimgold") drawHomeCharacter(homeGrimgold, grimgoldHome, time, HOME_GRIMGOLD_SCALE);
     else if (entity.type === "strangePeasant") drawHomeCharacter(homePeasant, strangePeasantHome, time, HOME_PEASANT_SCALE);
-    else if (entity.type === "zombieGranny") drawHomeCharacter(homeZombieGranny, zombieGrannyHome, time, HOME_ZOMBIE_GRANNY_SCALE);
+    else if (entity.type === "zombieGranny") {
+      const walking = grannyWalkFrames && zombieGrannyHome.moveClock > 0;
+      drawHomeCharacter(walking ? grannyWalkFrames : homeZombieGranny, zombieGrannyHome, time,
+        walking ? 78 / 308 : HOME_ZOMBIE_GRANNY_SCALE);
+    }
     else if (entity.type === "oldTownsman") drawHomeCharacter(homeOldTownsman, oldTownsmanHome, time, HOME_OLD_TOWNSMAN_SCALE);
     else if (entity.type === "forestZombie") drawHomeZombie(time);
     else if (entity.type === "torenPond") drawTorenPond(time);
@@ -8582,10 +9215,36 @@ function drawHomeEntities(time) {
   }
 }
 
+let streetWater;
 function drawHomeOverlay(overlay, time = performance.now() / 1000) {
-  const image = overlay.animationKey === "streetFountain"
-    ? homeImages.streetFountain[Math.floor(time * 5) % homeImages.streetFountain.length]
-    : homeImages[overlay.imageKey];
+  if (overlay.animationKey === "streetFountain") {
+    if (camera.x > 380) return;
+    const street = locationImages.street;
+    if (!imageReady(street)) return;
+    streetWater ??= window.createSceneWater(street, true);
+    ctx.save();
+    ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+    // Keep the stonework in front of actors walking behind the fountain.
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(183, 746, 180, 100, 0, 0, Math.PI * 2);
+    ctx.moveTo(120, 740);
+    ctx.lineTo(120, 642);
+    ctx.quadraticCurveTo(123, 629, 153, 627);
+    ctx.lineTo(166, 590);
+    ctx.lineTo(186, 627);
+    ctx.quadraticCurveTo(221, 629, 221, 645);
+    ctx.lineTo(221, 740);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(street, 0, 0, HOME_MAP_W, HOME_MAP_H);
+    ctx.restore();
+    streetWater(ctx, time);
+    window.drawFountainStreams(ctx, time);
+    ctx.restore();
+    return;
+  }
+  const image = homeImages[overlay.imageKey];
   if (!image?.complete || image.naturalWidth <= 0) return;
 
   ctx.drawImage(image, -Math.round(camera.x), -Math.round(camera.y), HOME_MAP_W, HOME_MAP_H);
@@ -8604,11 +9263,13 @@ function drawHomeZombie(time) {
   drawPixelEllipse(x - 25, y + 2, 50, 14, "#07100a");
   ctx.restore();
   drawSpriteFrame(frame, x, y + ZOMBIE_DRAW_Y_OFFSET, ZOMBIE_SCALE, frame.flip);
+  drawShamblerEyes(frame, x, y + ZOMBIE_DRAW_Y_OFFSET, ZOMBIE_SCALE, time);
 }
 
 function drawHomePlayer(time) {
+  if (bath.inside(state.homeLocation) && bath.swimsuit) return bath.drawPlayer();
   if (state.homeLocation === "garden" && state.gardenBenchId) {
-    drawGardenBenchMiriel(time);
+    drawGardenBenchMiriel(player.idleClock);
     return;
   }
   const sprites = state.homeMirielOutfit === "combat" ? miriel : homeMiriel;
@@ -8620,28 +9281,37 @@ function drawGardenBenchMiriel(time) {
   if (!imageReady(image)) return;
   const cellW = image.naturalWidth / 2;
   const cellH = image.naturalHeight;
-  const blink = time % 4.8 >= 4.58;
-  const sourceX = blink ? cellW : 0;
-  const frameOffset = blink ? { x: 18.5, y: 0 } : { x: -15, y: 0 };
   const drawH = developerScene === "gardenBenchTune"
     ? gardenBenchTuneDrawHeight
     : GARDEN_BENCH_SIT_DRAW_HEIGHT;
-  const drawW = drawH * cellW / cellH;
+  const scale = drawH / cellH;
   const x = Math.round(player.x - camera.x);
   const y = Math.round(player.y - camera.y);
   ctx.save();
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(
-    image,
-    sourceX,
-    0,
-    cellW,
-    cellH,
-    x - drawW / 2 + frameOffset.x,
-    y - drawH + frameOffset.y,
-    drawW,
-    drawH,
-  );
+  // The two faces are 580 source pixels apart. Only replace the eyelids.
+  ctx.translate(x - (cellW / 2 + 102.4) * scale, y - drawH);
+  ctx.scale(scale, scale);
+  ctx.drawImage(image, 0, 0, cellW, cellH, 0, 0, cellW, cellH);
+  const visit = time % 26;
+  if (time % 4.8 >= 4.64 || (visit >= 6.1 && visit < 6.55)) {
+    ctx.drawImage(image, 991, 194, 128, 41, 411, 194, 128, 41);
+  }
+  const wings = homeImages.gardenButterflies;
+  if (visit >= 2 && visit < 12 && imageReady(wings)) {
+    const landing = visit >= 5 && visit < 8;
+    const u = visit < 5 ? (5 - visit) / 3 : Math.max(0, (visit - 8) / 4);
+    const ease = u * u * (3 - 2 * u);
+    const side = visit < 5 ? 1 : -1;
+    const species = (1 + Math.floor(time / 26)) % 4;
+    const w = wings.naturalWidth / 4;
+    const h = wings.naturalHeight / 2;
+    const folded = landing ? Math.sin(visit * 4) > -0.5 : Math.sin(visit * 29) > 0;
+    ctx.translate(579 + side * ease * 930, 166 - ease * 370 + u * 95 * Math.sin(visit * 5));
+    ctx.rotate(0.18 + u * Math.sin(visit * 4) * 0.4);
+    ctx.globalAlpha *= Math.min(1, (1 - u) * 4);
+    ctx.drawImage(wings, species * w, folded ? h : 0, w, h, -73, -73, 146, 146);
+  }
   ctx.restore();
 }
 
@@ -8678,13 +9348,18 @@ function isTravelHomeLocation(locationId = state.homeLocation) {
   return locationId === "street" || locationId === "daskwood" || locationId === "daskwoodHouse" || isForestHomeLocation(locationId);
 }
 
+function usesHomeOutfit(actor, sprites) {
+  return actor === player && state.homeMirielOutfit === "home" && sprites === homeMiriel;
+}
+
 function drawHomeCharacter(sprites, actor, time, scale) {
   if (!sprites) return;
 
   const frame = currentHomeFrame(sprites, actor, time);
+  scale *= frame.scaleFactor ?? 1;
   const x = Math.round(actor.x - camera.x);
   const y = Math.round(actor.y - camera.y);
-  const shadowW = Math.max(48, frame.width * scale * 0.72);
+  const shadowW = Math.max(48, (usesHomeOutfit(actor, sprites) ? sprites.standing[0].width : frame.width) * scale * 0.72);
   const shadowH = Math.max(13, frame.height * scale * 0.08);
 
   const sunExposure = homeSunlight
@@ -8695,17 +9370,79 @@ function drawHomeCharacter(sprites, actor, time, scale) {
   ctx.globalAlpha = 0.30;
   drawPixelEllipse(x - shadowW / 2, y - shadowH * 0.62, shadowW, shadowH, "#07100a");
   ctx.restore();
+  // Keep the sprite and its sunlight overlay aligned around the foot anchor.
+  if (frame.bodyWidth) {
+    ctx.save();
+    ctx.translate(x, 0);
+    ctx.scale(frame.bodyWidth, 1);
+    ctx.translate(-x, 0);
+  }
   drawSpriteFrame(frame, x, y, scale, frame.flip);
   if (homeSunlight && sunExposure) {
     homeSunlight.drawCharacterSunHighlight(ctx, frame, x, y, scale, frame.flip, sunExposure);
   }
+  if (frame.bodyWidth) ctx.restore();
 }
+
+const HOME_FACE_CAMERA_DELAY = 15;
+const ARMOR_IDLE_PERIOD = 15;
+
+function armorIdleCycle(clock) {
+  return Math.floor((clock - HOME_FACE_CAMERA_DELAY) / ARMOR_IDLE_PERIOD);
+}
+
+function armorRestFrame(sprites, group, flip, clock) {
+  const t = clock % 12;
+  const closed = (t >= 0.85 && t < 1) || (t >= 4.6 && t < 4.74) || (t >= 9.25 && t < 9.4);
+  const base = group === "down" ? sprites.hair[0] : sprites[group][0];
+  const frame = closed && sprites.blink[group] ? sprites.blink[group] : base;
+  return { ...frame, flip };
+}
+
+function idleTurnFrame(sprites, actor, elapsed) {
+  // Turn only the rendered sprite. Interaction direction stays unchanged.
+  const flip = actor.facing < 0;
+  if (elapsed < 0.36 && actor.dir !== "down") {
+    if (elapsed < 0.12 && actor.dir === "up") return { ...sprites.upRight[0], flip };
+    if (actor.dir.startsWith("up")) {
+      if (elapsed < 0.24) return { ...sprites.right[0], flip };
+      return { ...sprites.downRight[0], flip };
+    }
+    if ((actor.dir === "right" || actor.dir === "left") && elapsed < 0.18) return { ...sprites.downRight[0], flip };
+  }
+  return null;
+}
+
+function homeStretchFrame(sprites, actor, elapsed) {
+  const turning = idleTurnFrame(sprites, actor, elapsed);
+  if (turning) return turning;
+  const t = elapsed % 16;
+  const edge = Math.min(t, 3.6 - t);
+  if (edge < 0) return null;
+  const phase = Math.max(0, edge - 0.36);
+  const index = Math.min(5, Math.floor(phase / 0.145));
+  return { ...sprites.stretch[index], flip: false };
+}
+
+// Small gestures also play before the first stretch when already facing forward.
+const homeStandingKeys = [
+  [0.65, 1], [0.79, 0],
+  [2.1, 2], [2.29, 3], [2.57, 2], [2.76, 0],
+  [3.0, 4], [3.34, 0],
+  [5.22, 1], [5.36, 0],
+  [8.1, 4], [8.42, 0], [8.7, 2], [8.92, 0],
+  [10.1, 1], [10.24, 0],
+];
 
 function currentHomeFrame(sprites, actor, time) {
   let group = actor.dir || "down";
   let flip = false;
 
-  if (group === "right") {
+  // Spawns and saves can specify "left" directly. Walking uses a mirrored right pose.
+  if (group === "left" && !sprites.left?.length) {
+    group = "right";
+    flip = true;
+  } else if (group === "right") {
     if (actor.facing < 0 && sprites.left?.length) {
       group = "left";
       flip = false;
@@ -8724,13 +9461,29 @@ function currentHomeFrame(sprites, actor, time) {
       flip = false;
     }
   }
-  const frames = sprites[group] || sprites.down;
+  const steps = actor === strangePeasantHome && actor.isMoving && !state.homeDialogueNode &&
+    sprites["walk_" + group];
+  const frames = steps || sprites[group] || sprites.down;
   const moving = actor === player
     ? controls.left || controls.right || controls.up || controls.down
     : typeof actor.isMoving === "boolean"
       ? actor.isMoving
       : actor.wait <= 0;
   const clock = actor === player ? player.moveClock : actor.moveClock;
+  if (!moving && actor === player && sprites === miriel && state.homeMirielOutfit === "combat") {
+    const elapsed = actor.idleClock - HOME_FACE_CAMERA_DELAY;
+    if (elapsed < 0) return armorRestFrame(sprites, group, flip, actor.idleClock);
+    const turning = idleTurnFrame(sprites, actor, elapsed);
+    if (turning) return turning;
+    const gesture = sprites[actor.armorGesture];
+    const t = elapsed % ARMOR_IDLE_PERIOD;
+    const edge = Math.min(t - 0.42, 3.12 - t);
+    if (!gesture || edge < 0) return armorRestFrame(sprites, "down", false, actor.idleClock);
+    return { ...gesture[Math.min(gesture.length - 1, Math.floor(edge / 0.17))], flip: false };
+  }
+  if (actor === oldTownsmanHome && !moving) {
+    return { ...sprites.idle[actor.wait > 0.32 && actor.wait < 0.45 ? 2 : 0], flip: false };
+  }
   const idleGroup = group === "right"
     ? "idleRight"
     : (group === "up" || group === "upRight")
@@ -8739,6 +9492,27 @@ function currentHomeFrame(sprites, actor, time) {
   const idleFrames = actor === player && state.homeMirielOutfit === "home"
     ? sprites[idleGroup]
     : null;
+  const homeOutfit = usesHomeOutfit(actor, sprites);
+  if (!moving && homeOutfit) {
+    const elapsed = actor.idleClock - HOME_FACE_CAMERA_DELAY;
+    if (elapsed < 0) {
+      if (group === "right" || group === "upRight" || group === "downRight") {
+        return { ...sprites[group][0], flip };
+      }
+      if (group === "up") return { ...sprites.idleUp[0], flip: false, bodyWidth: 0.94 };
+    }
+    if (elapsed >= 0) {
+      const stretch = homeStretchFrame(sprites, actor, elapsed);
+      if (stretch) return stretch;
+    }
+    const t = elapsed < 0 ? actor.idleClock : elapsed % 16 - 3.6;
+    let index = 0;
+    for (const [start, pose] of homeStandingKeys) {
+      if (t < start) break;
+      index = pose;
+    }
+    return { ...sprites.standing[index], flip: false };
+  }
   if (!moving && idleFrames?.length && actor.idleClock >= actor.idleDelay) {
     const idleClock = actor.idleClock - actor.idleDelay;
     const idleCycle = actor.idleCycle || idleFrames.map((_, index) => index);
@@ -8759,10 +9533,14 @@ function currentHomeFrame(sprites, actor, time) {
     ? Math.max(0, Math.min(actor.idleFrame, frames.length - 1))
     : Math.min(1, frames.length - 1);
   const index = moving ? walkIndex : idleIndex;
+  if (homeOutfit && group === "up") {
+    return { ...frames[index], flip, bodyWidth: 0.94 };
+  }
   return { ...frames[index], flip };
 }
 
 function drawHomeHud() {
+  if (bath.inside(state.homeLocation)) return bath.drawHud();
   const location = homeLocations[state.homeLocation] || homeLocations.bedroom;
   const tasks = currentHomeTasks();
   const panelH = Math.max(76, 62 + tasks.length * 22);
@@ -8777,14 +9555,13 @@ function drawHomeHud() {
     drawGlassPanel(x, y, 444, 48, 0.62);
     drawPixelText("F", x + 34, y + 31, 21, "#ffe38d", "center");
     drawWrappedText(interaction.label, x + 64, y + 15, 350, 18, 16, "#f8e8bf");
-  } else {
+  } else if (!state.fireArrowSkillUnlocked) {
     drawGlassPanel(24, VIEW_H - 48, 348, 30, 0.54);
     drawPixelText(t("homeControls"), 38, VIEW_H - 27, 13, "#fff0b8", "left");
   }
 
   if (state.homeMessageTime > 0) {
-    drawGlassPanel(448, 28, 384, 42, 0.58);
-    drawPixelText(state.homeMessage, VIEW_W / 2, 56, 18, "#ffe38d", "center");
+    drawHudNotice(state.homeMessage, state.homeMessageTime, 42, 460);
   }
 }
 
@@ -8992,6 +9769,8 @@ function drawWrappedText(text, x, y, maxWidth, lineHeight, size, color, align = 
 
 function drawGame(time) {
   drawCombatBackground();
+  const darkness = cryptDarkness[state.combatLocation];
+  if (darkness) drawCryptLighting(darkness);
 
   if (isDaskwoodVillageCombat()) {
     drawDaskwoodVillageHotspots(time);
@@ -9018,6 +9797,7 @@ function drawGame(time) {
   }
 
   if (isDaskwoodTownHallCombat()) {
+    drawTownHallCandles(time);
     drawDaskwoodTownHallHotspot();
     drawHeadmanAoes(time);
     drawArrows();
@@ -9067,6 +9847,36 @@ function drawCombatBackground() {
   }
 }
 
+// Darken the masonry before rendering flames, combat cues, actors and HUD.
+const cryptDarkness = {
+  cryptApproach: .10,
+  cryptHub: .25,
+  cryptBrazier: .20,
+  cryptAmbush: .25,
+  cryptAltar: .15,
+  lowerCatacomb: .30,
+  tunnelBoneGallery: .40,
+  tunnelFloodedEcho: .30,
+  tunnelBoundSouls: .25,
+  castleThreshold: .20,
+  deadBarracks: .20,
+  necromancerHall: .15,
+};
+
+function drawCryptLighting(darkness) {
+  ctx.save();
+  ctx.fillStyle = `rgba(0, 2, 10, ${darkness})`;
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  const x = player.x - camera.x;
+  const y = player.y - camera.y - 16;
+  const light = ctx.createRadialGradient(x, y, 0, x, y, 165);
+  light.addColorStop(0, `rgba(168, 225, 210, ${darkness * .4})`);
+  light.addColorStop(1, "rgba(168, 225, 210, 0)");
+  ctx.fillStyle = light;
+  ctx.fillRect(x - 165, y - 165, 330, 330);
+  ctx.restore();
+}
+
 function drawClearingShieldChargeTelegraphs(time) {
   const image = arenaImages.bruteChargeLane;
   if (!imageReady(image)) return;
@@ -9098,7 +9908,7 @@ function drawClearingBossGroundEffects(time) {
   const slamX = Math.round((boss.slamX ?? boss.x) - camera.x);
   const slamY = Math.round((boss.slamY ?? boss.y) - camera.y);
   const lane = arenaImages.bruteChargeLane;
-  const dust = arenaImages.bruteChargeDust;
+
 
   if (boss.state === "bossCleaveWindup") {
     const progress = 1 - clamp(boss.actionTime / (boss.actionDuration || BOSS_CLEAVE_WINDUP), 0, 1);
@@ -9139,11 +9949,12 @@ function drawClearingBossGroundEffects(time) {
       ctx.globalAlpha = 0.34 * fade;
       ctx.drawImage(lane, 12, -42, 205, 84);
     }
-    if (imageReady(dust)) {
-      const drawW = 185;
-      const drawH = drawW * dust.naturalHeight / dust.naturalWidth;
-      ctx.globalAlpha = 0.48 * fade;
-      ctx.drawImage(dust, -18, -drawH * 0.52, drawW, drawH);
+    for (let i = 0; i < 4; i++) {
+      const age = (boss.state === "bossCleave" ? boss.stateTime : BOSS_CLEAVE_DURATION + boss.stateTime) - i * 0.11;
+      if (age < 0 || age > 0.46) continue;
+      const speed = BOSS_CLEAVE_LUNGE_SPEED * (boss.enraged ? 1.12 : 1);
+      const lag = Math.min(age, Math.max(0, BOSS_CLEAVE_DURATION - i * 0.11));
+      drawFootDust(12 + lag * speed, (i % 2 ? 9 : -9), age, 1.55, -1, 0, i);
     }
     ctx.restore();
   }
@@ -9163,16 +9974,10 @@ function drawClearingBossGroundEffects(time) {
     ctx.arc(0, 0, radius, 0, Math.PI * 2);
     ctx.fill();
 
-    if (imageReady(dust)) {
-      const dustW = 104 + progress * 42;
-      const dustH = dustW * dust.naturalHeight / dust.naturalWidth;
-      for (let index = 0; index < 6; index += 1) {
-        ctx.save();
-        ctx.rotate(index * Math.PI / 3 + time * 0.08);
-        ctx.globalAlpha = 0.10 + progress * 0.16;
-        ctx.drawImage(dust, radius * 0.28, -dustH / 2, dustW, dustH);
-        ctx.restore();
-      }
+    for (let i = 0; i < 6; i++) {
+      const angle = i * Math.PI / 3;
+      drawFootDust(Math.cos(angle) * 42, Math.sin(angle) * 32, progress * 0.8 - i * 0.09,
+        0.76, -Math.cos(angle), -Math.sin(angle), i);
     }
 
     ctx.strokeStyle = warning;
@@ -9205,16 +10010,11 @@ function drawClearingBossGroundEffects(time) {
     const fade = 1 - progress;
     ctx.save();
     ctx.translate(slamX, slamY);
-    if (imageReady(dust)) {
-      const dustW = 150 + progress * 110;
-      const dustH = dustW * dust.naturalHeight / dust.naturalWidth;
-      for (let index = 0; index < 7; index += 1) {
-        ctx.save();
-        ctx.rotate(index * Math.PI * 2 / 7 + 0.14);
-        ctx.globalAlpha = fade * 0.42;
-        ctx.drawImage(dust, 18 + progress * 44, -dustH / 2, dustW, dustH);
-        ctx.restore();
-      }
+    for (let i = 0; i < 12; i++) {
+      const angle = i * Math.PI / 6;
+      const distance = 28 + progress * 110;
+      drawFootDust(Math.cos(angle) * distance, Math.sin(angle) * distance, progress * 0.46,
+        1.8, -Math.cos(angle), -Math.sin(angle), i);
     }
     ctx.fillStyle = boss.enraged ? "#df6845" : "#d1a064";
     for (let index = 0; index < 18; index += 1) {
@@ -9244,12 +10044,275 @@ function drawEntities(time) {
   }
 }
 
+const cryptHubLights = [
+  [156, 158], [342, 93], [519, 64],
+  [1152, 64], [1330, 81], [1515, 159],
+];
+
+// The altar bowls also cast long reflections across the polished floor.
+const cryptAltarLights = [
+  [79, 592, .72], [222, 296, .5], [649, 183, 1.5, true],
+  [1022, 184, 1.5, true], [1450, 301, .5], [1593, 593, .72],
+];
+
+let cryptBlueGlow = null;
+function drawCryptBlueLights(time, lights) {
+  if (!cryptBlueGlow) {
+    cryptBlueGlow = document.createElement("canvas");
+    cryptBlueGlow.width = cryptBlueGlow.height = 128;
+    const light = cryptBlueGlow.getContext("2d");
+    const halo = light.createRadialGradient(64, 64, 0, 64, 64, 64);
+    halo.addColorStop(0, "rgba(159,231,255,.78)");
+    halo.addColorStop(.18, "rgba(65,149,255,.52)");
+    halo.addColorStop(.55, "rgba(48,96,238,.19)");
+    halo.addColorStop(1, "rgba(32,72,210,0)");
+    light.fillStyle = halo;
+    light.fillRect(0, 0, 128, 128);
+  }
+  const left = Math.round(camera.x);
+  const top = Math.round(camera.y);
+  ctx.save();
+  ctx.translate(-left, -top);
+  ctx.globalCompositeOperation = "screen";
+  for (let i = 0; i < lights.length; i++) {
+    const [x, y, size = 1, reflection = false] = lights[i];
+    const radius = 62 * size;
+    if (x + radius < left || x - radius > left + VIEW_W ||
+        y + (reflection ? 238 : radius) < top || y - radius > top + VIEW_H) continue;
+    const t = time * (1.32 + .067 * i) + i * 2.41;
+    const pulse = .59 + .24 * Math.sin(t) + .11 * Math.sin(t * 2.7);
+    const sway = 2.4 * Math.sin(t * 2.2) + Math.sin(t * 4.1);
+    const rise = 11 + 5 * pulse + 2 * Math.sin(t * 3.3);
+    if (reflection) {
+      ctx.globalAlpha = pulse * .34;
+      ctx.drawImage(cryptBlueGlow, x - 44, y + 102, 88, 136);
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size, size);
+    ctx.translate(-x, -y);
+    ctx.globalAlpha = pulse;
+    ctx.drawImage(cryptBlueGlow, x - 62, y - 62, 124, 124);
+    ctx.drawImage(cryptBlueGlow, x - 11 + sway * .4, y - rise - 4, 22, rise + 14);
+    ctx.fillStyle = "#8adfff";
+    ctx.beginPath();
+    ctx.moveTo(x, y + 5);
+    ctx.bezierCurveTo(x - 7, y, x + sway, y - 6, x + sway, y - rise);
+    ctx.bezierCurveTo(x + sway + 1, y - 6, x + 6, y, x, y + 5);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// Flame centres and offsets to the nearest lit flagstones.
+const guardRoomTorches = [
+  [226, 193, 59, 76], [498, 125, 0, 118], [716, 127, 0, 113],
+  [1456, 184, -63, 80], [99, 465, 67, 48], [1574, 457, -67, 48],
+  [140, 788, 74, -16], [1527, 769, -73, -12],
+];
+
+function drawGuardRoomTorches(time) {
+  const glow = getLanternGlow();
+  const left = Math.round(camera.x);
+  const top = Math.round(camera.y);
+  ctx.save();
+  ctx.translate(-left, -top);
+  ctx.globalCompositeOperation = "screen";
+  for (let i = 0; i < guardRoomTorches.length; i++) {
+    const [x, y, dx, dy] = guardRoomTorches[i];
+    if (x + 170 < left || x - 170 > left + VIEW_W ||
+        y + 166 < top || y - 98 > top + VIEW_H) continue;
+    const t = time * (.9 + i * .033) + i * 2.39;
+    const flicker = .64 + .16 * Math.sin(t * 3.6) + .1 * Math.sin(t * 7.3)
+      + .06 * Math.sin(t * 12.5);
+    const lean = 3 * Math.sin(t * 4.1) + 1.6 * Math.sin(t * 8);
+    const tip = y - 11 - flicker * 11 - 3 * Math.sin(t * 10);
+    ctx.globalAlpha = flicker;
+    ctx.drawImage(glow, x - 74, y - 98, 148, 172);
+    ctx.globalAlpha = flicker * .35;
+    ctx.drawImage(glow, x + dx - 96, y + dy - 48, 192, 96);
+    ctx.globalAlpha = flicker + .03;
+    ctx.fillStyle = "#ff932c";
+    ctx.beginPath();
+    ctx.moveTo(x, y + 5);
+    ctx.bezierCurveTo(x - 10, y, x + lean, y - 9, x + lean, tip);
+    ctx.bezierCurveTo(x + lean + 1, y - 9, x + 10, y, x, y + 5);
+    ctx.fill();
+    ctx.fillStyle = "#ffdc85";
+    const age = (t * .71) % 1;
+    ctx.globalAlpha = Math.sin(age * Math.PI) * .91;
+    ctx.fillRect(Math.round(x + lean + age * 4 * Math.sin(t * 5)), Math.round(y - 9 - age * 34), 1.5, 2);
+  }
+  ctx.restore();
+}
+
+// Flame centres in the original maps. The echo passage has enclosed lanterns.
+const spiritLights = {
+  necromancerHall: [
+    [36,483],[386,239],[514,195],[1197,196],[1320,241],
+    [1475,302],[1543,353],[1643,495],[466,786],[1241,789],
+    [109,421,true],[255,349,true],[716,150,true,322],[998,150,true,322],
+  ],
+  castleThreshold: [
+    [76,430],[331,203],[715,211,true],[915,211,true],
+    [1316,260],[1574,137,true],[1625,446],[1340,585],
+  ],
+  deadBarracks: [
+    [382,145,true],[841,146,true],[1447,353,true],[831,794,true],
+    [1410,196],[210,340],[95,560],[1576,648],[442,795],[1274,809],
+  ],
+  lowerCatacomb: [
+    [713,128],[967,128],[377,189],[1297,189],[674,204],[1004,205],
+    [245,269],[362,295],[200,393],[1478,393],[1484,512],
+    [676,702],[1002,703],[422,740],[1271,752],[660,855],[1016,856],
+  ],
+  tunnelBoneGallery: [
+    [60,97],[435,130],[797,127],[1045,125],[1379,154],[1611,95],
+    [139,289],[1524,283],[105,669],[1568,669],[239,776],[740,794],[1052,790],[1319,767],
+  ],
+  tunnelFloodedEcho: [[301,166],[519,151],[711,151],[949,151],[1160,151],[1376,168]],
+  tunnelBoundSouls: [
+    [248,134],[493,133],[835,134],[1176,134],[1420,134],
+    [112,829],[407,829],[727,829],[936,828],[1264,829],[1559,829],
+  ],
+};
+
+const spiritGlows = [];
+function getSpiritGlow(violet) {
+  const index = violet ? 1 : 0;
+  if (spiritGlows[index]) return spiritGlows[index];
+  const glow = document.createElement("canvas");
+  glow.width = glow.height = 128;
+  const g = glow.getContext("2d");
+  const halo = g.createRadialGradient(64,64,0,64,64,64);
+  halo.addColorStop(0, violet ? "rgba(212,176,255,.82)" : "rgba(143,255,255,.82)");
+  halo.addColorStop(.23, violet ? "rgba(127,72,255,.43)" : "rgba(15,210,246,.43)");
+  halo.addColorStop(1, violet ? "rgba(73,34,206,0)" : "rgba(0,124,192,0)");
+  g.fillStyle = halo;
+  g.fillRect(0,0,128,128);
+  spiritGlows[index] = glow;
+  return glow;
+}
+
+function drawSpiritLights(time, lights) {
+  const enclosed = lights === spiritLights.tunnelFloodedEcho;
+  const size = lights === spiritLights.lowerCatacomb ? .72 : 1;
+  for (let i = 0; i < lights.length; i++) {
+    const [x,y,violet,reflectionY] = lights[i];
+    if (x < camera.x - 68 || x > camera.x + VIEW_W + 68 ||
+        (reflectionY ?? y) < camera.y - 68 || y > camera.y + VIEW_H + 68) continue;
+    const t = time * (1.42 + .081 * (i % 7)) + 2.39 * i;
+    const power = .56 + .24 * Math.sin(t) + .12 * Math.sin(2.65 * t);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(size,size);
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = power;
+    const spiritGlow = getSpiritGlow(violet);
+    if (reflectionY) {
+      ctx.globalAlpha = power * .22;
+      ctx.drawImage(spiritGlow, -30, reflectionY - y - 37, 60, 74);
+      ctx.globalAlpha = power;
+    }
+    ctx.drawImage(spiritGlow,-64,-68,128,128);
+    ctx.drawImage(spiritGlow,-16,-23 + 2 * Math.sin(t * 3),32,42);
+    if (!enclosed) {
+      const drift = 4 * Math.sin(t * 2.3);
+      ctx.fillStyle = violet ? "#bb8aff" : "#66ecff";
+      ctx.beginPath();
+      ctx.moveTo(0,5);
+      ctx.bezierCurveTo(-10,-2,drift,-8,drift,-13-13*power);
+      ctx.bezierCurveTo(drift+1,-9,10,-1,0,5);
+      ctx.fill();
+      for (let j = 0; j < 3; j++) {
+        const age = (t * .41 + j / 3) % 1;
+        ctx.globalAlpha = power * Math.sin(age * Math.PI);
+        ctx.fillRect(7 * Math.sin(t+j*4+age*3),-8-age*34,1.6,2);
+      }
+    }
+    ctx.restore();
+  }
+}
+
+// Trace the waterline around fallen stones and the projecting supports.
+const echoChannels = [
+  { top: 248, bottom: 314, outline: [
+    [241,297],[273,285],[301,291],[352,290],[362,278],[437,288],[501,278],[553,278],
+    [600,261],[680,266],[687,248],[741,248],[750,267],[905,266],[916,248],
+    [969,248],[980,270],[1030,275],[1070,274],[1130,290],[1180,280],
+    [1310,278],[1360,289],[1421,282],[1421,314],[1218,314],[1204,300],[1187,302],
+    [1178,314],[853,314],[831,301],[812,314],[241,314],
+  ] },
+  { top: 810, bottom: 866, outline: [
+    [235,811],[394,811],[413,842],[500,842],[510,811],[596,811],[619,821],[643,811],
+    [806,811],[829,823],[850,811],[1184,811],[1192,832],[1280,832],[1294,811],
+    [1408,811],[1416,845],[1445,863],[1370,863],[1354,855],[1327,865],[1287,865],
+    [1274,839],[1240,845],[1230,865],[869,865],[839,845],[791,865],[724,865],
+    [688,851],[662,865],[476,865],[444,845],[408,865],[371,865],[354,832],[322,832],
+    [311,865],[201,865],[235,846],
+  ] },
+];
+
+function drawEchoWater(time) {
+  const map = locationImages.tunnelFloodedEcho;
+  if (!imageReady(map)) return;
+  for (const {top,bottom,outline} of echoChannels) {
+    if (bottom < camera.y || top > camera.y + VIEW_H) continue;
+    ctx.save();
+    ctx.beginPath();
+    for (const [x,y] of outline) ctx.lineTo(x,y);
+    ctx.closePath();
+    ctx.clip();
+    // Refract the painted reflections directly, including in offline file mode.
+    ctx.globalAlpha = .7;
+    for (let y = top; y < bottom; y += 2) {
+      const dx = 3 * Math.sin(y * .39 + time * 2.1) + 2 * Math.sin(y * .17 - time * 1.7);
+      ctx.drawImage(map,190,y,1260,2,190+Math.round(dx),y,1260,2);
+    }
+    ctx.globalCompositeOperation = "screen";
+    ctx.fillStyle = "#80f4ff";
+    for (const [x] of spiritLights.tunnelFloodedEcho) {
+      for (let j = 0; j < 12; j++) {
+        const t = time * 2 + j * 2.4 + x;
+        const y = top + (j * 17 + x) % (bottom - top);
+        ctx.globalAlpha = .24 * Math.max(0, Math.sin(t));
+        ctx.fillRect(x + 14 * Math.sin(t * .67) - 7, y + Math.cos(t), 6 + 6 * Math.cos(t), 1);
+      }
+    }
+    if (top < 300) {
+      ctx.strokeStyle = "#93eaff";
+      for (const x of [714,943]) {
+        for (let j = 0; j < 3; j++) {
+          const age = (time * .45 + j / 3 + x * .01) % 1;
+          ctx.globalAlpha = .48 * Math.sin(age * Math.PI) * (1-age);
+          ctx.beginPath();
+          ctx.ellipse(x,249+age*12,4+age*49,2+age*13,0,0,Math.PI);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+}
+
 function drawCryptScene(time) {
+  if (isCryptApproachCombat()) drawOutdoorLanterns(time, cryptEntranceLanterns);
+  if (isCryptHubCombat()) drawCryptBlueLights(time, cryptHubLights);
+  if (isCryptAltarCombat()) drawCryptBlueLights(time, cryptAltarLights);
+  if (isCryptAmbushCombat()) drawGuardRoomTorches(time);
+  const lights = spiritLights[state.combatLocation];
+  if (lights) {
+    ctx.save();
+    ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+    if (lights === spiritLights.tunnelFloodedEcho) drawEchoWater(time);
+    drawSpiritLights(time, lights);
+    ctx.restore();
+  }
   if (isCastleThresholdCombat()) {
     drawCastleThresholdScene(time);
     return;
   }
-
   if (isCryptBrazierCombat()) drawCryptBraziers(time);
   if (isCryptAmbushCombat()) drawCryptAmbushReward(time);
   if (isCryptAltarCombat() && !state.cryptClueFound) {
@@ -9339,22 +10402,37 @@ function drawNecromancerProjection(time) {
 }
 
 function drawCryptAltarPassage(time) {
-  const x = Math.round(CRYPT_ALTAR_PASSAGE.x - camera.x);
-  const y = Math.round(CRYPT_ALTAR_PASSAGE.y - camera.y);
-  const pulse = 0.08 + Math.sin(time * 2.7) * 0.025;
-
-  ctx.save();
-  ctx.globalAlpha = 0.92;
-  drawPixelEllipse(x - 74, y - 24, 148, 62, "#050809");
-  ctx.fillStyle = "#12191b";
-  ctx.fillRect(x - 58, y - 10, 116, 46);
-  ctx.fillStyle = "#2f3a3c";
-  for (let index = 0; index < 4; index += 1) {
-    ctx.fillRect(x - 52 + index * 7, y - 5 + index * 9, 104 - index * 14, 5);
+  const stairs = locationImages.cryptAltarStairs;
+  if (imageReady(stairs)) {
+    const p = clamp((time - altarOpeningAt) / 1.25, 0, 1);
+    const gap = Math.round(104 * p * p * (3 - 2 * p));
+    ctx.save();
+    ctx.translate(CRYPT_ALTAR_PASSAGE.x - Math.round(camera.x), 234 - Math.round(camera.y));
+    ctx.drawImage(stairs, -104, 0);
+    if (p < 1 && imageReady(locationImages.cryptAltar)) {
+      // Slide the original masonry behind the stationary sides of the dais.
+      ctx.beginPath();
+      ctx.moveTo(-64, 2);
+      ctx.lineTo(64, 2);
+      ctx.lineTo(100, 110);
+      ctx.lineTo(-100, 110);
+      ctx.closePath();
+      ctx.clip();
+      for (const side of [-1, 1]) {
+        const start = side < 0 ? -104 : 0;
+        ctx.drawImage(locationImages.cryptAltar, 836 + start, 234, 104, 110,
+          start + side * gap, 0, 104, 110);
+        ctx.fillStyle = "#d2bfa4";
+        ctx.globalAlpha = .55 * Math.sin(Math.PI * p);
+        for (let i = 0; i < 18; i++) {
+          const age = (p * 2 + i * .37) % 1;
+          ctx.fillRect(side * (gap - age * 22), 100 - (i * 13 % 56) - age * 24, 1.5, 1.5);
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+    ctx.restore();
   }
-  ctx.globalAlpha = pulse;
-  drawPixelEllipse(x - 88, y - 34, 176, 88, "#b7fbff");
-  ctx.restore();
   drawQuestMarker(CRYPT_ALTAR_PASSAGE.x, CRYPT_ALTAR_PASSAGE.y - 58, time);
 }
 
@@ -9598,13 +10676,18 @@ function drawPlayerControlEffects(time) {
 }
 
 function drawCryptHud() {
+  if (isNecromancerHallCombat()) {
+    if (developerScene === "cryptLotanariTune") drawLotanariCageTuneHud();
+    else if (!state.combatCinematic) drawNecromancerBossHud();
+    return;
+  }
   drawHearts();
   drawPixelText(currentCryptLocationName(), 24, 78, 20, "#ffe38d", "left");
   drawPixelText(`${t("objective")}: ${currentCryptObjectiveText()}`, 24, 106, 16, "#f8e8bf", "left");
-  if (isCryptBrazierCombat() || isCryptAmbushCombat() || isLowerCatacombCombat() || isTunnelRoomCombat() || isDeadBarracksCombat() || isNecromancerHallCombat()) drawSkillBar();
+  if (isCryptBrazierCombat() || isCryptAmbushCombat() || isLowerCatacombCombat() || isTunnelRoomCombat() || isDeadBarracksCombat()) drawSkillBar();
   if (isDeadBarracksCombat()) drawDeadBarracksBossHud();
   else if (isTunnelRoomCombat()) drawBossHud();
-  else if (isNecromancerHallCombat()) drawNecromancerBossHud();
+
   const interaction = nearestCryptInteraction();
   if (interaction) {
     const x = 418;
@@ -9620,7 +10703,6 @@ function drawCryptHud() {
   if (developerScene === "cryptAmbush") drawCryptFormationDebugHud();
   if (developerScene?.startsWith("cryptTunnelDuel")) drawGuardianHitboxDebugHud();
   if (developerScene === "cryptBrazierTune") drawCryptBrazierFlameTuneHud();
-  if (developerScene === "cryptLotanariTune") drawLotanariCageTuneHud();
 }
 
 function drawCryptBrazierFlameTuneHud() {
@@ -9831,54 +10913,73 @@ function currentCryptObjectiveText() {
   return state.cryptClueFound ? t("cryptObjectiveDescend") : t("cryptObjectiveInspectAltar");
 }
 
+function drawFinalHealth(x, width, name, hp, max, fill, shine, pulse = 0) {
+  drawPixelText(name, x, 30, 17, "#fff1ce", "left");
+  drawPixelText(Math.max(0, Math.ceil(hp)) + " / " + max, x + width, 30, 16, "#fff1ce", "right");
+  const filled = Math.round(width * clamp(hp / max, 0, 1));
+  block(x - 2, 37, width + 4, 12, "#120f18");
+  block(x, 39, width, 8, "#433344");
+  block(x, 39, filled, 8, fill);
+  block(x, 39, filled, 2, shine);
+  if (pulse) {
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    block(x, 39, filled, 8, "#ff3546");
+    ctx.restore();
+  }
+}
+
 function drawNecromancerBossHud() {
-  const boss = zombies.find((zombie) => zombie.kind === "mainNecromancer" && zombie.state !== "dying");
+  const boss = zombies.find(z => z.kind === "mainNecromancer" && z.state !== "dying");
+  const shade = ctx.createLinearGradient(0, 0, 0, 76);
+  shade.addColorStop(0, "#03030aef");
+  shade.addColorStop(1, "#03030a00");
+  block(0, 0, VIEW_W, 76, shade);
+  drawHearts();
+  drawSkillBar(VIEW_H - 68);
   if (!boss) return;
-  const w = 420;
-  const h = 16;
-  const x = Math.round((VIEW_W - w) / 2);
-  const panelX = x - 18;
-  const panelY = 14;
-  const panelW = w + 36;
-  const showLotanari = !state.lotanariFreed;
-  const panelH = showLotanari ? 104 : 60;
-  const hpRatio = clamp(boss.hp / boss.maxHp, 0, 1);
 
-  drawGlassPanel(panelX, panelY, panelW, panelH, 0.64);
-  drawPixelText(`${t("bossHp")}: ${Math.max(0, Math.ceil(boss.hp))}/${boss.maxHp}`, VIEW_W / 2, panelY + 22, 15, "#fff0b8", "center");
-  block(x, panelY + 30, w, h, "#1b100d");
-  block(x + 2, panelY + 32, Math.round((w - 4) * hpRatio), h - 4, "#713eb5");
-  block(x + 2, panelY + 32, Math.round((w - 4) * hpRatio * 0.44), 4, "#c89aff");
-
-  if (showLotanari) {
-    const lotanariW = 240;
-    const lotanariX = Math.round(VIEW_W / 2 - lotanariW / 2);
-    const lotanariY = panelY + 76;
-    const lotanariRatio = clamp(state.lotanariHp / LOTANARI_MAX_HP, 0, 1);
-    drawPixelText(`${t("lotanariHp")}: ${Math.max(0, Math.ceil(state.lotanariHp))}/${LOTANARI_MAX_HP}`, VIEW_W / 2, lotanariY - 8, 13, "#d9ffb1", "center");
-    block(lotanariX, lotanariY, lotanariW, 13, "#1d1317");
-    block(lotanariX + 2, lotanariY + 2, Math.round((lotanariW - 4) * lotanariRatio), 9, "#5b9f59");
-    block(lotanariX + 2, lotanariY + 2, Math.round((lotanariW - 4) * lotanariRatio * 0.44), 3, "#caff9b");
+  const phase = state.necromancerPhase;
+  const drain = boss.state === "lifeDrain" && boss.actionTime > 0;
+  const burst = boss.state === "soulBurst";
+  const counter = boss.stunTime > 0 || boss.openTime > 0;
+  // Make room for Lotanari as the camera follows Miriel to the south wall.
+  const clearance = clamp((camera.y - 148) / 51, 0, 1);
+  const inset = clearance * clearance * (3 - 2 * clearance);
+  const captiveX = LOTANARI_CAPTIVE_LAYOUT.x - camera.x;
+  const shift = Math.max(0, captiveX + 66 - 447) * inset;
+  const x = Math.round(447 + shift);
+  const width = Math.min(386, 1020 - x);
+  drawFinalHealth(x, width, ["", "I", "II", "III"][phase] + "   " + t("necromancerName"),
+    boss.hp, boss.maxHp, "#9250d7", "#e0b5ff");
+  if (!state.lotanariFreed) {
+    drawFinalHealth(VIEW_W - 230, 205, t("lotanariName"), state.lotanariHp, LOTANARI_MAX_HP,
+      "#58a76a", "#caffad", drain ? .61 + .35 * Math.sin(boss.actionTime * 8) : 0);
   }
 
-  const recovering = boss.stunTime > 0 || boss.openTime > 0;
-  const hint = recovering ? "necromancerCounter"
-    : boss.state === "lifeDrain" ? "necromancerDrainWarning"
-      : boss.state === "soulBurst" ? "necromancerBurstWarning"
-        : state.necromancerPhase === 1 ? "necromancerRitual"
-          : state.necromancerPhase === 3 ? "necromancerVeil" : "necromancerDuel";
-  const color = recovering ? "#baffb2" : boss.state === "lifeDrain" ? "#ffb1a5" : "#e6d0ff";
-  const phaseY = panelY + panelH + 8;
-  const phaseW = 520;
-  const phaseX = Math.round(VIEW_W / 2 - phaseW / 2);
-  drawGlassPanel(phaseX, phaseY, phaseW, 32, 0.72);
-  drawPixelText(t(hint), VIEW_W / 2, phaseY + 21, 14, color, "center");
-  if (recovering || boss.actionTime > 0) {
-    const remaining = recovering ? Math.max(boss.stunTime || 0, boss.openTime || 0) : boss.actionTime;
-    const duration = recovering ? (boss.materialized ? NECROMANCER_VEIL_STUN_TIME : Math.max(NECROMANCER_PHASE_TWO_OPEN_TIME, NECROMANCER_LIFE_DRAIN_INTERRUPT_STUN))
-      : boss.state === "lifeDrain" ? NECROMANCER_LIFE_DRAIN_CAST
-        : boss.state === "soulBurst" ? NECROMANCER_SOUL_BURST_CAST : 1.2;
-    block(phaseX + 10, phaseY + 27, (phaseW - 20) * clamp(remaining / duration, 0, 1), 3, color);
+  const wave = necromancerDeathWaves.find(w => w.warningTime > 0);
+  const color = drain || state.lotanariDefeated ? "#ffada1" : burst || wave ? "#ffdc87"
+    : counter ? "#baffb2" : "#e6d0ff";
+  if (!state.lotanariDefeated && (counter || boss.actionTime > 0)) {
+    const remaining = counter ? Math.max(boss.stunTime, boss.openTime || 0) : boss.actionTime;
+    const duration = counter ? (boss.stunTime > 0
+      ? (boss.materialized ? NECROMANCER_VEIL_STUN_TIME : NECROMANCER_LIFE_DRAIN_INTERRUPT_STUN)
+      : NECROMANCER_PHASE_TWO_OPEN_TIME) : boss.actionTime + boss.stateTime;
+    block(x, 51, width, 3, "#1b1422");
+    block(x, 51, width * clamp(remaining / duration, 0, 1), 3, color);
+  }
+
+  // One line for the most urgent event. Never stack it with a phase banner.
+  const urgent = state.lotanariDefeated ? "lotanariFallen" : drain ? "necromancerDrainWarning"
+    : burst ? "necromancerBurstWarning" : wave ? "necromancerWaveWarning" : null;
+  const message = urgent ? t(urgent) : state.levelMessageTime > 0 ? state.levelMessage
+    : counter ? t("necromancerCounter") : "";
+  if (message && !state.paused) {
+    ctx.save();
+    if (!urgent) ctx.globalAlpha = clamp((state.levelMessageTime > 0 ? state.levelMessageTime
+      : Math.max(boss.stunTime, boss.openTime || 0)) / .45, 0, 1);
+    drawPixelText(message, drain ? VIEW_W - 25 : x + width / 2, 77, 16, color, drain ? "right" : "center");
+    ctx.restore();
   }
 }
 
@@ -10231,8 +11332,8 @@ function drawNecromancerHallEffects(time) {
   }
 
   const boss = zombies.find((zombie) => zombie.kind === "mainNecromancer");
-  drawLotanariCage(time, boss);
-  if (boss && (necromancerShieldActive() || boss.soulBurstShield)) drawNecromancerShieldSprite(boss, time);
+  if (!state.lotanariFreed) drawLotanariCage(time, boss);
+  if (boss && boss.throneTime == null && (necromancerShieldActive() || boss.soulBurstShield)) drawNecromancerShieldSprite(boss, time);
 
   if (boss?.teleportFlash > 0) {
     const x = boss.x - camera.x;
@@ -10472,7 +11573,7 @@ function drawNecromancerLifeDrainSprite(startX, startY, boss, time) {
   const image = arenaImages.necromancerLifeDrainSheet;
   if (!imageReady(image)) return false;
   const bossX = boss.x - camera.x;
-  const bossY = boss.y - camera.y - 44;
+  const bossY = boss.y - camera.y - 119;
   const dx = bossX - startX;
   const dy = bossY - startY;
   const distance = Math.hypot(dx, dy) || 1;
@@ -10485,7 +11586,7 @@ function drawNecromancerLifeDrainSprite(startX, startY, boss, time) {
   ctx.translate(startX, startY);
   ctx.rotate(Math.atan2(dy, dx));
   ctx.globalAlpha = 0.90;
-  ctx.drawImage(image, sourceX, 0, sourceW, image.naturalHeight, -34, -86, distance + 70, 172);
+  ctx.drawImage(image, sourceX, 0, sourceW, image.naturalHeight, -18, -48, distance + 36, 96);
   ctx.restore();
   return true;
 }
@@ -10684,182 +11785,103 @@ function drawNecromancerSoulVortex(burst, time) {
   ctx.restore();
 }
 
-function drawFreedLotanari(x, y) {
-  const image = arenaImages.lotanariFreedSheet;
-  if (!imageReady(image)) return;
-  const frame = Math.min(3, Math.floor(state.lotanariFreedTime * 1.3));
-  const sourceX = Math.floor(frame * image.naturalWidth / 4);
-  const sourceRight = Math.floor((frame + 1) * image.naturalWidth / 4);
-  const sourceW = sourceRight - sourceX;
-  const drawH = 82;
-  const drawW = Math.round(drawH * sourceW / image.naturalHeight);
+function lotanariPose(boss, time) {
+  const step = Math.floor(time * 3.2) % 6;
+  const cycle = [0,1,2,3,2,1][step];
+  if (state.lotanariDefeated) return 14;
+  if (boss?.state === "lifeDrain" && boss.actionTime > 0) {
+    const age = NECROMANCER_LIFE_DRAIN_CAST - boss.actionTime;
+    return age < .18 ? 8 : age < .52 ? 9 : boss.actionTime < .55 ? 11 : 9 + Math.floor(age * 4) % 2;
+  }
+  if (boss?.lotanariResponse > 0) {
+    const index = Math.min(3, Math.floor((1.4 - boss.lotanariResponse) / .35));
+    return boss.lotanariGesture + index;
+  }
+  const health = state.lotanariHp / LOTANARI_MAX_HP;
+  if (health < .32 || (health < .68 && time % 5 < 2.6)) return 12 + cycle;
+  if (boss?.state === "soulBurst" || time % 8 > 6.5) return 4 + cycle;
+  const breath = time % 4.2;
+  return breath < 1.6 ? 0 : breath < 2.6 ? 1 : breath < 2.76 ? 2 : 3;
+}
+
+function drawLotanariSeal(time, x, y, scale, hands, drain, opacity) {
   ctx.save();
-  ctx.globalAlpha = 0.94;
-  ctx.shadowColor = "#9ccf8c";
-  ctx.shadowBlur = 10;
-  ctx.drawImage(image, sourceX, 0, sourceW, image.naturalHeight, x - drawW / 2, y - drawH, drawW, drawH);
+  ctx.translate(x,y);
+  ctx.scale(scale,scale);
+  ctx.globalAlpha = opacity;
+  ctx.shadowColor = drain ? "#69ed8e" : "#9c51ff";
+  ctx.shadowBlur = 7;
+  ctx.strokeStyle = drain ? "#8feeae" : "#b189f9";
+  ctx.lineWidth = 1.5;
+  for (const r of [52,62]) {
+    ctx.beginPath();
+    ctx.ellipse(0,0,r,r*.29,0,0,Math.PI*2);
+    ctx.stroke();
+  }
+  for (let i=0; i<12; i++) {
+    const a = i*Math.PI/6 + time*.37;
+    ctx.save();
+    ctx.translate(57*Math.cos(a),16.5*Math.sin(a));
+    ctx.rotate(Math.PI/4);
+    ctx.fillStyle = i%3 ? "#aa83ff" : "#f9d7ff";
+    ctx.fillRect(-2,-2,4,4);
+    ctx.restore();
+  }
+  for (let side of [-1,1]) {
+    const i = side < 0 ? 0 : 2;
+    const hx = (hands[i]-x)/scale, hy = (hands[i+1]-y)/scale;
+    const sx = side*62;
+    const bend = side*(drain ? 3 : 10 + Math.sin(time*3)*3);
+    ctx.beginPath();
+    ctx.moveTo(sx,0);
+    ctx.quadraticCurveTo((sx+hx)/2+bend, hy*.55, hx,hy);
+    ctx.stroke();
+    ctx.fillStyle = drain ? "#dbffd6" : "#eddcff";
+    for(let j=0;j<4;j++){
+      const p = (time*(drain ? 1.4 : .46)+j/4)%1;
+      ctx.beginPath();
+      ctx.arc(sx+(hx-sx)*p+2*bend*p*(1-p), hy*p*(1+.1*(1-p)), 1.5,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
   ctx.restore();
 }
 
-function drawLotanariCage(time, boss) {
-  const worldX = LOTANARI_CAGE_POSITION.x;
-  const worldY = LOTANARI_CAGE_POSITION.y;
-  const x = worldX - camera.x;
-  const y = worldY - camera.y;
-  if (state.lotanariFreed) {
-    drawFreedLotanari(x, y);
-    return;
-  }
-  const draining = boss?.state === "lifeDrain";
-  const pulse = 0.72 + Math.sin(time * 5.2) * 0.12;
-  const lotanariImage = arenaImages.lotanariCaptive;
-  const hasLotanariImage = imageReady(lotanariImage);
-  const prisonImage = arenaImages.lotanariPrison;
-  const hasPrisonImage = imageReady(prisonImage);
-  const prisonFrontImage = arenaImages.lotanariPrisonFront;
-  const hasPrisonFrontImage = imageReady(prisonFrontImage);
-  const captiveX = LOTANARI_CAPTIVE_LAYOUT.x - camera.x;
-  const captiveY = LOTANARI_CAPTIVE_LAYOUT.y - camera.y;
+// Wrist coordinates in each 256 x 272 cell. The tethers follow the cuffs.
+const lotanariWrists = [
+  [79,70,172,70],[69,70,168,70],[69,70,168,70],[69,70,168,70],
+  [81,65,177,65],[80,57,170,56],[77,52,178,51],[81,65,177,65],
+  [85,70,174,70],[69,61,184,63],[87,69,176,69],[96,77,151,77],
+  [87,77,156,77],[87,77,154,77],[87,77,154,77],[87,77,154,77],
+  [86,74,161,74],[103,61,161,74],[103,61,161,74],[72,65,181,65],
+];
+
+function drawLotanariCage(time, boss, release = 0) {
+  const sheet = arenaImages.lotanariCaptive;
+  if (!imageReady(sheet)) return;
+  const draining = boss?.state === "lifeDrain" && boss.actionTime > 0 && !state.lotanariDefeated;
+  const pose = release ? 16 + Math.min(3, Math.floor(release * 4)) : lotanariPose(boss, time);
   const prisonX = LOTANARI_PRISON_LAYOUT.x - camera.x;
   const prisonY = LOTANARI_PRISON_LAYOUT.y - camera.y;
-  const drainX = captiveX - 20;
-  const drainY = captiveY - 8;
-
-  let prisonDrawH = 0;
-  let prisonDrawW = 0;
-  if (hasPrisonImage) {
-    prisonDrawH = Math.round(176 * LOTANARI_PRISON_LAYOUT.scale);
-    prisonDrawW = Math.round(prisonDrawH * prisonImage.naturalWidth / prisonImage.naturalHeight);
-    ctx.save();
-    ctx.globalAlpha = draining ? 0.94 : 0.84;
-    ctx.drawImage(
-      prisonImage,
-      prisonX - prisonDrawW / 2,
-      prisonY - prisonDrawH,
-      prisonDrawW,
-      prisonDrawH
-    );
-    ctx.restore();
-  }
-
-  if (hasLotanariImage) {
-    const drawH = Math.round(72 * LOTANARI_CAPTIVE_LAYOUT.scale);
-    const drawW = Math.round(drawH * lotanariImage.naturalWidth / lotanariImage.naturalHeight);
-    ctx.save();
-    ctx.globalAlpha = draining ? 0.88 + pulse * 0.12 : 0.86;
-    ctx.shadowColor = draining ? "#74df72" : "#9e58d8";
-    ctx.shadowBlur = draining ? 18 : 8;
-    ctx.drawImage(lotanariImage, captiveX - drawW / 2, captiveY - drawH, drawW, drawH);
-    ctx.restore();
-    if (developerScene === "cryptLotanariTune" && lotanariCageTuneSelected === 0) {
-      drawLotanariCageTuneBounds(captiveX - drawW / 2, captiveY - drawH, drawW, drawH);
-    }
-  }
-
-  if (hasPrisonImage && hasPrisonFrontImage) {
-    ctx.save();
-    ctx.globalAlpha = draining ? 0.98 : 0.92;
-    ctx.drawImage(
-      prisonFrontImage,
-      prisonX - prisonDrawW / 2,
-      prisonY - prisonDrawH,
-      prisonDrawW,
-      prisonDrawH
-    );
-    ctx.restore();
-  }
-  if (hasPrisonImage && developerScene === "cryptLotanariTune" && lotanariCageTuneSelected === 1) {
-    drawLotanariCageTuneBounds(
-      prisonX - prisonDrawW / 2,
-      prisonY - prisonDrawH,
-      prisonDrawW,
-      prisonDrawH
-    );
-  }
-
-  if (!hasPrisonImage) {
+  const scale = LOTANARI_CAPTIVE_LAYOUT.scale * (1 - .32 * release);
+  const w = 256 * scale, h = 272 * scale;
+  const sway = draining ? Math.sin(time*23)*1.5 : Math.sin(time*1.75)*3;
+  const x = LOTANARI_CAPTIVE_LAYOUT.x - camera.x + sway;
+  const y = LOTANARI_CAPTIVE_LAYOUT.y - camera.y + Math.sin(time*2.5)*4
+    + (draining ? -7 : 0) + (state.lotanariDefeated ? 14 : 0) + release*22;
+  const hands = lotanariWrists[pose].map((v,i)=>i%2 ? y-h+v*2*scale : x-w/2+v*scale);
   ctx.save();
-  ctx.globalAlpha = draining ? 0.98 : 0.72;
-  ctx.strokeStyle = draining ? "#8fec7d" : "#a578d8";
-  ctx.lineWidth = draining ? 5 : 3;
-  ctx.shadowColor = draining ? "#3da85f" : "#a04de0";
-  ctx.shadowBlur = draining ? 24 : 12;
-  for (let index = -2; index <= 2; index += 1) {
-    ctx.beginPath();
-    ctx.moveTo(x + index * 22, y - 68);
-    ctx.lineTo(x + index * 22, y + 64);
-    ctx.stroke();
-  }
-  ctx.beginPath();
-  ctx.ellipse(x, y - 68, 58, 18, 0, 0, Math.PI * 2);
-  ctx.ellipse(x, y + 64, 58, 18, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  if (!hasLotanariImage) {
-    ctx.fillStyle = "rgba(219, 194, 255, 0.35)";
-    ctx.beginPath();
-    ctx.ellipse(x, y + 4, 16, 38, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ddc5ff";
-    ctx.beginPath();
-    ctx.arc(x, y - 33, 11, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  drawLotanariSeal(time, prisonX, prisonY, LOTANARI_PRISON_LAYOUT.scale, hands, draining,
+    (1-release) * (draining ? .98 : .78));
+  if (draining) drawNecromancerLifeDrainSprite(x, y-h*.52, boss, time);
+  ctx.shadowBlur = draining ? 16 : 6;
+  ctx.shadowColor = draining ? "#a1ed81" : "#7e51c2";
+  ctx.drawImage(sheet, (pose%4)*256, Math.floor(pose/4)*272, 256,272,
+    Math.round(x-w/2), Math.round(y-h), w,h);
   ctx.restore();
-  }
-
-  if (draining && boss && drawNecromancerLifeDrainSprite(drainX, drainY, boss, time)) return;
-
-  if (draining && boss) {
-    const bossX = boss.x - camera.x;
-    const bossY = boss.y - camera.y - 44;
-    ctx.save();
-    const dx = bossX - drainX;
-    const dy = bossY - drainY;
-    const distance = Math.hypot(dx, dy) || 1;
-    const nx = dx / distance;
-    const ny = dy / distance;
-    const perpendicularX = -ny;
-    const perpendicularY = nx;
-    ctx.globalAlpha = 0.74 + pulse * 0.16;
-    ctx.strokeStyle = "rgba(58, 151, 72, 0.74)";
-    ctx.lineWidth = 13;
-    ctx.shadowColor = "#3db55e";
-    ctx.shadowBlur = 26;
-    ctx.beginPath();
-    ctx.moveTo(drainX, drainY);
-    ctx.lineTo(bossX, bossY);
-    ctx.stroke();
-    for (let strand = -1; strand <= 1; strand += 1) {
-      const amplitude = 10 + strand * 2;
-      ctx.globalAlpha = 0.82;
-      ctx.strokeStyle = strand === 0 ? "#d4ff9a" : "#72dc78";
-      ctx.lineWidth = strand === 0 ? 3.5 : 2.5;
-      ctx.shadowColor = "#86e56c";
-      ctx.shadowBlur = 12;
-      ctx.beginPath();
-      for (let step = 0; step <= 18; step += 1) {
-        const ratio = step / 18;
-        const wave = Math.sin(ratio * Math.PI * 4 + time * 10 + strand * 1.7) * amplitude;
-        const pointX = drainX + dx * ratio + perpendicularX * wave;
-        const pointY = drainY + dy * ratio + perpendicularY * wave;
-        if (step === 0) ctx.moveTo(pointX, pointY);
-        else ctx.lineTo(pointX, pointY);
-      }
-      ctx.stroke();
-    }
-    for (let index = 0; index < 6; index += 1) {
-      const ratio = (time * 0.82 + index / 6) % 1;
-      const particleX = drainX + dx * ratio;
-      const particleY = drainY + dy * ratio;
-      ctx.globalAlpha = 0.46 + Math.sin(time * 7 + index) * 0.20;
-      ctx.fillStyle = "#d8ffab";
-      ctx.shadowColor = "#7ee774";
-      ctx.shadowBlur = 11;
-      ctx.beginPath();
-      ctx.arc(particleX, particleY, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
+  if (developerScene === "cryptLotanariTune") {
+    if (lotanariCageTuneSelected === 0) drawLotanariCageTuneBounds(x-w/2,y-h,w,h);
+    else drawLotanariCageTuneBounds(prisonX-62,prisonY-18,124,36);
   }
 }
 
@@ -11186,7 +12208,7 @@ function drawDaskwoodTownHallHud() {
     drawControlsHintPill(currentGameControlsHint(), "left");
   }
 
-  if (state.levelMessageTime > 0) drawLevelMessage(VIEW_H - 156);
+  if (state.levelMessageTime > 0) drawLevelMessage();
 }
 
 function currentDaskwoodTownHallObjectiveText() {
@@ -11281,7 +12303,10 @@ function drawZombie(zombie, time) {
   const frame = currentZombieFrame(zombie, sprites);
   if (!frame) return;
 
-  if (zombie.state !== "spawning" || zombie.stateTime < 0.72) {
+  const rising = sprites.spawn?.rise && zombie.state === "spawning";
+  if (rising) {
+    drawSpriteFrame(sprites.spawn.hole, x, y + 3, zombie.scale);
+  } else if (zombie.state !== "spawning" || zombie.stateTime < 0.72) {
     ctx.save();
     ctx.globalAlpha = zombie.state === "dying" ? 0.20 : 0.38;
     drawPixelEllipse(x - zombie.shadowW / 2, y + 2, zombie.shadowW, 14, "#07100a");
@@ -11290,7 +12315,22 @@ function drawZombie(zombie, time) {
     ctx.restore();
   }
 
-  drawClearingShieldChargeEffects(zombie, x, y, time);
+  if (zombie.kind === "boss") {
+    if (zombie.state === "walk" && zombie.stepTime != null) {
+      drawFootDust(zombie.stepX - camera.x, zombie.stepY - camera.y + 8,
+        zombie.pulse - zombie.stepTime, 1.15, zombie.dirX, zombie.dirY, Math.floor(zombie.walkDistance / 24));
+    } else if (zombie.state === "dying") {
+      drawFootDust(x, y + 8, zombie.stateTime - 0.44, 2, 0, 0, 9);
+    }
+  }
+  if (zombie.kind === "deathKnight") {
+    if (zombie.state === "fallen") drawFootDust(x, y+8, zombie.stateTime-.54, 1.6, 0, 0, 8);
+    else if (zombie.stepTime != null) {
+      drawFootDust(zombie.stepX-camera.x, zombie.stepY-camera.y+8, zombie.pulse-zombie.stepTime,
+        zombie.state === "charge" ? 1.2 : .7, zombie.dirX, zombie.dirY, Math.floor(zombie.stepTime * 10));
+    }
+  }
+  drawBruteDust(zombie, x, y);
 
   ctx.save();
   if (zombie.hit > 0) {
@@ -11305,61 +12345,81 @@ function drawZombie(zombie, time) {
       ? zombie.deathFallScale
       : zombie.deathScale || zombie.scale;
   }
-  drawSpriteFrame(frame, x, y + ZOMBIE_DRAW_Y_OFFSET, drawScale, frame.flip);
+  const baseY = y + (rising ? -1 + 10 * clamp((zombie.stateTime - 0.72) / 0.43, 0, 1) : ZOMBIE_DRAW_Y_OFFSET);
+  drawScale *= frame.poseScale || 1;
+  drawSpriteFrame(frame, x, baseY, drawScale, frame.flip);
   ctx.restore();
+  if (frame.eyes) drawShamblerEyes(frame, x, baseY, drawScale, time);
   drawEnragedEnemySilhouette(zombie, frame, x, y + ZOMBIE_DRAW_Y_OFFSET, drawScale, time);
   drawClearingChargeShoveEffect(zombie, x, y);
   drawSkeletonFormationEffects(zombie, x, y, time);
   drawDeadBarracksEnemyEffects(zombie, x, y, time);
 }
 
-function drawClearingShieldChargeEffects(brute, x, y, time) {
-  if (brute.kind !== "brute") return;
-  if (!["bruteChargeWindup", "bruteCharge", "bruteChargeRecovery"].includes(brute.state)) return;
-  const image = arenaImages.bruteChargeDust;
-  if (!imageReady(image)) return;
-
-  const nx = brute.chargeDirX || (brute.facing || 1);
-  const ny = brute.chargeDirY || 0;
-  const angle = Math.atan2(ny, nx);
-  let drawW = 170;
-  let alpha = 0.62 + Math.sin(time * 17) * 0.05;
-  if (brute.state === "bruteChargeWindup") {
-    const progress = 1 - clamp(brute.actionTime / FAT_ZOMBIE_CHARGE_WINDUP, 0, 1);
-    drawW = 112 + progress * 38;
-    alpha = 0.18 + progress * 0.34;
-  } else if (brute.state === "bruteChargeRecovery") {
-    const progress = 1 - clamp(brute.actionTime / FAT_ZOMBIE_CHARGE_RECOVERY, 0, 1);
-    drawW = 154 - progress * 20;
-    alpha = (1 - progress) * 0.44;
-  }
-  const drawH = drawW * image.naturalHeight / image.naturalWidth;
+// Dust lives in ground coordinates. Fixed particle directions keep it stable
+// between frames and avoid consuming random numbers from the combat simulation.
+function drawFootDust(x, y, age, strength, dx, dy, seed) {
+  const p = age / 0.46;
+  if (p < 0 || p >= 1) return;
+  const spread = (1 - (1 - p) ** 3) * strength;
+  const fade = (1 - p) ** 1.45 * Math.min(1, 0.45 + p * 7);
   ctx.save();
-  ctx.translate(x, y - 18);
-  ctx.rotate(angle);
-  ctx.globalAlpha = alpha;
-  ctx.drawImage(image, -drawW * 0.58, -drawH * 0.56, drawW, drawH);
+  for (let i = 0; i < 13; i++) {
+    const angle = i * 2.4 + seed;
+    const radius = 4 + (i * 7 % 15);
+    const grit = i >= 8;
+    const lift = grit ? 4 * p * (1 - p) * (6 + i % 5 * 3) : p * (9 + i % 4 * 4);
+    const px = Math.round(x + (Math.cos(angle) * radius - 12 * dx) * spread);
+    const py = Math.round(y + (Math.sin(angle) * radius * 0.43 - 10 * dy) * spread - lift * strength);
+    const r = grit ? 1 : Math.max(1, Math.round((2 + i % 3 + 4 * p) * strength));
+    ctx.globalAlpha = fade * (grit ? 0.9 : 0.48);
+    ctx.fillStyle = grit ? "#694628" : "#976b42";
+    ctx.fillRect(px - r, py - 1, r * 2, r + 1);
+    ctx.fillStyle = grit ? "#ffda8f" : i % 2 ? "#ebc789" : "#d5ab70";
+    ctx.fillRect(px - r + 1, py - r, Math.max(1, 2 * r - 2), r);
+  }
   ctx.restore();
 }
 
+function drawBruteDust(brute, x, y) {
+  if (brute.kind !== "brute") return;
+  const t = brute.stateTime;
+  const dx = brute.chargeDirX, dy = brute.chargeDirY;
+  const ground = y + ZOMBIE_DRAW_Y_OFFSET;
+  if (brute.state === "bruteChargeWindup") {
+    drawFootDust(x - dx * 13, ground - dy * 7, t - 0.16, 0.7, dx, dy, 1);
+  } else if (brute.state === "bruteCharge" || brute.state === "bruteChargeRecovery") {
+    const stopped = brute.state === "bruteChargeRecovery";
+    const run = stopped ? brute.lastChargeDuration : t;
+    if (stopped) {
+      drawFootDust(x - 10, ground, t, 1.35, -dx, -dy, 2);
+      drawFootDust(x + 10, ground, t, 1.35, -dx, -dy, 4);
+    }
+    // Two footfalls per four-frame charge cycle, at 12 frames per second.
+    for (let i = Math.floor(run * 6); i >= 0; i--) {
+      const since = run - i / 6;
+      const age = since + (stopped ? t : 0);
+      if (age >= 0.46) break;
+      const behind = since * FAT_ZOMBIE_CHARGE_SPEED + 12;
+      const side = i % 2 ? 11 : -11;
+      drawFootDust(x - dx * behind - dy * side, ground - dy * behind + dx * side * 0.36,
+        age, 1.1, dx, dy, i);
+    }
+  } else if (brute.state === "walk" || (brute.state === "attack" && !brute.reachTime)) {
+    const step = Math.floor(brute.walkDistance / 18);
+    const age = brute.footDustAge;
+    if (age < 0.46) drawFootDust(x + (step % 2 ? -9 : 9) - brute.dirX * (brute.walkDistance % 18),
+      ground - brute.dirY * (brute.walkDistance % 18), age, 0.52, brute.dirX, brute.dirY, step);
+  } else if (brute.state === "dying") {
+    drawFootDust(x, ground, t - 0.42, 1.45, 0, 0, 3);
+  }
+}
+
 function drawClearingChargeShoveEffect(zombie, x, y) {
-  if ((zombie.chargeShoveFlash || 0) <= 0) return;
-  const image = arenaImages.bruteChargeDust;
-  if (!imageReady(image)) return;
-  const progress = 1 - clamp(zombie.chargeShoveFlash / 0.32, 0, 1);
-  const nx = zombie.chargeShoveVelocityX || 0;
-  const ny = zombie.chargeShoveVelocityY || 0;
-  const length = Math.hypot(nx, ny) || 1;
-  const dirX = nx / length;
-  const dirY = ny / length;
-  const drawW = 86 + progress * 34;
-  const drawH = drawW * image.naturalHeight / image.naturalWidth;
-  ctx.save();
-  ctx.translate(x, y - 18);
-  ctx.rotate(Math.atan2(dirY, dirX));
-  ctx.globalAlpha = (1 - progress) * 0.46;
-  ctx.drawImage(image, -drawW * 0.62, -drawH * 0.54, drawW, drawH);
-  ctx.restore();
+  if (!(zombie.chargeShoveFlash > 0)) return;
+  const vx = zombie.chargeShoveVelocityX, vy = zombie.chargeShoveVelocityY;
+  const speed = Math.hypot(vx, vy) || 1;
+  drawFootDust(x, y + ZOMBIE_DRAW_Y_OFFSET, 0.32 - zombie.chargeShoveFlash, 0.85, vx / speed, vy / speed, 5);
 }
 
 function drawSkeletonFormationEffects(enemy, x, y, time) {
@@ -11411,6 +12471,139 @@ function drawEnragedEnemySilhouette(enemy, frame, x, y, scale, time) {
   ctx.restore();
 }
 
+const spectralSheet = new Image();
+spectralSheet.src = "./assets/enemies/spirits-v2.webp";
+// Body axis, crown offset and relative scale for each pose.
+const spectralRows = {
+  burial: {row:0, pivots:[178,178,179,178,177,180,181,178].map(x=>[x,8,1])},
+  drowned: {row:2, pivots:[[170,8,1],[170,8,1],[172,8,1],[170,8,1],
+    [171,8,1],[185,0,.97],[253,53,1.14],[171,8,1]]},
+  bound: {row:4, pivots:[182,182,182,182,182,181,181,182].map(x=>[x,8,1])},
+};
+
+// Position each pose by the breastplate gem, independent of blade height.
+const guardianPivots = [
+  [[196,114,.95],[198,94,1],[194,90,1],[194,94,1]],
+  [[200,108,.97],[196,138,1.15],[128,104,1],[200,108,.97]],
+  [[210,158,1.1],[212,174,1.1],[202,150,1.1],[202,128,1.1]],
+  [[194,102,.93],[194,102,.98],[186,122,1],[196,116,.87]],
+];
+
+function drawGuardianPose(enemy, image) {
+  let row = 0;
+  let frame = Math.floor(enemy.pulse * 3.6) % 4;
+  let y = -102 + (frame === 0 ? 3 : frame === 2 ? -3 : 0);
+  if (enemy.state === "dying") {
+    row = 3;
+    frame = Math.min(3, Math.floor(enemy.stateTime / .31));
+    y = -101 - enemy.stateTime * 12;
+  } else if (enemy.state === "cast") {
+    row = 1;
+    frame = enemy.orbReleased ? (enemy.orbCastTime > .12 ? 2 : 3)
+      : enemy.orbCastTime > SPIRIT_ORB_CAST_TIME - .18 ? 0 : 1;
+    y = -102;
+  } else if (enemy.materialized) {
+    row = 2;
+    const remaining = enemy.materializedTime;
+    const age = (TUNNEL_GUARDIAN_MATERIALIZE_TIMES[enemy.roomIndex] || 3.2) - remaining;
+    frame = remaining < .3 ? 3 : age < .22 ? 0 : Math.sin(age * 4) > .45 ? 1 : 2;
+    y = frame === 1 ? -89 : frame === 3 ? -101 : -95;
+  }
+  const [cx, cy, scale] = guardianPivots[row][frame];
+  const size = 172 / 352 * scale;
+  ctx.drawImage(image, frame * 400, row * 368, 400, 368,
+    -cx * size, y - cy * size, 400 * size, 368 * size);
+}
+
+
+function spectralPose(enemy) {
+  const t = enemy.stateTime;
+  if (enemy.stunTime > 0) return 0;
+  switch (enemy.state) {
+    case "spiritLungeWindup":
+    case "spiritDiveTelegraph":
+      return enemy.actionTime > t ? 4 : 5;
+    case "spiritLunge":
+    case "spiritDiveStrike":
+      return 6;
+    case "spiritLungeRecovery":
+    case "spiritDiveRecovery":
+      if (t < .28) return 7;
+      break;
+    case "attack":
+      if (enemy.kind === "spirit") return 4 + Math.floor(enemy.pulse * 4) % 4;
+      break;
+  }
+  const speed = enemy.boundEnragedTime > 0 ? 5 : 3.4;
+  return [0,1,2,3,2,1][Math.floor(enemy.pulse * speed) % 6];
+}
+
+function drawSpectralBody(enemy, fallback, width, height, base) {
+  if (!imageReady(spectralSheet)) {
+    ctx.drawImage(fallback, -width / 2, -height + base, width, height);
+    return;
+  }
+  const type = enemy.spiritVariant;
+  const pose = spectralPose(enemy);
+  const { row, pivots } = spectralRows[type];
+  // Two distinct silhouettes share the dive cell.
+  const sink = enemy.state === "spiritDiveTelegraph" && pose === 5 && enemy.actionTime < .32;
+  const [cx, offset, scale] = sink ? [80, 32, 1.12] : pivots[pose];
+  const size = height / 352 * scale;
+  const lift = enemy.state === "dying" ? enemy.stateTime * 22 : 0;
+  const split = type === "drowned" && pose === 6;
+  const start = split ? 158 : 0;
+  const sw = sink ? 158 : 352 - start;
+  const source = [sink ? 704 : (pose % 4) * 352 + start, (row + (pose >= 4 ? 1 : 0)) * 368, sw, 368];
+  const target = [(start - cx) * size, base - height - offset * size - lift, sw * size, 368 * size];
+  ctx.drawImage(spectralSheet, ...source, ...target);
+}
+
+function drawSpiritPreview(time) {
+  if (!imageReady(locationImages.lowerCatacomb)) return;
+  ctx.drawImage(locationImages.lowerCatacomb, 0, 0, VIEW_W, VIEW_H);
+  const t = time % 8;
+  ctx.save();
+  ctx.translate(640, 360);
+  ctx.scale(1.55, 1.55);
+  for (const [i, type] of ["burial","drowned","bound","guardian"].entries()) {
+    const e = {kind:"spirit", spiritVariant:type, pulse:time + i * .6, x:camera.x - 300 + i*200,
+      y:camera.y+80, dir:"down", state:"walk", stateTime:t, roomIndex:i};
+    const dive = i === 1;
+    const windup = dive ? TUNNEL_SPIRIT_DIVE_WINDUP : TUNNEL_SPIRIT_LUNGE_WINDUP;
+    const strike = dive ? .38 : TUNNEL_SPIRIT_LUNGE_TIME;
+    const age = t - 2.5;
+    if (i === 3) {
+      e.kind = "spiritGuardian";
+      e.x -= 45;
+      e.dirX = 1;
+      e.roomIndex = 0;
+      if (age >= 0 && age < SPIRIT_ORB_CAST_TIME) {
+        e.state = "cast";
+        e.orbCastTime = SPIRIT_ORB_CAST_TIME-age;
+        e.orbReleased = e.orbCastTime <= .3;
+      } else if (t >= 3.6 && t < 6) {
+        e.state = "materialized";
+        e.materialized = true;
+        e.materializedTime = 6 - t;
+      }
+    } else if (age >= 0 && age < windup + strike + .72) {
+      const phase = age < windup ? 0 : age < windup + strike ? 1 : 2;
+      e.state = (dive ? ["spiritDiveTelegraph","spiritDiveStrike","spiritDiveRecovery"]
+        : ["spiritLungeWindup","spiritLunge","spiritLungeRecovery"])[phase];
+      e.stateTime = age - [0,windup,windup+strike][phase];
+      e.actionTime = [windup,strike,.72][phase] - e.stateTime;
+    } else if (t > 4.6) e.state = "attack";
+    if (t > 6) {
+      e.state = "dying";
+      e.stateTime = t - 6;
+    }
+    drawZombie(e, time);
+  }
+  ctx.restore();
+}
+
+
 function drawWanderingSpirit(spirit, time) {
   const image = spirit.spiritVariant === "drowned"
     ? arenaImages.drownedEchoSpirit
@@ -11440,7 +12633,7 @@ function drawWanderingSpirit(spirit, time) {
   ctx.filter = spirit.hit > 0 ? "brightness(1.75)" : enraged ? "brightness(1.28) saturate(1.35)" : "none";
   ctx.shadowColor = enraged ? "#e05cff" : glowColor;
   ctx.shadowBlur = spirit.hit > 0 || enraged ? 24 : 12;
-  ctx.drawImage(image, -drawW / 2, -drawH + 12, drawW, drawH);
+  drawSpectralBody(spirit, image, drawW, drawH, 12);
   ctx.restore();
   if (spirit.state === "spiritLunge") {
     ctx.save();
@@ -11471,8 +12664,6 @@ function drawSpectralGuardian(guardian, time) {
   const bob = Math.sin(time * 2.4 + guardian.pulse) * 3;
   const dying = guardian.state === "dying";
   const fade = dying ? clamp(1 - guardian.stateTime / 1.8, 0, 1) : 1;
-  const drawH = 172 + (dying ? guardian.stateTime * 10 : 0);
-  const drawW = drawH * (image.naturalWidth / image.naturalHeight);
   const flip = guardian.dir === "right" && guardian.facing < 0;
   const warded = activeOrdinarySpiritCount() > 0 && !dying;
   const veiled = currentTunnelRoomIndex() >= 0 && !warded && !guardian.materialized && !dying;
@@ -11535,9 +12726,7 @@ function drawSpectralGuardian(guardian, time) {
   if (flip) ctx.scale(-1, 1);
   ctx.globalAlpha = (guardian.hit > 0 ? 0.98 : guardian.materialized ? 0.98 : 0.90) * fade;
   ctx.filter = guardian.hit > 0 ? "brightness(1.65)" : guardian.materialized ? "brightness(1.22) saturate(0.75)" : "none";
-  ctx.shadowColor = guardian.blockFlash > 0 ? "#d7b2ff" : "#71eaff";
-  ctx.shadowBlur = guardian.blockFlash > 0 ? 26 : 14;
-  ctx.drawImage(image, -drawW / 2, -drawH + 14, drawW, drawH);
+  drawGuardianPose(guardian, image);
   ctx.restore();
   drawSpiritControlEffects(guardian, x, y + bob, time, 72);
 }
@@ -11572,12 +12761,474 @@ function zombieSpriteSet(zombie) {
   return zombie.kind === "brute" ? fatZombieSprites : zombieSprites;
 }
 
+function completeBrutePoses(frames) {
+  frames.blockDown = frames.block;
+  // The rear-view rows omit the carried sprite. Reuse the same artwork from
+  // the fall row and register it at the moving hand once during loading.
+  const detail = frames.death[3].image;
+  function layer(frame, x, y, angle, scale = 1) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 448;
+    canvas.height = 360;
+    const g = canvas.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    g.drawImage(frame.image, 48, 112);
+    g.translate(x + 48, y + 112);
+    g.rotate(angle);
+    g.scale(scale, scale);
+    g.drawImage(detail, 5, 191, 78, 38, -88, -13, 78, 38);
+    frame.image = canvas;
+    frame.width = canvas.width;
+    frame.height = canvas.height;
+    frame.anchorX += 48;
+    frame.anchorY += 112;
+    if (frame.eyes) frame.eyes = frame.eyes.map((p, i) => p + (i % 2 ? 112 : 48));
+  }
+  const offsets = [
+    [frames.walkUp, [[247,147,2.55],[244,122,2.36],[244,149,2.55],[241,126,2.36]]],
+    [frames.blockUp, [[264,122,2.81],[262,123,2.9],[264,120,2.81],[263,114,2.9]]],
+    [frames.attackUp, [[265,181,2.84],[229,23,1.28],[283,75,2.04],[254,157,2.78]]],
+    [frames.spawn.rise, [[73,207,0,1.5],[63,208,0,1.38],[78,209,0,1.1]]],
+  ];
+  for (const [row, points] of offsets) points.forEach((point, i) => layer(row[i], ...point));
+  // Keep the foreground hand and blade in front of the raised knee.
+  for (const i of [1, 3]) {
+    const frame = frames.walkRight[i];
+    const canvas = document.createElement("canvas");
+    canvas.width = frame.width;
+    canvas.height = frame.height;
+    const g = canvas.getContext("2d");
+    g.drawImage(frame.image, 0, 0);
+    // Remove the old exposed tip before compositing the complete foreground pose.
+    g.clearRect(196, 109, 71, 52);
+    g.clearRect(207, 100, 60, 10);
+    g.translate(i === 1 ? 103 : 102, 161);
+    g.rotate(i === 1 ? 0 : -0.025);
+    g.scale(1.25, 1.22);
+    g.translate(-106, -150);
+    g.beginPath();
+    g.moveTo(89, 144);
+    g.lineTo(115, 134);
+    g.lineTo(119, 124);
+    g.lineTo(128, 124);
+    g.lineTo(131, 129);
+    g.lineTo(211, 103);
+    g.lineTo(207, 119);
+    g.lineTo(189, 135);
+    g.lineTo(137, 156);
+    g.lineTo(140, 165);
+    g.lineTo(119, 166);
+    g.lineTo(89, 164);
+    g.clip();
+    g.drawImage(frames.blockRight[0].image, 0, 0);
+    frame.image = canvas;
+  }
+}
+
+function advanceBrutePose(brute, x, y, dt) {
+  const lastStep = Math.floor(brute.walkDistance / 18);
+  brute.walkDistance += Math.hypot(brute.x - x, brute.y - y);
+  brute.footDustAge = lastStep !== Math.floor(brute.walkDistance / 18) ? 0 : (brute.footDustAge ?? 1) + dt;
+  const close = Math.hypot(player.x - brute.x, player.y - brute.y) < 76;
+  brute.reachTime = brute.state === "attack" && close ? brute.reachTime + dt : 0;
+}
+
+function currentBruteFrame(brute, sprites) {
+  const flip = brute.dir === "right" && brute.facing < 0;
+  const suffix = brute.dir === "up" ? "Up" : brute.dir === "right" ? "Right" : "Down";
+  const walk = sprites["walk" + suffix];
+  const guard = sprites["block" + suffix];
+  const pose = (row, i) => ({ ...row[i], flip });
+  const t = brute.stateTime;
+  switch (brute.state) {
+    case "fallen": return pose(sprites.death, 3);
+    case "dying": return pose(sprites.death, t < 0.1 ? 0 : t < 0.23 ? 1 : t < 0.42 ? 2 : 3);
+    case "bruteChargeWindup":
+      return t < 0.16 ? pose(walk, 0) : pose(guard, 0);
+    case "bruteCharge": return pose(guard, Math.floor(t * 12) % 4);
+    case "bruteChargeRecovery":
+      return pose(t < 0.32 ? guard : walk, 0);
+    case "stunned": return pose(walk, 0);
+  }
+  if (brute.blockFlash > 0) return pose(guard, 0);
+  if (brute.state === "attack" && brute.reachTime > 0) {
+    const phase = brute.reachTime % 0.9;
+    return pose(sprites["attack" + suffix], phase < 0.14 ? 0 : phase < 0.34 ? 1 : phase < 0.53 ? 2 : 3);
+  }
+  return pose(walk, Math.floor(brute.walkDistance / 9) % 4);
+}
+
+function drawBrutePreview(time) {
+  if (!fatZombieSprites || !imageReady(mapImage)) return;
+  ctx.drawImage(mapImage, 0, 0, VIEW_W, VIEW_H);
+  const t = time % 13;
+  const travel = Math.min(3, Math.max(0, t - 1.15)) * 24 +
+    clamp(t - 6, 0, 0.55) * FAT_ZOMBIE_CHARGE_SPEED;
+  const [stateName, start] = t < 1.15 ? ["spawning", 0] : t < 5.1 ? ["walk", 1.15] :
+    t < 6 ? ["bruteChargeWindup", 5.1] : t < 6.55 ? ["bruteCharge", 6] :
+    t < 8.3 ? ["bruteChargeRecovery", 6.55] : t < 10.1 ? ["attack", 8.3] : ["dying", 10.1];
+  ctx.save();
+  ctx.translate(640, 360);
+  ctx.scale(1.55, 1.55);
+  for (const [dir, facing, x, y, dx, dy] of [
+    ["right", 1, -365, 95, 1, 0], ["right", -1, 365, -60, -1, 0],
+    ["down", 1, -62, -132, 0, 1], ["up", 1, 62, 181, 0, -1],
+  ]) {
+    const age = t - start;
+    drawZombie({kind: "brute", dir, facing, x: camera.x + x + dx * travel, y: camera.y + y + dy * travel,
+      scale: FAT_ZOMBIE_SCALE, shadowW: 72, state: stateName, stateTime: age,
+      walkDistance: travel, reachTime: age, blockFlash: t > 4.15 && t < 4.65 ? 0.28 : 0,
+      actionTime: (stateName === "bruteChargeWindup" ? FAT_ZOMBIE_CHARGE_WINDUP : FAT_ZOMBIE_CHARGE_RECOVERY) - age,
+      lastChargeDuration: 0.55, footDustAge: t < 4.15 ? age % 0.75 : 1,
+      dirX: dx, dirY: dy, chargeDirX: dx, chargeDirY: dy}, time);
+  }
+  ctx.restore();
+}
+
+function advanceFarmerPose(zombie, distance, range, dt) {
+  zombie.walkDistance += distance;
+  // Start the visual swing about one cycle before contact, without changing damage.
+  zombie.gestureTime = range < FARMER_SWING_PREVIEW_RANGE ? (zombie.gestureTime + dt) % 0.9 : 0;
+}
+
+function drawFarmerPreview(time) {
+  if (!pitchforkZombieSprites || !imageReady(locationImages.daskwoodBarn)) return;
+  ctx.drawImage(locationImages.daskwoodBarn, 0, 0, VIEW_W, VIEW_H);
+  const cycle = time % 16;
+  const returning = cycle >= 10;
+  const travel = (returning ? 16 - cycle : Math.min(6, cycle)) * PITCHFORK_ZOMBIE_WALK_SPEED;
+  const swingStart = 6 - (FARMER_SWING_PREVIEW_RANGE - 36) / PITCHFORK_ZOMBIE_WALK_SPEED;
+  const attacking = cycle >= swingStart && !returning;
+  const facingX = returning ? -1 : 1;
+  const examples = [
+    ["right", facingX, 350 + travel, 380], ["right", -facingX, 930 - travel, 380],
+    [returning ? "up" : "down", 1, 422, 210 + travel],
+    [returning ? "down" : "up", 1, 858, 565 - travel],
+  ];
+  ctx.save();
+  ctx.translate(640, 360);
+  ctx.scale(1.65, 1.65);
+  ctx.translate(-640, -360);
+  examples.forEach(([dir, facing, x, y], i) => {
+    const farmer = { kind: "pitchfork", stateTime: time, state: attacking ? "attack" : "walk",
+      dir, facing, x: x + camera.x, y: y + camera.y, scale: PITCHFORK_ZOMBIE_SCALE,
+      shadowW: 70, walkDistance: (returning ? 408 - travel : travel) + i * 11,
+      gestureTime: attacking ? (cycle - swingStart) % 0.9 : 0 };
+    drawZombie(farmer, time);
+  });
+  ctx.restore();
+}
+
+function drawShamblerEyes(frame, x, y, scale, time) {
+  if (!frame.eyes) return;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = 0.88 + 0.1 * Math.sin(time * 3.4);
+  for (let i = 0; i < frame.eyes.length; i += 2) {
+    const cx = x + (frame.eyes[i] - frame.anchorX) * scale * (frame.flip ? -1 : 1);
+    const cy = y + (frame.eyes[i + 1] - frame.anchorY) * scale;
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 3.6);
+    glow.addColorStop(0, "#ffb449");
+    glow.addColorStop(0.28, "#ff3900cf");
+    glow.addColorStop(1, "#ff100000");
+    ctx.fillStyle = glow;
+    ctx.fillRect(cx - 4, cy - 4, 8, 8);
+  }
+  ctx.restore();
+}
+
+function drawShamblerPreview(time) {
+  if (!zombieSprites || !imageReady(mapImage)) return;
+  ctx.drawImage(mapImage, 0, 0, VIEW_W, VIEW_H);
+  ctx.save();
+  ctx.translate(640, 360);
+  ctx.scale(1.65, 1.65);
+  const t = time % 8;
+  const distance = clamp(t - 1.15, 0, 5) * ZOMBIE_WALK_SPEED;
+  for (const [dir, facing, x, y] of [
+    ["right", 1, -280 + distance, 0], ["right", -1, 280 - distance, 0],
+    ["down", 1, -47, -105 + distance], ["up", 1, 47, 150 - distance],
+  ]) {
+    const rising = t < 1.15;
+    if (!rising && t < 3.55) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (3.55 - t) / 0.75);
+      drawSpriteFrame(zombieSprites.spawn.hole, x - (dir === "right" ? facing * distance : 0),
+        y + 3 + (dir === "up" ? distance : dir === "down" ? -distance : 0), ZOMBIE_SCALE);
+      ctx.restore();
+    }
+    drawZombie({kind: "normal", x: x + camera.x, y: y + camera.y, dir, facing,
+      state: rising ? "spawning" : t > 6.15 ? "attack" : "walk", stateTime: t,
+      reachTime: Math.max(0, t - 6.15), walkDistance: distance, pulse: t, scale: ZOMBIE_SCALE, shadowW: 50}, time);
+  }
+  ctx.restore();
+}
+
+function drawCommanderPreview(time) {
+  if (!bossZombieSprites || !imageReady(mapImage)) return;
+  ctx.drawImage(mapImage, 0, 0, VIEW_W, VIEW_H);
+  const t = time % 17;
+  const phases = [
+    [0,"walk"], [3,"block"], [3.6,"stunned"], [4.1,"bossCleaveWindup"],
+    [4.72,"bossCleave"], [5.14,"bossRecovery"], [5.74,"bossSlamWindup"],
+    [6.89,"bossRecovery"], [8.24,"summon"], [9.59,"bossRecovery"],
+    [11.04,"bossExhausted"], [12.6,"walk"], [14,"dying"], [17,"end"],
+  ];
+  const i = phases.findIndex(([start]) => start > t) - 1;
+  const [start, name] = phases[i];
+  const age = t - start, duration = phases[i+1][0] - start;
+  const dist = Math.min(3, t) * 36 + clamp(t - 4.72, 0, 0.42) * 145 + clamp(t - 12.6, 0, 1.4) * 52;
+  ctx.save();
+  ctx.translate(640, 360);
+  ctx.scale(1.3, 1.3);
+  for (const [dir, facing, x, y, dx, dy] of [
+    ["right",1,-414,-50,1,0], ["right",-1,414,155,-1,0],
+    ["down",1,-62,-128,0,1], ["up",1,62,213,0,-1],
+  ]) {
+    drawZombie({kind:"boss", dir, facing, x:camera.x + x + dx * dist, y:camera.y + y + dy * dist,
+      state:name === "block" ? "walk" : name, stateTime:age, actionDuration:duration,
+      actionTime:duration - age, recoveringFrom:phases[i-1]?.[1], blockFlash:name === "block" ? 1 : 0,
+      stepX:camera.x + x + dx * dist, stepY:camera.y + y + dy * dist,
+      stepTime:t - (dist % 24) / 48, dirX:dx, dirY:dy,
+      walkDistance:dist, scale:BOSS_ZOMBIE_SCALE, shadowW:100, pulse:t, enraged:t >= 12.6}, time);
+  }
+  ctx.restore();
+}
+
+function commanderFrame(boss, sprites) {
+  const suffix = boss.dir === "right" ? "Right" : boss.dir === "up" ? "Up" : "Down";
+  const flip = suffix === "Right" && boss.facing < 0;
+  const guard = sprites["block" + suffix];
+  const attack = sprites["attack" + suffix];
+  const pose = (row, i) => ({ ...row[i], flip });
+  const age = boss.stateTime;
+  const progress = 1 - boss.actionTime / (boss.actionDuration || 1);
+  switch (boss.state) {
+    case "fallen": return sprites.death[3];
+    case "dying": return sprites.death[age < 0.13 ? 0 : age < 0.29 ? 1 : age < 0.44 ? 2 : 3];
+    case "summon":
+      return sprites.summon[progress < 0.18 ? 0 : progress < 0.43 ? 1 : progress < 0.70 ? 2 : 3];
+    case "bossCleaveWindup": return pose(attack, progress < 0.42 ? 0 : 1);
+    case "bossCleave": return pose(attack, progress < 0.63 ? 2 : 3);
+    case "bossSlamWindup": return pose(attack, progress < 0.28 ? 0 : 1);
+    case "bossRecovery":
+      if (boss.recoveringFrom === "summon" && age < 0.36) return sprites.summon[age < 0.16 ? 2 : 1];
+      if (boss.recoveringFrom === "bossSlamWindup" && age < 0.44) return pose(attack, age < 0.14 ? 2 : 3);
+      if (boss.recoveringFrom === "bossCleave" && age < 0.16) return pose(attack, 3);
+      return pose(guard, 0);
+    case "bossExhausted": return pose(guard, progress < 0.9 ? 3 : 0);
+    case "stunned": return pose(guard, 2);
+  }
+  if (boss.blockFlash > 0) return pose(guard, 1);
+  if (boss.hit > 0.08) return pose(guard, 2);
+  const walk = sprites["walk" + suffix];
+  const index = Math.floor((boss.walkDistance || 0) / 48 * walk.length) % walk.length;
+  return { ...walk[index], flip: suffix === "Right" && !flip };
+}
+
+function skeletonFrame(enemy, sprites) {
+  const side = enemy.dir === "right";
+  const direction = side ? "Right" : enemy.dir === "up" ? "Up" : "Down";
+  const pose = (group, i) => ({ ...sprites[group][i], flip: side && enemy.facing < 0 });
+  const t = enemy.stateTime;
+  if (enemy.state === "dying" || enemy.state === "fallen") {
+    return pose("death", enemy.state === "fallen" ? 3 : t < .13 ? 0 : t < .34 ? 1 : t < .55 ? 2 : 3);
+  }
+  if (enemy.kind === "skeletonShield") {
+    if (enemy.state === "shieldAttackWindup") {
+      return pose("attack" + direction, enemy.actionTriggered ? 2 : t < .17 ? 0 : 1);
+    }
+    if (enemy.state === "shieldAttackRecovery" && t < .32) return pose("attack" + direction, 3);
+    if (enemy.state === "stunned" || enemy.blockFlash > 0) {
+      return pose("block" + direction, enemy.state === "stunned" || enemy.blockFlash > .13 ? 2 : 3);
+    }
+    if (enemy.state === "guard" || enemy.state === "shieldAttackRecovery") {
+      return pose("block" + direction, Math.sin(enemy.pulse * 2) > .55 ? 0 : 1);
+    }
+  } else if (enemy.state === "attack") {
+    // The shot resets stateTime. Keep the release visible before lowering the bow.
+    const shot = enemy.shotCooldown;
+    return pose("attack" + direction, t < .23 && shot > 2 ? 3 : shot > 1 ? 0 : shot > .42 ? 1 : 2);
+  }
+  const step = Math.floor(enemy.walkDistance / 12) % 4;
+  return pose("walk" + direction, enemy.backStep ? (4 - step) % 4 : step);
+}
+
+function drawSkeletonPreview(time) {
+  if (!skeletonShieldSprites || !skeletonArcherSprites || !imageReady(locationImages.cryptAmbush)) return;
+  ctx.drawImage(locationImages.cryptAmbush, 0, 0, VIEW_W, VIEW_H);
+  const t = time % 10;
+  for (const [dir, facing, x, dx, dy] of [["right",1,130,1,0],["down",1,510,0,1],["up",1,770,0,-1],["right",-1,1150,-1,0]]) {
+    for (const shield of [true,false]) {
+      const dist = Math.min(t, 2.8) * 55;
+      const e = { kind:shield ? "skeletonShield" : "skeletonArcher", dir, facing, pulse:t,
+        x:camera.x+x+dx*dist, y:camera.y+(shield ? 280 : 550)+dy*(dist-77),
+        state:"walk", stateTime:t, shadowW:82, scale:.61, walkDistance:dist };
+      if (t >= 7.5) {
+        e.state = "dying";
+        e.stateTime = t - 7.5;
+      } else if (t >= 2.8 && shield) {
+        const age = t - 4.2;
+        e.blockFlash = t > 3.4 ? 3.72 - t : 0;
+        e.state = age < 0 ? "guard" : age < SKELETON_SHIELD_ATTACK_WINDUP ? "shieldAttackWindup" :
+          age < SKELETON_SHIELD_ATTACK_WINDUP + SKELETON_SHIELD_ATTACK_RECOVERY ? "shieldAttackRecovery" : "stunned";
+        e.stateTime = age < 0 ? t : age < SKELETON_SHIELD_ATTACK_WINDUP ? age : age - SKELETON_SHIELD_ATTACK_WINDUP;
+        e.actionTriggered = age >= SKELETON_SHIELD_ATTACK_WINDUP - .22;
+        e.stunTime = e.state === "stunned" ? 1 : 0;
+      } else if (t >= 2.8) {
+        e.state = "attack";
+        e.stateTime = (t - 1.4) % SKELETON_ARCHER_SHOT_COOLDOWN;
+        e.shotCooldown = SKELETON_ARCHER_SHOT_COOLDOWN - e.stateTime;
+      }
+      drawZombie(e,time);
+    }
+  }
+}
+
+function advanceBarracksPose(enemy, x, y) {
+  const dx = enemy.x - x, dy = enemy.y - y;
+  const distance = Math.hypot(dx, dy);
+  const previous = enemy.walkDistance;
+  enemy.walkDistance += distance;
+  enemy.backStep = !enemy.dodgeTime && dx * enemy.dirX + dy * enemy.dirY < 0;
+  if (enemy.kind !== "deathKnight" || !distance) return;
+  const stride = enemy.state === "charge" ? 86 : 32;
+  if (Math.floor(previous / stride) !== Math.floor(enemy.walkDistance / stride)) {
+    enemy.stepTime = enemy.pulse;
+    enemy.stepX = enemy.x;
+    enemy.stepY = enemy.y;
+  }
+}
+
+function barracksFrame(enemy, sprites) {
+  const side = enemy.dir === "right";
+  const direction = side ? "Right" : enemy.dir === "up" ? "Up" : "Down";
+  const pose = (group, i, flip = side && enemy.facing < 0) => ({ ...sprites[group][i], flip });
+  const t = enemy.stateTime;
+  switch (enemy.state) {
+    case "fallen":
+    case "dying": return pose("fall", t < .15 ? 0 : t < .38 ? 1 : t < .59 ? 2 : 3);
+    case "revive": return pose("fall", t < .16 ? 3 : t < .41 ? 2 : t < .68 ? 1 : 0);
+    case "resurrect": return pose("ritual", Math.min(3, Math.floor(t / .18)));
+    case "chargeWindup":
+      return pose("brace", Math.min(3, Math.floor(t / .105)));
+    case "charge":
+      return side ? pose("rush", Math.floor(t * 12) % 4) : pose("walk" + direction, Math.floor(t * 12) % 4);
+    case "chargeRecovery":
+      return pose("brace", t < .2 ? 3 : t < .6 ? 2 : t < 1.4 ? 1 : 0);
+    case "melee":
+    case "castWeb":
+    case "castFrost": {
+      const group = enemy.state === "castWeb" ? "web" : "attack" + direction;
+      const index = enemy.actionTriggered ? (enemy.actionTime < .13 ? 3 : 2) : t < .17 ? 0 : 1;
+      return pose(group, index);
+    }
+  }
+  const step = Math.floor(enemy.walkDistance / (enemy.dodgeTime > 0 ? 22 : 16)) % 4;
+  return pose("walk" + direction, enemy.backStep ? (4 - step) % 4 : step);
+}
+
+function drawBarracksPreview(time) {
+  if (!deathKnightSprites || !arcaneKnightSprites || !imageReady(locationImages.deadBarracks)) return;
+  ctx.drawImage(locationImages.deadBarracks, 0, 0, VIEW_W, VIEW_H);
+  const phases = [
+    [2.6,"walk","walk"], [.68,"melee","castFrost"], [.42,"chargeWindup","walk"],
+    [.78,"charge","castWeb"], [2,"chargeRecovery","walk"], [1.5,"fallen","walk"],
+    [.82,"revive","resurrect"], [1.8,"walk","fallen"], [.68,"melee","fallen"], [1.8,"fallen","fallen"],
+  ];
+  const cycle = time % phases.reduce((sum, p) => sum + p[0], 0);
+  let age = cycle;
+  let i = 0;
+  while (age >= phases[i][0]) age -= phases[i++][0];
+  for (const [dir, facing, x] of [["right",1,135],["down",1,530],["up",1,775],["right",-1,1145]]) {
+    for (const knight of [true,false]) {
+      const name = phases[i][knight ? 1 : 2];
+      const span = name === "castWeb" ? .86 : name === "castFrost" ? .72 : phases[i][0];
+      const t = !knight && i > 7 ? 2 : age;
+      const approach = Math.min(cycle, 2.6) * 49;
+      const dx = dir === "right" ? facing : 0;
+      const dy = dir === "down" ? 1 : dir === "up" ? -1 : 0;
+      const dist = approach + (knight ? (i === 3 ? age * 125 : i > 3 ? 98 : 0) : 0);
+      drawZombie({kind:knight ? "deathKnight" : "arcaneKnight", state:name, dir, facing,
+        x:camera.x+x+dist*dx, y:camera.y+(knight ? 265 : 570)+(dist-105)*dy*.65,
+        scale:knight ? .54 : .5, shadowW:90, pulse:time, stateTime:t, walkDistance:approach + (name === "walk" && i > 0 ? t * 64 : 0),
+        actionTime:span-t, actionTriggered:span-t <= (knight ? .24 : .28), enraged:knight && i>=7}, time);
+    }
+  }
+}
+
+function necromancerFrame(boss, sprites) {
+  if (boss.throneTime != null) {
+    const t = boss.throneTime;
+    if (t < .92) return sprites.rise[t === 0 ? 0 : t < .24 ? 1 : t < .48 ? 2 : 3];
+    return sprites.hoverDown[0];
+  }
+  const side = boss.dir === "right";
+  const direction = side ? "Right" : boss.dir === "up" ? "Up" : "Down";
+  const pose = (group, index) => ({ ...sprites[group][index], flip: side && boss.facing < 0 });
+  const t = boss.stateTime;
+  switch (boss.state) {
+    case "dying": return pose("death", t < .21 ? 0 : t < .48 ? 1 : t < .80 ? 2 : 3);
+    case "stunned": {
+      const total = boss.materialized ? NECROMANCER_VEIL_STUN_TIME : NECROMANCER_LIFE_DRAIN_INTERRUPT_STUN;
+      const age = total - boss.stunTime;
+      return pose("stun", boss.stunTime < .35 ? 3 : age < .17 ? 0 : age < .45 ? 1 : 2);
+    }
+    case "soulSpear":
+      // The veil reuses the spear state for its third action, the radial wave.
+      if (boss.attackSequenceIndex === 2) return pose("burst", t < .2 ? 0 : t < .64 ? 1 : t < 1 ? 2 : 3);
+      return pose("spear" + direction, t < .22 ? 0 : t < NECROMANCER_SOUL_SPEAR_WARNING - .14 ? 1 : 2);
+    case "graveHands":
+      return pose("grave", boss.actionTriggered ? (boss.actionTime < .12 ? 3 : 2) : t < .2 ? 0 : 1);
+    case "lifeDrain":
+      return pose("drain", boss.actionTime < .33 ? 3 : t < .28 ? 0 : 1 + Math.floor(t * 3) % 2);
+    case "soulBurst":
+      return pose("burst", t < .34 ? 0 : t < 1.12 ? 1 : boss.actionTime > .32 ? 2 : 3);
+  }
+  if (boss.releaseTime > 0) return pose(boss.releasePose, 3);
+  return pose("hover" + direction, Math.floor(boss.pulse * 3.6) % 4);
+}
+
+function drawNecromancerPreview(time) {
+  if (!mainNecromancerSprites || !imageReady(locationImages.necromancerHall)) return;
+  ctx.drawImage(locationImages.necromancerHall, 0, 0, VIEW_W, VIEW_H);
+  const phases = [
+    ["walk",2.6],["soulSpear",NECROMANCER_SOUL_SPEAR_CAST],["release",.7],
+    ["graveHands",NECROMANCER_GRAVE_HANDS_CAST],["walk",.6],["soulBurst",NECROMANCER_SOUL_BURST_CAST],
+    ["walk",.7],["lifeDrain",NECROMANCER_LIFE_DRAIN_CAST],["stunned",NECROMANCER_LIFE_DRAIN_INTERRUPT_STUN],
+    ["walk",.7],["soulSpear",1.2,2],["dying",2.9],
+  ];
+  let age = time % phases.reduce((sum,p)=>sum+p[1],0);
+  for (const [name,duration,attack] of phases) {
+    if (age >= duration) { age -= duration; continue; }
+    for (const [x,dir,facing] of [[172,"right",1],[482,"down",1],[798,"up",1],[1108,"right",-1]]) {
+      const left = duration - age;
+      drawZombie({kind:"mainNecromancer", x:camera.x+x, y:camera.y+480, dir, facing,
+        state:name, stateTime:age, actionTime:left, stunTime:name==="stunned"?left:0, pulse:time,
+        releaseTime:name==="release" ? .17-age : 0, releasePose:"spear"+dir[0].toUpperCase()+dir.slice(1),
+        attackSequenceIndex:attack, actionTriggered:left<=.3, scale:.85, shadowW:110}, time);
+    }
+    break;
+  }
+}
+
 function currentZombieFrame(zombie, sprites) {
+  if (zombie.kind === "mainNecromancer") return necromancerFrame(zombie, sprites);
+  if (zombie.kind === "deathKnight" || zombie.kind === "arcaneKnight") return barracksFrame(zombie, sprites);
+  if (zombie.kind === "skeletonShield" || zombie.kind === "skeletonArcher") return skeletonFrame(zombie, sprites);
   if (zombie.kind === "headmanBoss") return currentHeadmanBossFrame(zombie, sprites);
 
   if (zombie.state === "spawning") {
+    if (sprites.spawn?.rise) {
+      const t = zombie.stateTime;
+      if (t >= 1.06) return sprites.walkDown[0];
+      return sprites.spawn.rise[t < 0.22 ? 0 : t < 0.48 ? 1 : t < 0.78 ? 2 : 3];
+    }
     return sprites.spawn?.head || sprites.walkDown?.[0];
   }
+
+  if (zombie.kind === "boss") return commanderFrame(zombie, sprites);
+  if (zombie.kind === "brute") return currentBruteFrame(zombie, sprites);
 
   if (zombie.state === "dying") {
     return zombie.stateTime < 0.42 ? sprites.death[0] : sprites.death[1];
@@ -11589,69 +13240,6 @@ function currentZombieFrame(zombie, sprites) {
     return { ...sprites.hit[0], flip: zombie.dir === "right" && zombie.facing < 0 };
   }
 
-  if (zombie.kind === "skeletonShield" && (zombie.state === "guard" || zombie.state === "stunned")) {
-    const frames = zombie.dir === "up"
-      ? sprites.blockUp
-      : zombie.dir === "right"
-        ? sprites.blockRight || sprites.block
-        : sprites.blockDown || sprites.block;
-    return { ...frames[0], flip: zombie.dir === "right" && zombie.facing < 0 };
-  }
-
-  if (zombie.kind === "skeletonShield" && ["shieldAttackWindup", "shieldAttackRecovery"].includes(zombie.state)) {
-    const frames = directionalEnemyAttackFrames(zombie, sprites);
-    const index = zombie.state === "shieldAttackWindup" ? 0 : Math.min(1, frames.length - 1);
-    return { ...frames[index], flip: zombie.dir === "right" && zombie.facing < 0 };
-  }
-
-  if (zombie.kind === "boss" && (zombie.state === "bossCleaveWindup" || zombie.state === "bossCleave")) {
-    const frames = directionalEnemyAttackFrames(zombie, sprites);
-    const index = zombie.state === "bossCleaveWindup" ? 0 : Math.min(1, frames.length - 1);
-    return { ...frames[index], flip: zombie.dir === "right" && zombie.facing < 0 };
-  }
-
-  if (zombie.kind === "boss" && zombie.state === "bossSlamWindup") {
-    const frames = directionalEnemyAttackFrames(zombie, sprites);
-    return { ...frames[0], flip: zombie.dir === "right" && zombie.facing < 0 };
-  }
-
-  if (zombie.kind === "boss" && zombie.state === "bossRecovery" && zombie.slamImpactTime > 0) {
-    const frames = directionalEnemyAttackFrames(zombie, sprites);
-    const index = Math.min(1, frames.length - 1);
-    return { ...frames[index], flip: zombie.dir === "right" && zombie.facing < 0 };
-  }
-
-  if (zombie.kind === "brute" && (zombie.state === "bruteChargeWindup" || zombie.state === "bruteCharge")) {
-    const frames = zombie.dir === "up" && sprites.blockUp
-      ? sprites.blockUp
-      : zombie.dir === "right"
-        ? sprites.attack
-        : sprites.block;
-    const index = zombie.state === "bruteChargeWindup" ? 0 : Math.min(1, frames.length - 1);
-    return { ...frames[index], flip: zombie.dir === "right" && zombie.facing < 0 };
-  }
-
-  if (zombie.kind === "deathKnight" && ["chargeWindup", "charge", "chargeRecovery", "melee"].includes(zombie.state)) {
-    const frames = directionalEnemyAttackFrames(zombie, sprites);
-    const index = zombie.state === "chargeWindup" || (zombie.state === "melee" && !zombie.actionTriggered) ? 0 : 1;
-    return { ...frames[Math.min(index, frames.length - 1)], flip: zombie.dir === "right" && zombie.facing < 0 };
-  }
-
-  if (zombie.kind === "arcaneKnight" && ["castFrost", "castWeb", "resurrect"].includes(zombie.state)) {
-    const frames = zombie.state === "castWeb" || zombie.state === "resurrect"
-      ? sprites.attackUp
-      : directionalEnemyAttackFrames(zombie, sprites);
-    const index = zombie.actionTriggered ? 1 : 0;
-    return { ...frames[Math.min(index, frames.length - 1)], flip: zombie.dir === "right" && zombie.facing < 0 };
-  }
-
-  if (zombie.kind === "mainNecromancer" && ["soulSpear", "graveHands", "soulBurst", "lifeDrain"].includes(zombie.state)) {
-    const frames = zombie.state === "soulSpear"
-      ? directionalEnemyAttackFrames(zombie, sprites)
-      : sprites.ritual || sprites.attackUp;
-    const index = zombie.actionTriggered ? Math.min(1, frames.length - 1) : 0;
-    return { ...frames[index], flip: zombie.dir === "right" && zombie.facing < 0 };
-  }
 
   if (zombie.state === "summon" && sprites.summon) {
     const index = Math.floor(zombie.pulse * 4) % sprites.summon.length;
@@ -11666,6 +13254,33 @@ function currentZombieFrame(zombie, sprites) {
         : sprites.blockDown || sprites.block;
     const index = Math.floor(zombie.pulse * 5) % frames.length;
     return { ...frames[index], flip: zombie.dir === "right" && zombie.facing < 0 };
+  }
+
+  if (zombie.kind === "pitchfork") {
+    const flip = zombie.dir === "right" && zombie.facing < 0;
+    if (zombie.state === "attack" && zombie.gestureTime > 0) {
+      const frames = directionalEnemyAttackFrames(zombie, sprites);
+      const t = zombie.gestureTime;
+      return { ...frames[t < 0.31 ? 0 : t < 0.51 ? 1 : 2], flip };
+    }
+    const frames = zombie.dir === "up" ? sprites.walkUp :
+      zombie.dir === "right" ? sprites.walkRight : sprites.walkDown;
+    const phase = (zombie.walkDistance % 44) / 44;
+    const index = phase < 0.29 ? 0 : phase < 0.5 ? 1 : phase < 0.8 ? 2 : 3;
+    return { ...frames[index], flip };
+  }
+
+  if (zombie.kind === "normal") {
+    if (zombie.state === "attack" && zombie.reachTime > 0) {
+      const frames = directionalEnemyAttackFrames(zombie, sprites);
+      const t = zombie.reachTime % 0.9;
+      const index = t < 0.13 ? 0 : t < 0.36 ? 1 : t < 0.54 ? 2 : t < 0.78 ? 3 : 0;
+      return { ...frames[index], flip: zombie.dir === "right" && zombie.facing < 0 };
+    }
+    const frames = zombie.dir === "right" ? sprites.walkRight :
+      zombie.dir === "up" ? sprites.walkUp : sprites.walkDown;
+    const phase = ((zombie.walkDistance || 0) % 46) / 46;
+    return { ...frames[Math.floor(phase * frames.length)], flip: zombie.dir === "right" && zombie.facing < 0 };
   }
 
   if (zombie.state === "attack") {
@@ -11695,44 +13310,47 @@ function directionalEnemyAttackFrames(enemy, sprites) {
   return sprites.attackDown || sprites.attack;
 }
 
+
+function drawHeadmanPreview(time) {
+  const hall = locationImages.daskwoodTownHall;
+  if (!imageReady(hall) || !headmanBossSprites) return;
+  ctx.drawImage(hall, 0, 0, VIEW_W, VIEW_H);
+  const phases = [["idle",2],["walk",3],["knife",.92],["idle",.5],["melee",.72],
+    ["idle",.5],["aoe",1.05],["summon",HEADMAN_SUMMON_CAST_TIME],["ritualStunned",2],["dying",3.1]];
+  let age = time % phases.reduce((n,p) => n+p[1],0);
+  for (const [state,duration] of phases) {
+    if (age >= duration) { age -= duration; continue; }
+    for (const [dir,facing,x,dx,dy] of [["right",1,230,1,0],["down",1,640,0,1],["up",-1,1010,0,-1]]) {
+      const dist = state === "walk" ? age * 54 : state === "idle" && duration === 2 ? 0 : 162;
+      drawZombie({kind:"headmanBoss", state, dir, facing, stateTime:age, actionTime:duration-age,
+        recoveryTime:duration-age, walkDistance:dist, pulse:time, scale:.79, shadowW:126,
+        x:camera.x+x+dx*dist, y:camera.y+440+dy*(dist-81)},time);
+    }
+    break;
+  }
+}
+
 function currentHeadmanBossFrame(boss, sprites) {
-  if (boss.state === "dying") {
-    return boss.stateTime < 0.48 ? sprites.death[0] : sprites.death[1];
+  const t = boss.stateTime;
+  const pose = (frames, i, flip = boss.facing < 0) => ({ ...frames[i], flip });
+  // Match contact to the remaining action timers in updateHeadmanBoss.
+  const strike = (frames, windup, impact) => pose(frames,
+    boss.actionTime <= impact / 2 ? 3 : boss.actionTime <= impact ? 2 : t < windup ? 0 : 1);
+  switch (boss.state) {
+    case "dying": return pose(sprites.fall, t < .1 ? 0 : t < .32 ? 1 : t < .65 ? 2 : 3);
+    case "ritualStunned":
+      return pose(sprites.hurt, boss.recoveryTime < .25 ? 2 : t < .17 ? 1 : t < .43 ? 2 : 3);
+    case "knife": return strike(sprites.knife,.28,.30);
+    case "melee": return strike(sprites.sweep,.23,.20);
+    case "aoe": return strike(sprites.slam,.32,.28);
+    case "summon":
+      return pose(sprites.ritual, t < .3 ? 0 : t < .68 ? 1 :
+        (boss.actionTime > 0 && boss.actionTime <= .34) ? 3 : 2 + Math.floor(t * 3) % 2);
   }
-
-  if ((boss.hit > 0 || boss.state === "ritualStunned") && sprites.hit?.length) {
-    return { ...sprites.hit[0], flip: boss.dir === "right" && boss.facing < 0 };
-  }
-
-  if (boss.state === "knife") {
-    const index = boss.stateTime < 0.28 ? 0 : boss.stateTime < 0.64 ? 1 : 2;
-    return { ...sprites.knife[index], flip: boss.dir === "right" && boss.facing < 0 };
-  }
-
-  if (boss.state === "summon") {
-    const index = boss.stateTime < 0.68 ? 0 : 1;
-    return { ...sprites.summon[index], flip: boss.dir === "right" && boss.facing < 0 };
-  }
-
-  if (boss.state === "aoe") {
-    const index = boss.stateTime < 0.55 ? 0 : 1;
-    return { ...sprites.aoe[index], flip: boss.dir === "right" && boss.facing < 0 };
-  }
-
-  if (boss.state === "melee") {
-    const index = boss.stateTime < 0.36 ? 0 : 1;
-    return { ...sprites.melee[index], flip: boss.dir === "right" && boss.facing < 0 };
-  }
-
-  let frames = sprites.walkDown;
-  let flip = false;
-  if (boss.dir === "up") frames = sprites.walkUp;
-  if (boss.dir === "right") {
-    frames = sprites.walkRight;
-    flip = boss.facing < 0;
-  }
-  const index = Math.floor(boss.pulse * 5) % frames.length;
-  return { ...frames[index], flip };
+  if (boss.hit > 0) return pose(sprites.hurt, 0);
+  if (boss.standing || boss.state === "idle") return pose(sprites.idle, Math.floor(boss.pulse * 3) % 4);
+  const frames = boss.dir === "up" ? sprites.walkUp : boss.dir === "right" ? sprites.walkRight : sprites.walkDown;
+  return pose(frames, Math.floor(boss.walkDistance / 11) % 4, boss.dir === "right" && boss.facing < 0);
 }
 
 function drawSpriteFrame(frame, x, y, scale, flip = false) {
@@ -11857,7 +13475,10 @@ function currentPlayerFrame() {
 
   let group = player.dir;
   let flip = false;
-  if (group === "right") {
+  if (group === "left" && !miriel.left?.length) {
+    group = "right";
+    flip = true;
+  } else if (group === "right") {
     if (player.facing < 0 && miriel.left?.length) {
       group = "left";
       flip = false;
@@ -11878,6 +13499,7 @@ function currentPlayerFrame() {
   }
   const frames = miriel[group] || miriel.down;
   const moving = controls.left || controls.right || controls.up || controls.down;
+  if (!moving && miriel[group]) return armorRestFrame(miriel, group, flip, player.combatRest || 0);
   const walkFps = frames.length > 6 ? 8 * (frames.length / 6) : 8;
   const index = moving ? Math.floor(player.moveClock * walkFps) % frames.length : 0;
   return { ...frames[index], flip };
@@ -12360,6 +13982,8 @@ function drawHud() {
 }
 
 function drawControlsHintPill(text, align = "left") {
+  // The clearing boss grants permanent Fire Arrow. Keep contextual exit prompts.
+  if (align === "left" && state.fireArrowSkillUnlocked) return;
   if (!text) return;
   const fontSize = 13;
   ctx.save();
@@ -12375,24 +13999,19 @@ function drawControlsHintPill(text, align = "left") {
   drawPixelText(text, x + padX, y + 19, fontSize, "#fff0b8", "left");
 }
 
-function drawLevelMessage(y = 62) {
-  const finalBattle = state.screen === "game" && isNecromancerHallCombat();
-  if (finalBattle && y === 62) y = 166;
-  const maxW = 760;
-  const size = finalBattle ? 18 : state.levelMessage.length > 70 ? 17 : 24;
-  const lineH = size + 5;
-  const textH = measureWrappedText(state.levelMessage, maxW, lineH, size);
-  const panelW = 820;
-  const panelH = Math.max(46, textH + 22);
-  const x = Math.round((VIEW_W - panelW) / 2);
+function drawHudNotice(text, remaining, top, width, x = VIEW_W / 2, color = "#ffe38d", align = "center") {
+  if (!text || state.paused) return;
   ctx.save();
-  ctx.fillStyle = "rgba(2, 7, 7, 0.58)";
-  ctx.fillRect(x, y, panelW, panelH);
-  ctx.strokeStyle = "rgba(213, 168, 74, 0.54)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(x + 1, y + 1, panelW - 2, panelH - 2);
+  ctx.globalAlpha *= clamp(remaining / .45, 0, 1);
+  drawWrappedText(text, x, top, width, 20, 16, color, align);
   ctx.restore();
-  drawWrappedText(state.levelMessage, VIEW_W / 2, y + 13, maxW, lineH, size, "#ffe38d", "center");
+}
+
+function drawLevelMessage() {
+  if (state.combatCinematic) return;
+  // Leave room for the objective and the two health bars in the barracks.
+  const top = state.combatLocation === COMBAT_LOCATION_CLEARING ? 90 : 118;
+  drawHudNotice(state.levelMessage, state.levelMessageTime, top, 580);
 }
 
 function drawCombatCinematic() {
@@ -12406,7 +14025,7 @@ function drawCombatCinematic() {
   }
 
   const longDialogueScene = state.combatCinematic === "castleThreshold" || state.combatCinematic === "hallDebt";
-  const topBarH = longDialogueScene ? 72 : 88;
+  const topBarH = state.combatCinematic === "hallDebt" ? 22 : longDialogueScene ? 72 : 88;
   const bottomBarH = longDialogueScene ? 210 : 178;
   ctx.save();
   ctx.fillStyle = "rgba(0, 0, 0, 0.74)";
@@ -12494,13 +14113,11 @@ function drawFireArrowHud() {
   }
 }
 
-function drawSkillBar() {
+function drawSkillBar(y = VIEW_H - 96) {
   const slotSize = 52;
   const gap = 8;
   const totalW = slotSize * 4 + gap * 3;
   const startX = Math.round((VIEW_W - totalW) / 2);
-  const y = VIEW_H - 96;
-
   for (let index = 0; index < 4; index += 1) {
     const x = startX + index * (slotSize + gap);
     if (index === 0) {
@@ -13093,6 +14710,11 @@ function drawPauseMenu() {
   const rowH = 54;
   drawGlassPanel(x, y, w, 286, 0.74);
   drawPixelText(t("pause"), x + 48, y + 62, 30, "#ffe38d", "left");
+  if (state.screen === "game" && isNecromancerHallCombat()) {
+    drawGlassPanel(190, 506, 900, 122, .85);
+    drawPixelText(t("necromancerHall") + "  ·  " + currentCryptObjectiveText(), VIEW_W / 2, 538, 18, "#ffe38d", "center");
+    drawWrappedText(currentGameControlsHint(), VIEW_W / 2, 557, 864, 23, 15, "#fff0b8", "center");
+  }
 
   for (let index = 0; index < pauseItems.length; index += 1) {
     const by = y + 104 + index * rowH;
@@ -13566,6 +15188,7 @@ function isCryptSaveLocation(location) {
 }
 
 function continueSavedGame() {
+  bath.reset();
   const save = readSaveGame();
   const checkpoint = normalizeSaveCheckpoint(save?.checkpoint);
   if (!save || !checkpoint) {
@@ -13620,6 +15243,7 @@ function continueSavedGame() {
 }
 
 function startGame() {
+  bath.reset();
   startStory();
 }
 
@@ -13722,10 +15346,13 @@ function startHomeMode(locationId = "bedroom", spawn = null) {
   state.paused = false;
   state.pausePanel = "menu";
   state.homeLocation = locationId;
+  if (bath.inside(locationId)) state.homeMessageTime = 0;
+  bath.choice = 0;
+  if (!bath.inside(locationId)) bath.swimsuit = false;
   state.homeDialogueNode = null;
   state.gardenBenchId = null;
   if (locationId === "daskwoodHouse") resetZombieGrannyHome();
-  if (state.flakyQuestStatus === "notStarted") {
+  if (state.flakyQuestStatus === "notStarted" && !bath.inside(locationId)) {
     showHomeMessage("homeMorningTask", 2.4);
   }
   player.x = point.x;
@@ -13742,6 +15369,7 @@ function startHomeMode(locationId = "bedroom", spawn = null) {
   controls.down = false;
   camera.x = clamp(player.x - VIEW_W * 0.50, 0, HOME_MAP_W - VIEW_W);
   camera.y = clamp(player.y - VIEW_H * 0.58, 0, HOME_MAP_H - VIEW_H);
+  if (bath.inside(locationId)) updateHomeCamera();
   if (isDaskwoodLocation) {
     tryPlayDaskwoodMusic(!wasDaskwoodLocation);
   } else {
@@ -13873,6 +15501,7 @@ function resetDeadBarracksRuntime() {
 }
 
 function returnToTitle() {
+  bath.reset();
   resetPlayerDeathState();
   state.screen = "title";
   state.paused = false;
@@ -14234,6 +15863,7 @@ function chooseHomeDialogue(index) {
 }
 
 function startCryptLocation(locationId, spawn) {
+  altarOpeningAt = -Infinity;
   state.screen = "game";
   state.combatLocation = locationId;
   state.paused = false;
@@ -14313,21 +15943,22 @@ function startCryptLocation(locationId, spawn) {
   }
   if (locationId === COMBAT_LOCATION_NECROMANCER_HALL) {
     state.necromancerPhase = 1;
+    showLevelMessage(t("necromancerRitual"), 3);
     state.lotanariHp = LOTANARI_MAX_HP;
     state.lotanariFreed = false;
     state.lotanariFreedTime = 0;
     state.lotanariDefeated = false;
     state.lotanariFailTime = 0;
     spawnNecromancerAnchors();
-    zombies = [createMainNecromancer(1250, 430)];
-    if (!state.hallIntroSeen && !developerScene) startCombatCinematic("hallDebt");
+    zombies = [createMainNecromancer(NECROMANCER_LANDING.x, NECROMANCER_LANDING.y)];
+    if (!state.hallIntroSeen && (!developerScene || developerScene === "cryptThrone")) startCombatCinematic("hallDebt");
   }
   controls.left = false;
   controls.right = false;
   controls.up = false;
   controls.down = false;
   camera.x = clamp(player.x - VIEW_W * 0.46, 0, HOME_MAP_W - VIEW_W);
-  camera.y = clamp(player.y - VIEW_H * 0.54, 0, HOME_MAP_H - VIEW_H);
+  camera.y = state.combatCinematic === "hallDebt" ? 0 : clamp(player.y - VIEW_H * 0.54, 0, HOME_MAP_H - VIEW_H);
   pauseTitleMusic();
   pauseHomeMusic();
   pauseLevelMusic();
@@ -14444,7 +16075,7 @@ function startCryptDeveloperScene(sceneId) {
       sceneId === "cryptLowerPassage" ? { x: 836, y: 180, dir: "up" } : LOWER_CATACOMB_SPAWN
     );
   } else if (
-    sceneId === "cryptTunnel1"
+    sceneId === "cryptTunnel1" || sceneId === "cryptGalleryLight"
     || sceneId === "cryptTunnel2"
     || sceneId === "cryptTunnel3"
     || sceneId === "cryptTunnelGuard"
@@ -14475,7 +16106,7 @@ function startCryptDeveloperScene(sceneId) {
     state.tunnelRoomsCleared = state.tunnelRoomsCleared.map((_, index) => index < roomIndex);
     state.lightArrowSkillUnlocked = true;
     player.lightArrowSkillCooldown = 0;
-    if (sceneId === "cryptTunnelPassage") state.tunnelRoomsCleared[0] = true;
+    if (sceneId === "cryptTunnelPassage" || sceneId === "cryptGalleryLight") state.tunnelRoomsCleared[0] = true;
     if (sceneId === "cryptTunnelPassage3") state.tunnelRoomsCleared = [true, true, true];
     const spawn = sceneId === "cryptTunnelGuard"
       || sceneId === "cryptTunnelDuel"
@@ -14489,7 +16120,7 @@ function startCryptDeveloperScene(sceneId) {
         ? { x: 1600, y: 510, dir: "right" }
         : sceneId === "cryptTunnelPassage3"
           ? { x: 1600, y: 510, dir: "right" }
-        : TUNNEL_LEFT_SPAWN;
+        : sceneId === "cryptGalleryLight" ? { x: 836, y: 470, dir: "down" } : TUNNEL_LEFT_SPAWN;
     startCryptLocation(locations[roomIndex], spawn);
     if (sceneId === "cryptTunnelDuel" || sceneId === "cryptTunnelDuel2" || sceneId === "cryptTunnelDuel3") {
       const guardian = createSpectralGuardian(
@@ -14636,6 +16267,10 @@ function startCryptDeveloperScene(sceneId) {
     necromancerAnchors.length = 0;
     state.lotanariFreed = false;
     state.lotanariHp = LOTANARI_MAX_HP;
+  } else if (sceneId === "cryptThrone") {
+    state.lightArrowSkillUnlocked = true;
+    state.hallIntroSeen = false;
+    startCryptLocation(COMBAT_LOCATION_NECROMANCER_HALL, NECROMANCER_HALL_FROM_BARRACKS_SPAWN);
   } else if (sceneId === "finalNecromancer") {
     state.lightArrowSkillUnlocked = true;
     startCryptLocation(COMBAT_LOCATION_NECROMANCER_HALL, { x: 430, y: 560, dir: "right" });
@@ -14695,7 +16330,7 @@ function startEndingDeveloperScene() {
   state.hallIntroSeen = true;
   state.necromancerPhase = 4;
   state.lotanariFreed = true;
-  state.lotanariFreedTime = 3;
+  state.lotanariFreedTime = 0;
   state.lotanariDefeated = false;
   player.x = 760;
   player.y = 560;
@@ -15358,6 +16993,10 @@ function canUseHomeExit(exit) {
 
 function nearestHomeInteraction() {
   if (state.screen !== "home") return null;
+  if (state.homeLocation === "bathroom") {
+    const action = bath.interaction();
+    if (action) return action;
+  }
 
   if (state.homeLocation === "garden" && state.gardenBenchId) {
     const bench = GARDEN_BENCHES.find((candidate) => candidate.id === state.gardenBenchId);
@@ -15668,7 +17307,9 @@ function activateHomeInteraction() {
     return;
   }
 
-  if (interaction.kind === "exit") {
+  if (interaction.kind === "bath") {
+    bath.activate(interaction.action);
+  } else if (interaction.kind === "exit") {
     activateHomeExit(interaction.exit);
   } else if (interaction.kind === "katarina") {
     state.homeDialogueNode = state.katarinaFarewellPending && !state.freeRoam ? "katarinaFarewell1" : "katarinaFlaky";
@@ -15740,6 +17381,7 @@ function standFromGardenBench(bench) {
 }
 
 function activateHomeExit(exit) {
+  if (state.homeLocation === "bathroom" && !bath.allowExit(exit)) return;
   if (exit.id === "frontDoor" && state.katarinaFarewellPending && !state.freeRoam) {
     showHomeMessage("homeFarewellReminder", 2.8);
     return;
@@ -16903,6 +18545,8 @@ function createZombie(x, y, delay = 0, overrides = {}) {
     spawnX: x,
     spawnY: y,
     kind: "normal",
+    walkDistance: 0,
+    reachTime: 0,
     hp: ZOMBIE_HP,
     maxHp: ZOMBIE_HP,
     radius: 24,
@@ -16956,6 +18600,8 @@ function createFatZombie(x, y, delay = 0) {
 function createPitchforkZombie(x, y, delay = 0) {
   return createZombie(x, y, delay, {
     kind: "pitchfork",
+    walkDistance: 0,
+    gestureTime: 0,
     hp: PITCHFORK_ZOMBIE_HP,
     maxHp: PITCHFORK_ZOMBIE_HP,
     radius: 28,
@@ -17498,6 +19144,11 @@ window.addEventListener("keydown", (event) => {
   tryPlayTitleMusic();
 
   if (handleGardenBenchTuneKey(event)) return;
+  if (state.screen === "bathToys") {
+    event.preventDefault();
+    if (!event.repeat) bathToys.key(event.code);
+    return;
+  }
 
   if (state.screen === "archery") {
     event.preventDefault();
@@ -17587,6 +19238,7 @@ window.addEventListener("keydown", (event) => {
       return;
     }
 
+    if (bath.inside(state.homeLocation) && bath.handleKey(event)) return;
     if (event.code === "KeyF") {
       activateHomeInteraction();
       return;
@@ -17708,6 +19360,7 @@ window.addEventListener("keydown", (event) => {
 });
 
 window.addEventListener("keyup", (event) => {
+  if (state.screen === "bathToys") bathToys.release(event.code);
   if (state.screen === "archery" && event.code === "Space") archeryView.release();
   if (state.screen === "flakyVolley") flakyVolleyView.release(event.code);
   if (event.code === "ArrowLeft" || event.code === "KeyA") controls.left = false;
@@ -17780,6 +19433,10 @@ canvas.addEventListener("pointerdown", (event) => {
     x: ((event.clientX - rect.left) / rect.width) * VIEW_W,
     y: ((event.clientY - rect.top) / rect.height) * VIEW_H,
   };
+  if (state.screen === "bathToys") {
+    if (event.button === 0) bathToys.click(uiPoint.x, uiPoint.y);
+    return;
+  }
   if (developerScene === "gardenBenchTune" && state.screen === "home") {
     const slider = uiRects.find((item) => item.type === "gardenBenchTuneSlider" && hit(uiPoint, item));
     if (slider) {
@@ -17971,6 +19628,11 @@ canvas.addEventListener("pointermove", (event) => {
     if (slider) setGardenBenchTuneSlider(slider.target, x, slider);
     return;
   }
+  if (state.screen === "bathToys") {
+    const r = canvas.getBoundingClientRect();
+    bathToys.move((event.clientX-r.left)/r.width*VIEW_W);
+    return;
+  }
   if (state.screen === "archery") {
     const r = canvas.getBoundingClientRect();
     archeryView.move((event.clientX-r.left)/r.width*VIEW_W,(event.clientY-r.top)/r.height*VIEW_H); return;
@@ -18007,7 +19669,10 @@ canvas.addEventListener("pointermove", (event) => {
 window.addEventListener("pointerup", (event) => { audioSliderDrag = null; gardenBenchTuneSliderDrag = null; gardenBenchTunePositionDrag = null; if (state.screen === "archery" && (event.button === undefined || event.button === 0)) archeryView.release(); });
 window.addEventListener("pointercancel", () => { audioSliderDrag = null; gardenBenchTuneSliderDrag = null; gardenBenchTunePositionDrag = null; });
 
-window.addEventListener("blur", () => { if (state.screen === "flakyVolley") { flakyVolleyView.game.state.paused = true; flakyVolleyView.clear(); } });
+window.addEventListener("blur", () => {
+  if (state.screen === "bathToys") bathToys.pause();
+  if (state.screen === "flakyVolley") { flakyVolleyView.game.state.paused = true; flakyVolleyView.clear(); }
+});
 
 window.addEventListener("blur", () => { if (state.screen === "archery") { archeryView.cancel(); archeryView.game.state.paused = true; } });
 

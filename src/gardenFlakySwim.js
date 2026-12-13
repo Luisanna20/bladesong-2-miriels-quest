@@ -31,6 +31,9 @@
       targetSpeed: 26,
       pauseTime: 0,
       courseChanges: 0,
+      stroke: 0,
+      view: "side",
+      facing: 1,
     };
 
     function chooseTarget() {
@@ -90,6 +93,18 @@
         flaky.dirX = flaky.vx / speed;
         flaky.dirY = flaky.vy / speed;
       }
+      // Keep the last heading while coasting. Separate thresholds prevent
+      // alternating between profile and head-on poses on shallow turns.
+      if (speed > 3) {
+        const horizontal = Math.abs(flaky.dirX);
+        if (horizontal > (flaky.view === "side" ? 0.58 : 0.72)) {
+          flaky.view = "side";
+          flaky.facing = Math.sign(flaky.dirX);
+        } else {
+          flaky.view = flaky.dirY < 0 ? "back" : "front";
+        }
+      }
+      flaky.stroke = (flaky.stroke + dt * Math.min(1.2, speed / 30)) % 1;
 
       const divePhase = flaky.elapsed % 18;
       const diving = divePhase >= 12.2 && divePhase < 14.8;
@@ -107,7 +122,33 @@
     return { flaky, update, poolClip: { ...POOL_CLIP }, route: { ...SWIM_AREA }, chooseTarget };
   }
 
-  function drawGardenFlakySwimmer(ctx, image, flaky, camera, time) {
+  // Per-pose [draw size, horizontal anchor, crown height in the 256px cell].
+  // The atlas packs outstretched and tucked flippers at different scales.
+  const strokes = {
+    side:  { row: 0, top: -18, poses: [[78,128,68],[80,128,60],[78,128,69],[80,128,72]] },
+    front: { row: 1, top: -21, poses: [[42,127,6],[71,128,55],[62,128,39],[42,126,6]] },
+    back:  { row: 2, top: -27, poses: [[66,128,6],[64,128,6],[66,128,6],[65,128,6]] },
+  };
+
+  function drawStroke(ctx, atlas, flaky, depth) {
+    const { row, top, poses } = strokes[flaky.view];
+    const index = Math.floor(flaky.stroke * 4);
+    const [size, anchor, crown] = poses[index];
+    const left = -anchor * size / 256;
+    const upper = top - crown * size / 256;
+    const waterline = 8 - depth * 38;
+    const cut = Math.max(0, Math.min(size, waterline - upper));
+    const split = cut * 256 / size;
+    ctx.save();
+    if (flaky.view === "side" && flaky.facing < 0) ctx.scale(-1, 1);
+    if (cut > 0) ctx.drawImage(atlas, index * 256, row * 256, 256, split, left, upper, size, cut);
+    ctx.globalAlpha *= 0.46 + depth * 0.54;
+    if (cut < size) ctx.drawImage(atlas, index * 256, row * 256 + split, 256, 256 - split,
+      left, upper + cut, size, size - cut);
+    ctx.restore();
+  }
+
+  function drawGardenFlakySwimmer(ctx, image, flaky, camera, time, atlas) {
     if (!image?.complete || image.naturalWidth <= 0) return;
     const cellW = image.naturalWidth / 3;
     const cellH = image.naturalHeight / 2;
@@ -126,7 +167,10 @@
     const x = flaky.x - camera.x;
     const y = flaky.y - camera.y;
     const routeAngle = Math.atan2(flaky.dirY, flaky.dirX);
-    const bob = diving ? 2 : Math.sin(time * 2.25) * 2;
+    const animated = atlas?.complete && atlas.naturalWidth === 1024;
+    const depth = diving ? Math.min(1, (1 - flaky.opacity) / 0.32) : 0;
+    const effort = Math.min(1, Math.hypot(flaky.vx, flaky.vy) / 24);
+    const bob = Math.sin(flaky.elapsed * 2.25) + effort * Math.sin(flaky.stroke * Math.PI * 2) * 1.3;
     const drawW = diving ? 68 : 88;
     const drawH = diving ? 68 : 88;
 
@@ -135,26 +179,28 @@
     ctx.ellipse(POOL_CLIP.x - camera.x, POOL_CLIP.y - camera.y, POOL_CLIP.rx, POOL_CLIP.ry, 0, 0, Math.PI * 2);
     ctx.clip();
 
-    if (!diving) {
+    if (depth < 1) {
       for (let index = 0; index < 3; index += 1) {
-        const distance = 28 + index * 17;
+        const phase = (flaky.stroke + index / 3) % 1;
+        const distance = 20 + phase * 52;
         const wakeX = x - flaky.dirX * distance;
         const wakeY = y - flaky.dirY * distance + 8;
         ctx.save();
         ctx.translate(wakeX, wakeY);
         ctx.rotate(routeAngle);
-        ctx.globalAlpha = 0.25 - index * 0.055;
+        ctx.globalAlpha = (1 - depth) * effort * 0.26 * Math.sin(phase * Math.PI);
         ctx.strokeStyle = "#b8eee5";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.ellipse(0, 0, 17 + index * 7, 5 + index * 2, 0, Math.PI * 0.25, Math.PI * 1.75);
+        ctx.ellipse(0, 0, 7 + phase * 6, 10 + phase * 10, 0, Math.PI * 0.6, Math.PI * 1.4);
         ctx.stroke();
         ctx.restore();
       }
-    } else {
+    }
+    if (diving) {
       for (let index = 0; index < 5; index += 1) {
         const bubblePhase = (time * 0.55 + index * 0.19) % 1;
-        ctx.globalAlpha = (1 - bubblePhase) * 0.42;
+        ctx.globalAlpha = (1 - bubblePhase) * 0.42 * depth;
         ctx.strokeStyle = "#c9f3e9";
         ctx.lineWidth = 1.2;
         ctx.beginPath();
@@ -165,28 +211,34 @@
 
     ctx.save();
     ctx.globalAlpha = flaky.opacity;
-    ctx.translate(x, y + bob);
+    ctx.translate(x, y + bob + depth * 6);
+    ctx.imageSmoothingEnabled = true;
+    if (animated) {
+      ctx.globalAlpha = flaky.opacity * (1 - depth);
+      drawStroke(ctx, atlas, flaky, depth);
+      ctx.globalAlpha = flaky.opacity * depth;
+    }
     if (mirror) ctx.scale(-1, 1);
     if (!diving) {
       ctx.beginPath();
       ctx.rect(-drawW / 2, -drawH / 2, drawW, drawH * 0.69);
       ctx.clip();
     }
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(image, sourceX, sourceY, cellW, cellH, -drawW / 2, -drawH / 2, drawW, drawH);
+    if (!animated || diving) ctx.drawImage(image, sourceX, sourceY, cellW, cellH, -drawW / 2, -drawH / 2, drawW, drawH);
     ctx.restore();
 
-    if (!diving) {
-      ctx.globalAlpha = 0.42;
+    if (depth < 1) {
+      ctx.globalAlpha = 0.32 * (1 - depth);
       ctx.strokeStyle = "#aee7dd";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.ellipse(x, y + 12 + bob, 31, 8, routeAngle, 0, Math.PI * 2);
+      ctx.ellipse(x, y + 8 + bob, (flaky.view === "side" ? 34 : 22) + 2 * effort, 5, 0, 0, Math.PI);
       ctx.stroke();
     }
     ctx.restore();
   }
 
+  root.drawFlakyStroke = drawStroke;
   root.createGardenFlakySwimmer = createGardenFlakySwimmer;
   root.drawGardenFlakySwimmer = drawGardenFlakySwimmer;
 })(globalThis);

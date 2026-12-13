@@ -1,48 +1,21 @@
-const headmanBossFrame = (name, width, height, anchorX, anchorY) => ({
-  src: `./assets/headman_boss_34/frames/${name}.webp`,
-  width,
-  height,
-  anchorX,
-  anchorY,
-});
+// Each pose has its own ground pivot and scale so raised hands and bent
+// knees do not change the apparent size of the body.
+function headmanStrip(name, poses) {
+  return poses.map(([anchorX, poseScale = 0.96, anchorY = 262], index) => ({
+    src: `./assets/headman_boss_34/${name === "hurt" && index === 1 ? "fall" : name}/frame-${index}.webp`,
+    width: 352, height: 272, anchorX, anchorY, poseScale,
+  }));
+}
 
 window.headmanBoss34Meta = {
-  walkDown: [
-    headmanBossFrame("walk-down-0", 190, 254, 72, 252),
-    headmanBossFrame("walk-down-1", 194, 257, 76, 250),
-    headmanBossFrame("walk-down-2", 184, 255, 80, 248),
-    headmanBossFrame("walk-down-3", 168, 251, 76, 248),
-  ],
-  walkRight: [
-    headmanBossFrame("walk-right-0", 192, 247, 85, 240),
-    headmanBossFrame("walk-right-1", 185, 242, 88, 236),
-    headmanBossFrame("walk-right-2", 177, 243, 80, 237),
-  ],
-  walkUp: [
-    headmanBossFrame("walk-up-0", 159, 258, 78, 252),
-    headmanBossFrame("walk-up-1", 165, 256, 81, 248),
-    headmanBossFrame("walk-up-2", 156, 256, 78, 248),
-  ],
-  melee: [
-    headmanBossFrame("knife-draw", 163, 274, 75, 240),
-    headmanBossFrame("melee-sweep", 223, 224, 114, 226),
-  ],
-  knife: [
-    headmanBossFrame("knife-draw", 163, 274, 75, 240),
-    headmanBossFrame("knife-windup", 167, 337, 87, 283),
-    headmanBossFrame("knife-release", 209, 301, 88, 247),
-  ],
-  aoe: [
-    headmanBossFrame("summon-windup", 206, 274, 89, 261),
-    headmanBossFrame("aoe-slam", 278, 234, 143, 228),
-  ],
-  summon: [
-    headmanBossFrame("summon-windup", 206, 274, 89, 261),
-    headmanBossFrame("summon-cast", 217, 286, 100, 280),
-  ],
-  hit: [headmanBossFrame("hit", 187, 226, 93, 226)],
-  death: [
-    headmanBossFrame("death-fall", 211, 224, 116, 226),
-    headmanBossFrame("death-lie", 259, 232, 118, 222),
-  ],
+  walkDown: headmanStrip("walkDown", [[161], [163], [158], [167]]),
+  walkRight: headmanStrip("walkRight", [[155], [152,.97], [160], [154,.97]]),
+  walkUp: headmanStrip("walkUp", [[178], [180], [173], [181]]),
+  idle: headmanStrip("idle", [[161], [157,.93], [163], [161]]),
+  knife: headmanStrip("knife", [[158], [161,1.05], [141,.91], [171]]),
+  sweep: headmanStrip("sweep", [[211], [166,1.04], [213,.95], [152]]),
+  slam: headmanStrip("slam", [[165], [177,1.25], [160,.82,247], [171,.93]]),
+  ritual: headmanStrip("ritual", [[161], [177,1.06], [177,1.21], [171,1.21]]),
+  hurt: headmanStrip("hurt", [[169,.93], [169,.89], [155,.73], [166,.69]]),
+  fall: headmanStrip("fall", [[164], [169,.89], [145,.71], [178,.54,226]]),
 };

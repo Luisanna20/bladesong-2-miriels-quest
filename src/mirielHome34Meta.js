@@ -1,4 +1,9 @@
 window.mirielHome34Meta = {
+  stretch: Array.from({ length: 6 }, (_, i) => ({
+    src: `./assets/miriel_home_34/stretch/frame-${i}.webp`,
+    // Keep the boots aligned with the home walk stance.
+    width: 172, height: 240, anchorX: 81, anchorY: 234, scale: 0.3,
+  })),
   "down": [
     {
       "src": "./assets/miriel_home_34/frames/down-0.webp",
@@ -169,56 +174,6 @@ window.mirielHome34Meta = {
       "scale": 0.3
     }
   ],
-  "idleDown": [
-    {
-      "src": "./assets/miriel_home_34/frames/idle-down-0.webp",
-      "width": 172,
-      "height": 240,
-      "anchorX": 86,
-      "anchorY": 234,
-      "scale": 0.3
-    },
-    {
-      "src": "./assets/miriel_home_34/frames/idle-down-1.webp",
-      "width": 172,
-      "height": 240,
-      "anchorX": 86,
-      "anchorY": 234,
-      "scale": 0.3
-    },
-    {
-      "src": "./assets/miriel_home_34/frames/idle-down-2.webp",
-      "width": 172,
-      "height": 240,
-      "anchorX": 86,
-      "anchorY": 234,
-      "scale": 0.3
-    },
-    {
-      "src": "./assets/miriel_home_34/frames/idle-down-3.webp",
-      "width": 172,
-      "height": 240,
-      "anchorX": 86,
-      "anchorY": 234,
-      "scale": 0.3
-    },
-    {
-      "src": "./assets/miriel_home_34/frames/idle-down-4.webp",
-      "width": 172,
-      "height": 240,
-      "anchorX": 86,
-      "anchorY": 234,
-      "scale": 0.3
-    },
-    {
-      "src": "./assets/miriel_home_34/frames/idle-down-5.webp",
-      "width": 172,
-      "height": 240,
-      "anchorX": 86,
-      "anchorY": 234,
-      "scale": 0.3
-    }
-  ],
   "idleRight": [
     {
       "src": "./assets/miriel_home_34/frames/idle-right-0.webp",
@@ -346,3 +301,14 @@ window.mirielHome34Meta = {
     }
   ]
 };
+
+const homeStandingPose = window.mirielHome34Meta.stretch[0];
+window.mirielHome34Meta.idleDown = Array.from({ length: 6 }, (_, i) => ({
+  ...homeStandingPose, anchorX: 86, src: `./assets/miriel_home_34/frames/idle-down-${i}.webp`,
+}));
+window.mirielHome34Meta.standing = [
+  homeStandingPose,
+  ...[1, 2, 3, 4].map(i => ({
+    ...homeStandingPose, src: "./assets/miriel_home_34/idle/pose-" + i + ".webp",
+  })),
+];

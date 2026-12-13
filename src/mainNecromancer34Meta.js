@@ -1,46 +1,21 @@
-const mainNecromancer34Frame = (name, width, height, anchorX, anchorY) => ({
-  src: `./assets/main_necromancer_34/frames/${name}.webp`,
-  width,
-  height,
-  anchorX,
-  anchorY,
-});
-
-window.mainNecromancer34Meta = {
-  walkDown: [
-    mainNecromancer34Frame("walk-down-0", 236, 312, 117, 301),
-    mainNecromancer34Frame("walk-down-1", 217, 312, 116, 301),
-    mainNecromancer34Frame("walk-down-2", 212, 310, 105, 299),
-  ],
-  walkRight: [
-    mainNecromancer34Frame("walk-right-0", 202, 288, 99, 277),
-    mainNecromancer34Frame("walk-right-1", 230, 289, 115, 277),
-    mainNecromancer34Frame("walk-right-2", 193, 288, 96, 277),
-  ],
-  walkUp: [
-    mainNecromancer34Frame("walk-up-0", 210, 295, 107, 283),
-    mainNecromancer34Frame("walk-up-1", 223, 294, 125, 283),
-    mainNecromancer34Frame("walk-up-2", 225, 298, 115, 286),
-  ],
-  attackDown: [
-    mainNecromancer34Frame("lance-down-windup", 210, 305, 108, 294),
-    mainNecromancer34Frame("lance-down-release", 217, 322, 110, 310),
-  ],
-  attackRight: [
-    mainNecromancer34Frame("lance-right-windup", 322, 286, 104, 275),
-    mainNecromancer34Frame("lance-right-release", 361, 318, 123, 307),
-  ],
-  attackUp: [
-    mainNecromancer34Frame("ritual-cast", 339, 307, 133, 296),
-    mainNecromancer34Frame("ritual-cast", 339, 307, 133, 296),
-  ],
-  ritual: [
-    mainNecromancer34Frame("ritual-cast", 339, 307, 133, 296),
-  ],
-  death: [
-    mainNecromancer34Frame("death-dissolve", 240, 307, 102, 296),
-    mainNecromancer34Frame("death-dissolve", 240, 307, 102, 296),
-  ],
-};
-
-window.mainNecromancer34Meta.attack = window.mainNecromancer34Meta.attackRight;
+window.mainNecromancer34Meta = (() => {
+  // Register the torso instead of centering the trailing smoke or raised hands.
+  const strip = (group, anchors) => anchors.map(([anchorX, poseScale = .91, anchorY = 316], i) => ({
+    src: `./assets/main_necromancer_34/${group}/frame-${i}.webp`,
+    width: 400, height: 336, anchorX, anchorY, poseScale,
+  }));
+  return {
+    rise: strip("rise", [[200,.73],[200,.73],[200,.81],[200,.91]]),
+    hoverDown: strip("hoverDown", [[204],[204],[200],[196]]),
+    hoverRight: strip("hoverRight", [[231],[232],[230],[224]]),
+    hoverUp: strip("hoverUp", [[206],[207],[207],[202]]),
+    spearDown: strip("spearDown", [[195],[198],[204],[197]]),
+    spearRight: strip("spearRight", [[211],[219],[199],[222]]),
+    spearUp: strip("spearUp", [[198],[193],[183],[198]]),
+    grave: strip("grave", [[199],[199],[200,1],[200]]),
+    burst: strip("burst", [[199],[199],[200],[199]]),
+    drain: strip("drain", [[200],[202],[201],[200]]),
+    stun: strip("stun", [[200],[201],[204,.88],[201]]),
+    death: strip("death", [[199],[201,.91],[201,.83],[200,.73,299]]),
+  };
+})();
