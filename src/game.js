@@ -1754,7 +1754,7 @@ for (const sound of [
   mirielFireVoiceSound,
   ...mirielHealVoiceSounds,
   ...mirielDamageVoiceSounds,
-]) sound.preload = "auto";
+]) sound.preload = "none";
 const doorKnockSound = new Audio("./assets/audio/door-knock.mp3");
 doorKnockSound.preload = "auto";
 doorKnockSound.loop = true;
@@ -1828,7 +1828,7 @@ for (const sound of [
   ...pitchforkMetalImpactSounds,
   ...headmanActionSounds,
   ...headmanHurtSounds,
-]) sound.preload = "auto";
+]) sound.preload = "none";
 const deathKnightActionSounds = [
   new Audio("./assets/audio/castle/death-knight-action-1.ogg"),
   new Audio("./assets/audio/castle/death-knight-action-2.ogg"),
@@ -1875,13 +1875,17 @@ for (const sound of [
   webTriggerSound,
   resurrectionChantSound,
   ...magicShieldSounds,
-]) sound.preload = "auto";
+]) sound.preload = "none";
+
+for (const track of [levelMusic, daskwoodMusic, cryptMusic, castleMusic, finalBossMusic, ...homeMusicTracks]) {
+  track.preload = "none";
+}
 
 const titleArt = new Image();
+titleArt.fetchPriority = "high";
 titleArt.src = "./assets/ui/title.webp";
 
 const mapImage = new Image();
-mapImage.src = "./assets/maps/forest-clearing-fresh-concept-v2.webp";
 
 let miriel = null;
 let homeMiriel = null;
@@ -2052,8 +2056,13 @@ const galleryImages = [
 ];
 let previousTime = performance.now();
 let loadError = "";
+let gameAssetsPreloadStarted = false;
 
-hudImages.heartFull.src = "./assets/ui/hud/heart-full.webp";
+function startGameAssetPreload() {
+  if (gameAssetsPreloadStarted) return;
+  gameAssetsPreloadStarted = true;
+  mapImage.src = "./assets/maps/forest-clearing-fresh-concept-v2.webp";
+  hudImages.heartFull.src = "./assets/ui/hud/heart-full.webp";
 hudImages.heartBroken.src = "./assets/ui/hud/heart-broken.webp";
 skillImages.powerShot.src = "./assets/ui/skills/power-shot-skill.webp";
 skillImages.fireArrow.src = "./assets/ui/skills/fire-arrow-skill.webp";
@@ -2361,11 +2370,20 @@ loadCharacterFrames(window.arcaneKnight34Meta).then((frames) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
+}
+
 state.saveAvailable = hasValidSaveGame();
 tryPlayTitleMusic();
 requestAnimationFrame(loop);
 const developerScene = DEVELOPER_MODE_ENABLED ? new URLSearchParams(window.location.search).get("dev") : null;
 const developerSaveTest = new URLSearchParams(window.location.search).get("saveTest") === "1";
+if (developerScene || titleArt.complete) {
+  startGameAssetPreload();
+} else {
+  titleArt.addEventListener("load", startGameAssetPreload, { once: true });
+  titleArt.addEventListener("error", startGameAssetPreload, { once: true });
+  setTimeout(startGameAssetPreload, 1500);
+}
 if (developerScene === "bathToys") {
   setTimeout(() => {
     state.lang = "ru";
