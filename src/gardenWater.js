@@ -108,13 +108,75 @@
     const frame = c.createImageData(width, height);
     const out = frame.data;
     // Static spatial phases. Compress the vertical axis for the garden perspective.
-    const fields = new Float32Array(width * height * 9);
+    // 11 floats per water pixel: idx, 4 wave phases, dirX, dirY, waterfallForce, fade, shoreDist, baseAlpha.
+    const fields = new Float32Array(width * height * 11);
     const shore = new Uint8Array(width * height);
+    const shoreDistMap = new Float32Array(width * height);
+    const INF_DIST = 64;
     if (source) {
-      for (let i = 0; i < shore.length; i++) {
-        if (source[4*i+2] - source[4*i] < 8) shore[i] = 1;
+      const rawShore = new Uint8Array(width * height);
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const i = y * width + x;
+          const wx = x + ox, wy = y + oy;
+          const edge = close
+            ? Math.hypot((wx - 296) / 260, (wy - 188) / 86)
+            : Math.hypot((wx - 1197) / 240, (wy - 228) / 109);
+          const isRim = edge >= 0.995 || wy <= (close ? 102 : 119);
+          rawShore[i] = isRim || source[4 * i + 2] - source[4 * i] < 8 ? 1 : 0;
+        }
+      }
+      // Drop tiny 1-3px underwater flecks so foam rings hug only the real stone rim & lily pads.
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const i = y * width + x;
+          let keep = rawShore[i];
+          if (keep && x >= 2 && x < width - 2 && y >= 2 && y < height - 2) {
+            let neighbors = 0;
+            for (let dy = -2; dy <= 2; dy++) {
+              const row = (y + dy) * width + x;
+              for (let dx = -2; dx <= 2; dx++) neighbors += rawShore[row + dx];
+            }
+            if (neighbors < 11) keep = 0;
+          }
+          shore[i] = keep;
+          shoreDistMap[i] = keep ? 0 : INF_DIST;
+        }
+      }
+      // Two-pass Chamfer distance transform (exact pixel distance to nearest stone rim or lily pad).
+      const DIAG = 1.41421356;
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const i = y * width + x;
+          let d = shoreDistMap[i];
+          if (d === 0) continue;
+          d = Math.min(d, shoreDistMap[i - 1] + 1, shoreDistMap[i - width] + 1,
+            shoreDistMap[i - width - 1] + DIAG, shoreDistMap[i - width + 1] + DIAG);
+          shoreDistMap[i] = d;
+        }
+      }
+      for (let y = height - 2; y >= 1; y--) {
+        for (let x = width - 2; x >= 1; x--) {
+          const i = y * width + x;
+          let d = shoreDistMap[i];
+          if (d === 0) continue;
+          d = Math.min(d, shoreDistMap[i + 1] + 1, shoreDistMap[i + width] + 1,
+            shoreDistMap[i + width - 1] + DIAG, shoreDistMap[i + width + 1] + DIAG);
+          shoreDistMap[i] = d;
+        }
       }
     }
+    const sunGlints = [];
+    let glintSeed = 0x51a7c3;
+    const nextRand = () => {
+      glintSeed = (Math.imul(glintSeed, 1664525) + 1013904223) >>> 0;
+      return glintSeed / 4294967296;
+    };
+    const bell = (v) => Math.exp(-v * v);
+    const sstep = (a, b, v) => {
+      const t = saturate((v - a) / (b - a));
+      return t * t * (3 - 2 * t);
+    };
     let count = 0;
     for (let y = close ? 102 : 118; y < (close ? 280 : 338); y++) {
       for (let x = close ? 32 : 955; x < (close ? 560 : 1440); x++) {
@@ -123,18 +185,15 @@
         const edge = close ? Math.hypot((x - 296) / 260, (y - 188) / 86) : Math.hypot((x - 1197) / 240, (y - 228) / 109);
         const i = (y - oy) * width + x - ox;
         const k = 4 * i;
-        // Leave the bank and the yellow-green lily pads in the base painting.
-        let clearance = 1;
-        if (source) {
-          for (let j = -6; j <= 6; j++) {
-            for (let l = -6; l <= 6; l++) {
-              if (shore[i + j * width + l]) clearance = Math.min(clearance, (j*j + l*l) / 36);
-            }
-          }
-        }
-        const mask = saturate((1 - edge) * 16) * clearance * saturate((y - (close ? 102 : 119)) / 13);
+        const rimDist = Math.max(0, (1 - edge) * (close ? 140 : 125));
+        const shoreDist = source ? Math.min(rimDist, shoreDistMap[i]) : rimDist;
+        // Crisp 1.5px water edge right up to stones & lily pads so lapping foam rings aren't erased by alpha fade!
+        const clearance = source ? saturate((shoreDistMap[i] - 0.5) / 2.2) : 1;
+        const refractClearance = source ? saturate(shoreDistMap[i] / 6.0) : 1;
+        const mask = saturate((1 - edge) * 32) * clearance * saturate((y - (close ? 102 : 119)) / 10);
         if (!mask) continue;
-        out[k + 3] = Math.round(255 * mask);
+        const baseAlpha = Math.round(255 * mask);
+        out[k + 3] = baseAlpha;
         fields[count++] = i;
         fields[count++] = phase(r * 0.174 + 0.7 * Math.sin(x * 0.061) + r * 0.005 * Math.sin(x * 0.042 + y * 0.09));
         fields[count++] = phase(x * 0.054 + y * 0.303 + 1.1 * Math.sin(x * 0.09));
@@ -143,20 +202,34 @@
         fields[count++] = dx / (r + 1);
         fields[count++] = dy / (r + 1);
         fields[count++] = 1 / (1 + r * 0.005);
-        fields[count++] = saturate((y - (close ? 108 : 130)) / 32) * saturate((1 - edge) * 10) * clearance;
+        fields[count++] = saturate((y - (close ? 108 : 130)) / 32) * saturate((1 - edge) * 10) * refractClearance;
+        fields[count++] = shoreDist;
+        fields[count++] = baseAlpha;
+
+        // Deterministic sunlit pixel sparkles on open water (pixel-summer-harbor layer 02).
+        if (mask > 0.85 && shoreDist > 8 && (x % 11 === 0) && (y % 9 === 0) && nextRand() < (close ? 0.055 : 0.065)) {
+          sunGlints.push({
+            x: x - ox + (nextRand() - 0.5) * 4,
+            y: y - oy + (nextRand() - 0.5) * 3,
+            speed: 1.15 + nextRand() * 1.45,
+            phase: nextRand() * TAU,
+            warm: nextRand() < 0.55,
+            size: nextRand() < 0.35 ? 2 : 1,
+          });
+        }
       }
     }
 
     function surface(time) {
       const t = phase(time * 4.5), a = phase(time * 2.9);
       const b = phase(time * 2.1), drift = phase(time * 1.18);
-      for (let n = 0; n < count; n += 9) {
+      for (let n = 0; n < count; n += 11) {
         const i = fields[n], k = 4 * i;
         const swell = sin[(fields[n + 4] - drift) & 2047];
         const wave = sin[(fields[n + 1] - t + swell * 220) & 2047];
         const first = sin[(fields[n + 2] - a + 260 * wave) & 2047];
         const cross = sin[(fields[n + 3] + b + 290 * swell) & 2047];
-        const force = fields[n + 7], fade = fields[n + 8];
+        const force = fields[n + 7], fade = fields[n + 8], shoreDist = fields[n + 9], baseAlpha = fields[n + 10];
         const push = wave * force * 2.9;
         const u = (fields[n + 5] * push + 1.9 * cross + 1.4 * swell) * fade;
         const v = (fields[n + 6] * push + 1.25 * first + 0.6 * cross) * fade;
@@ -167,26 +240,85 @@
         // Narrow sunlit crests appear only where two ripples meet.
         const crest = Math.max(0, wave + 0.48 * first + 0.4 * cross - 1.17);
         const glint = Math.max(0, first + cross + 0.38 * swell - 1.99);
-        const light = (wave * 9 * force + first * 3 + cross * 2 +
+        let light = (wave * 9 * force + first * 3 + cross * 2 +
           crest * crest * 103 * force + glint * glint * 239) * (0.5 + fade * 0.5);
+
+        // Soft pixel-stepped quantization (blended 42% so pixel art stays crisp without harsh banding).
+        const stepped = Math.round(light / 9) * 9;
+        light = light * 0.58 + stepped * 0.42;
+
+        // Gentle shallow sunlit caustic shimmer near the stone rim & lily pads.
+        let caustic = 0;
+        if (shoreDist < 28) {
+          const shallow = 1 - shoreDist / 28;
+          const ridge = Math.max(0, 1 - Math.abs(first - cross) * 3.6);
+          const ridge2 = Math.max(0, 1 - Math.abs(wave + swell * 0.7) * 3.0);
+          caustic = ridge * ridge * (0.55 + 0.45 * ridge2) * shallow * 16;
+        }
+
+        // Calm garden-pool lapping rim: soft breathing edge + one subtle concentric ripple (no river surf).
+        let foamMix = 0;
+        if (shoreDist < 18) {
+          const h1 = 0.5 + 0.5 * swell;
+          const h2 = 0.5 + 0.5 * first;
+          const h3 = 0.5 + 0.5 * cross;
+          const m = sstep(18, 0, shoreDist);
+          // 1) Soft breathing contact edge hugging stones & lily pads.
+          const breathe = 1.4 + (1.0 + 0.9 * Math.sin(time * 1.75 + h1 * 3.6 + (i % width) * 0.035)) * sstep(0.2, 0.8, h2);
+          const front = shoreDist - breathe - (h3 - 0.5) * 1.6;
+          foamMix += bell(front / 1.55) * (0.30 + 0.45 * h3) * (0.55 + 0.45 * h2) * 0.42;
+          // 2) Subtle slow lapping ripple along the rim.
+          const period = 11.5;
+          const lapPhase = ((shoreDist - time * 2.6 + h1 * 2.0) % period + period) % period - period * 0.5;
+          foamMix += bell(lapPhase / 1.15) * m * 0.24 * sstep(0.28, 0.82, h2);
+          foamMix = saturate(foamMix);
+          const qFoam = Math.floor(foamMix * 5 + 0.5) / 5;
+          foamMix = foamMix * 0.55 + qFoam * 0.45;
+        }
+
         if (!source) {
-          out[k] = light > 0 ? 193 : 0;
-          out[k+1] = light > 0 ? 248 : 32;
-          out[k+2] = light > 0 ? 255 : 47;
-          out[k+3] = Math.abs(light) * fade * 2;
+          const totalLight = light + caustic + foamMix * 160;
+          out[k] = totalLight > 0 ? 215 : 0;
+          out[k+1] = totalLight > 0 ? 252 : 32;
+          out[k+2] = totalLight > 0 ? 255 : 47;
+          out[k+3] = Math.min(255, Math.max(Math.abs(light + caustic) * fade * 2, foamMix * 215));
           continue;
         }
+        // Foam tint: warm-mint pixel foam (matches our garden's sunlit turquoise palette).
+        const foamRgb = [228, 255, 248];
         for (let ch = 0; ch < 3; ch++) {
           const top = source[p+ch] + fx * (source[p+ch+4] - source[p+ch]);
           const bottom = source[q+ch] + fx * (source[q+ch+4] - source[q+ch]);
-          out[k+ch] = top + fy * (bottom - top) + light * (ch === 0 ? 0.8 : 1);
+          const causticTint = ch === 0 ? caustic * 0.95 : ch === 1 ? caustic * 1.05 : caustic * 0.84;
+          const waterCol = Math.max(0, Math.min(255,
+            top + fy * (bottom - top) + light * (ch === 0 ? 0.8 : 1) + causticTint
+          ));
+          out[k+ch] = waterCol + (foamRgb[ch] - waterCol) * foamMix;
         }
+        out[k + 3] = Math.max(baseAlpha, Math.round(255 * Math.min(1, foamMix * 1.25)));
       }
       c.putImageData(frame, 0, 0);
       // Reuse the water alpha mask, including the cutouts for lily pads.
       c.save();
       if (source) c.globalCompositeOperation = "source-atop";
       for (const fish of koi) swim(c, fish, time, close);
+      // Discrete pixel sun glints with individual sine lifecycles.
+      for (let g = 0; g < sunGlints.length; g += 1) {
+        const pt = sunGlints[g];
+        const s = Math.sin(time * pt.speed + pt.phase);
+        if (s <= 0.58) continue;
+        const alpha = Math.pow((s - 0.58) / 0.42, 2.0) * (close ? 0.62 : 0.74);
+        c.globalAlpha = alpha;
+        c.fillStyle = pt.warm ? "#fff9d6" : "#dffeff";
+        const gx = Math.round(pt.x);
+        const gy = Math.round(pt.y);
+        c.fillRect(gx, gy, pt.size, pt.size);
+        if (pt.size > 1 && alpha > 0.42) {
+          c.globalAlpha = alpha * 0.45;
+          c.fillRect(gx - 1, gy, 1, 1);
+          c.fillRect(gx + pt.size, gy, 1, 1);
+        }
+      }
       c.restore();
     }
 

@@ -2833,13 +2833,34 @@ function loadImage(src) {
   });
 }
 
+// Game feel (optional, see src/gameFeel.js). Safe no-op when the module is missing.
+function feel(tier) {
+  if (state.screen === "game") globalThis.gameFeel?.trigger(tier);
+}
+
 function loop(now) {
   const elapsed = Math.max(0, (now - previousTime) / 1000);
   const dt = Math.min(0.033, elapsed || 0.016);
   previousTime = now;
 
-  update(dt, document.hidden ? 0 : Math.min(elapsed, 0.25));
+  const gameFeel = globalThis.gameFeel;
+  const feelActive = Boolean(gameFeel) && state.screen === "game" && !state.paused;
+  gameFeel?.tick(Math.min(elapsed, 0.05), feelActive);
+  const feelScale = feelActive ? gameFeel.timeScale() : 1;
+
+  update(dt * feelScale, document.hidden ? 0 : Math.min(elapsed, 0.25));
+
+  const shake = feelActive ? gameFeel.shakeOffset() : null;
+  if (shake) {
+    camera.x += shake.x;
+    camera.y += shake.y;
+  }
   draw(now * 0.001);
+  if (shake) {
+    camera.x -= shake.x;
+    camera.y -= shake.y;
+  }
+  if (feelActive) gameFeel.drawOverlay(ctx, VIEW_W, VIEW_H);
   requestAnimationFrame(loop);
 }
 
@@ -4265,6 +4286,7 @@ function updateArrows(dt) {
         zombie.hit = 0.22;
         const dealtDamage = arrowDamageForTarget(arrow, zombie);
         zombie.hp -= dealtDamage;
+        feel(arrow.type === "power" ? "medium" : "small");
         if (zombie.kind === "headmanBoss" && zombie.hp > 0) interruptHeadmanRitual(zombie, arrow);
         if (zombie.kind === "spiritGuardian" && developerScene?.startsWith("cryptTunnelDuel")) {
           zombie.debugDamageHits = (zombie.debugDamageHits || 0) + 1;
@@ -6923,11 +6945,13 @@ function damagePlayerFromEnemy(amount, invulnerabilityTime, effectKind = "physic
   player.hurtEffectKind = effectKind;
   player.hurtEffectTime = 0.34;
   playMirielDamageVoice();
+  feel("hurt");
   if (player.hp <= 0) startPlayerDeath();
 }
 
 function startPlayerDeath() {
   if (playerDeath.active || state.screen !== "game") return;
+  feel("death");
   player.hp = 0;
   playerDeath.active = true;
   playerDeath.timer = 0;
@@ -8143,6 +8167,7 @@ function isZombieTargetable(zombie) {
 }
 
 function killZombie(zombie) {
+  feel(zombie.kind === "boss" || zombie.kind === "headmanBoss" || zombie.kind === "mainNecromancer" ? "large" : "medium");
   if (isDeadBarracksCombat() && (zombie.kind === "deathKnight" || zombie.kind === "arcaneKnight")) {
     handleDeadBarracksEnemyDeath(zombie);
     return;

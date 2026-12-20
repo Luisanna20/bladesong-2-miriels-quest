@@ -6,6 +6,18 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 **Play in browser:** https://luisanna20.github.io/bladesong-2-miriels-quest/
 
+## Update History
+
+### Latest Update — Living Water Overhaul, Combat Game-Feel & Soft Navigation
+
+#### Water & Curved Wakes — Before & After
+![Garden Pool & Flaky Wake — Before and After](./screenshots/compare-water-garden.gif)
+![Bath Toys Water & Curved Wake — Before and After](./screenshots/compare-water-bath.gif)
+
+- **Living Water Across All Scenes:** added calm breathing shore-foam rims, subtle lapping ripples along stone banks and lily pads, discrete sunlit pixel glints, and curved sailed-path V-wakes that bend naturally around turns across the **garden pool** (Flaky's turns, dive rings & flipper spray), **forest pond** (duck wake & resting rings), **Annuminas street canal & fountain**, **bath chamber faucet filling** (volumetric stream, aerated splash nest, waterline rim), and **Bath Toys minigame** (curved bank-bounce wakes & push splashes).
+- **Combat Game-Feel & Hit Effects (`src/gameFeel.js`):** added decaying trauma-based camera shake scaled by impact weight (light hits, power shots & enemy kills, boss kills & player death), real-time hit-stop freeze frames with volley cooldown so rapid shots never stutter, a directional red vignette hurt flash on player damage, and built-in accessibility settings (`reduceMotion`, `reduceFlash`, adjustable shake strength, auto-respecting OS `prefers-reduced-motion`).
+- **Soft Navigation & Depth Occlusion:** rebuilt clean walk masks for the bedroom, hall, and kitchen with smooth SDF wall-sliding and angled corner gliding across home and combat scenes, per-object furniture depth cutouts, and soft player silhouettes behind foreground walls, garden trees, and Daskwood village buildings.
+
 ## Animation Overhaul — Before & After
 
 ### Combat Miriel (8-Directional Walk + 6-Frame Bow Shooting)

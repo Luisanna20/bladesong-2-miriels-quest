@@ -382,15 +382,83 @@ const bath = (() => {
       ctx.globalAlpha = (.036+.26*crest*crest)*depth*(1-foam);
       oval(x,y,3+i%14,.55+crest*.6,x>1080?"#ffe2a1":"#bafcff");
     }
-    ctx.restore();
-    if (phase === "filling") {
-      for (let i=0;i<4;i++) {
-        const a = (time*1.6+i*.25)%1;
-        ctx.globalAlpha = .75*(1-a);
-        ctx.beginPath();
-        ctx.ellipse(980,back+h*.54,6+100*a,3+28*a,0,0,Math.PI*2);
-        ctx.strokeStyle="#d4ffff"; ctx.lineWidth=2; ctx.stroke();
+    // Discrete sunlit pixel sparkles on open water (concentrated near the right window).
+    if (foam < .85) {
+      for (let i=0;i<18;i++) {
+        const sp = Math.sin(time*(1.3+(i%5)*.28)+i*2.37);
+        if (sp <= .58) continue;
+        const gx = 780 + ((i*137)%410);
+        const gy = back + 8 + ((i*67)%Math.max(12, Math.floor(h-16)));
+        ctx.globalAlpha = Math.pow((sp-.58)/.42, 2) * .72 * depth * (1-foam);
+        ctx.fillStyle = gx > 1020 ? "#fff6cc" : "#e2ffff";
+        const sz = i%3===0 ? 2.6 : 1.7;
+        ctx.fillRect(Math.round(gx), Math.round(gy), sz, sz);
       }
+    }
+    ctx.restore();
+    // Calm breathing waterline foam collar hugging the tub's back & side stone walls.
+    if (foam < .95) {
+      ctx.save();
+      ctx.lineCap = "round";
+      const rimFade = depth * (1 - foam * .75);
+      const waveAmp = phase === "filling" ? 2.2 : 1.1;
+      for (const layer of [0, 1]) {
+        const inset = layer === 0 ? 3 : 10;
+        ctx.beginPath();
+        for (let step=0;step<=28;step++) {
+          const u = step / 28;
+          const rx = (edge + 26 + inset) + u * (width - 52 - inset * 2);
+          const ry = back + inset * .65 + Math.sin(u * 16 - time * (2.2 - layer * .5) + layer * 1.4) * waveAmp;
+          if (step === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+        }
+        ctx.strokeStyle = layer === 0 ? "#e2ffff" : "#9fe8eb";
+        ctx.globalAlpha = (layer === 0 ? .36 : .18) * rimFade;
+        ctx.lineWidth = layer === 0 ? 2.2 : 1.3;
+        ctx.stroke();
+      }
+      // Subtle curved foam wisps along left & right walls
+      for (const side of [-1, 1]) {
+        const sx = side < 0 ? edge + 14 : 1960 - edge - 14;
+        ctx.beginPath();
+        for (let step=0;step<=10;step++) {
+          const u = step / 10;
+          const px = sx - side * (Math.sin(u * 6 - time * 2.1 + side) * 1.6 + u * 8);
+          const py = back + 8 + u * (h - 14);
+          if (step === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = "#d8fcfb";
+        ctx.globalAlpha = .26 * rimFade;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (phase === "filling") {
+      const impactY = back + h * .54;
+      // Aerated foam nest right where the faucet stream hits the rising water.
+      ctx.save();
+      for (let j=0;j<10;j++) {
+        const ang = (j/10)*Math.PI*2 + time*1.8;
+        const rad = 7 + (j%3)*5 + Math.sin(time*5.2 + j*1.7)*2.2;
+        const fx = 980 + Math.cos(ang)*rad*1.55;
+        const fy = impactY + Math.sin(ang)*rad*.42;
+        ctx.globalAlpha = (.38 + .22*Math.sin(time*6+j)) * depth;
+        oval(fx, fy, 4.5 + (j%3)*2.4, 2.1 + (j%2)*1.1, j%2 ? "#e8ffff" : "#b8f4f6");
+      }
+      ctx.globalAlpha = .58 * depth;
+      oval(980, impactY, 17 + Math.sin(time*7)*2.5, 5.5 + Math.cos(time*6)*.9, "#ecffff");
+      // Concentric broken ripples radiating out across the tub
+      for (let i=0;i<6;i++) {
+        const a = (time*1.35 + i/6) % 1;
+        const env = Math.sin(Math.min(1, a*6)*Math.PI*.5) * Math.pow(1 - a, 1.15);
+        ctx.globalAlpha = .68 * env;
+        ctx.beginPath();
+        ctx.ellipse(980, impactY, 10 + 135*a, 3.5 + 34*a, 0, 0, Math.PI*2);
+        ctx.strokeStyle = a < .35 ? "#e6ffff" : "#a8edf0";
+        ctx.lineWidth = Math.max(.9, 2.4 - a*1.4);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
     if (foam) {
       ctx.globalAlpha = foam*.76;
@@ -419,16 +487,50 @@ const bath = (() => {
       const end = back+h*.54;
       ctx.save();
       ctx.lineCap="round";
+      // Soft translucent water column core
+      const colGrad = ctx.createLinearGradient(970, 241, 991, 241);
+      colGrad.addColorStop(0, "rgba(120, 215, 222, 0.35)");
+      colGrad.addColorStop(.5, "rgba(220, 253, 255, 0.72)");
+      colGrad.addColorStop(1, "rgba(120, 215, 222, 0.35)");
+      ctx.fillStyle = colGrad;
+      ctx.beginPath();
+      ctx.moveTo(973, 241);
+      ctx.quadraticCurveTo(970, 256, 970 + Math.sin(time*7)*1.2, end);
+      ctx.lineTo(990 + Math.cos(time*6.4)*1.2, end);
+      ctx.quadraticCurveTo(990, 256, 987, 241);
+      ctx.closePath();
+      ctx.fill();
+      // Animated falling water threads & bright vertical glints
       for (let i=0;i<9;i++) {
         const p = time*9+i;
-        ctx.strokeStyle = i%3 ? "#7edbe2bb" : "#efffffd9";
-        ctx.lineWidth = i%3 ? 4 : 2;
+        ctx.strokeStyle = i%3 ? "#8ce3e9b8" : "#f2ffffde";
+        ctx.lineWidth = i%3 ? 3.2 : 1.7;
         ctx.beginPath();
         ctx.moveTo(972+i*2,241);
-        ctx.quadraticCurveTo(970+i*2,254,969+i*2.8+Math.sin(p)*2,end);
+        ctx.quadraticCurveTo(970+i*2,254,969+i*2.6+Math.sin(p)*1.8,end);
         ctx.stroke();
-        const a = (time*2.5+i*.27)%1;
-        oval(980+(i-4)*9*a,end-60*a*(1-a),2,2,"#deffff");
+      }
+      // Fast falling bright streaks along the stream
+      for (let i=0;i<10;i++) {
+        const u = (time*(2.1 + (i%3)*.35) + i*.618) % 1;
+        const sx = 974 + (i*5)%13 + Math.sin(u*6+i)*1.1;
+        const sy = 242 + u * (end - 246);
+        ctx.globalAlpha = .72 * Math.sin(u * Math.PI);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx, Math.min(end, sy + 7 + u*8));
+        ctx.stroke();
+      }
+      // Ballistic spray droplets arcing from the impact point
+      for (let i=0;i<16;i++) {
+        const a = (time*(2.2 + (i%4)*.28) + i*.31) % 1;
+        const spread = ((i % 9) - 4) * 11.5;
+        const peak = 26 + (i % 5) * 11;
+        ctx.globalAlpha = .82 * Math.sin(a * Math.PI);
+        const r = 1.3 + (i % 3) * .55;
+        oval(980 + spread * a, end - peak * 4 * a * (1 - a), r, r, i%2 ? "#e8ffff" : "#bdf6fa");
       }
       ctx.restore();
     }

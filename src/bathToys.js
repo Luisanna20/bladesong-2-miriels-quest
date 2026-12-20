@@ -44,7 +44,7 @@ const bathToys = (() => {
     keys.clear();
     play = sound;
     s = {foam,clock:0,age:0,phase:"choose",toy:1,returns:0,best:0,paused:false,
-      x:0,z:0,vx:0,hand:0,kat:0,push:0,laugh:0,reach:0,facing:1,turn:1,bob:0,rings:[]};
+      x:0,z:0,vx:0,hand:0,kat:0,push:0,laugh:0,reach:0,facing:1,turn:1,bob:0,rings:[],trail:[],sprays:[]};
     state.screen = "bathToys";
     state.sceneFade = 0;
   }
@@ -63,10 +63,22 @@ const bathToys = (() => {
   function pause() { keys.clear(); s.paused = true; }
   function choose(i) {
     if (s.paused || !ready()) return;
-    Object.assign(s,{toy:i,phase:"ready",age:0,x:0,z:0,returns:0,laugh:0,reach:0,push:0,facing:1,turn:1,bob:0});
+    Object.assign(s,{toy:i,phase:"ready",age:0,x:0,z:0,returns:0,laugh:0,reach:0,push:0,facing:1,turn:1,bob:0,trail:[],sprays:[]});
     play([380,790,1470][i]);
   }
   function ring(x,z) { s.rings.push({x,z,age:0}); }
+  function splash(x,z,count=5,boost=1) {
+    for (let i=0;i<count;i++) {
+      const a = (i/count)*Math.PI*2 + s.clock*3.7;
+      s.sprays.push({
+        x, z,
+        dx: Math.cos(a)*(14 + (i%3)*9)*boost,
+        dy: -(26 + (i%4)*11)*boost,
+        age: 0, maxAge: .36 + (i%3)*.09,
+      });
+    }
+    if (s.sprays.length > 24) s.sprays.splice(0, s.sprays.length - 24);
+  }
   function serve() {
     if (s.phase !== "returning") { s.x = 0; s.returns = 0; }
     s.phase = "incoming";
@@ -77,6 +89,7 @@ const bathToys = (() => {
     s.facing = s.vx >= 0 ? 1 : -1;
     s.bob = .35;
     ring(s.x,0);
+    splash(s.x,0,4,.85);
     play(325);
   }
   function reachable() {
@@ -100,6 +113,7 @@ const bathToys = (() => {
     s.facing = Math.abs(s.vx) > .08 ? (s.vx >= 0 ? 1 : -1) : -s.facing;
     s.bob = .55;
     ring(s.x,s.z);
+    splash(s.x,s.z,7,1.15);
     play([430,890,1540][s.toy]);
   }
   function move(x) { if (!s.paused) s.hand = clamp((x-640)/478,-1,1); }
@@ -129,6 +143,14 @@ const bathToys = (() => {
     for (const name of ["push","reach","laugh"]) s[name] = Math.max(0,s[name]-dt);
     for (const r of s.rings) r.age += dt;
     while (s.rings[0]?.age > .85) s.rings.shift();
+    for (let i = s.trail.length - 1; i >= 0; i--) {
+      s.trail[i].age += dt;
+      if (s.trail[i].age > 1.35) s.trail.splice(i, 1);
+    }
+    for (let i = s.sprays.length - 1; i >= 0; i--) {
+      s.sprays[i].age += dt;
+      if (s.sprays[i].age >= s.sprays[i].maxAge) s.sprays.splice(i, 1);
+    }
     const direction = Number(keys.has("KeyD") || keys.has("ArrowRight"))
       - Number(keys.has("KeyA") || keys.has("ArrowLeft"));
     s.hand = clamp(s.hand+direction*dt*1.65,-1,1);
@@ -146,7 +168,9 @@ const bathToys = (() => {
       s.facing = s.vx >= 0 ? 1 : -1;
       s.bob = .45;
       ring(s.x,s.z);
+      splash(s.x,s.z,5,.95);
     }
+    const prevX = s.x, prevZ = s.z;
     if (s.phase === "incoming") {
       s.z += dt*toys[s.toy].speed;
       if (s.z>1.06) {
@@ -160,6 +184,14 @@ const bathToys = (() => {
         if (s.returns%3===0) s.laugh = .45;
         ring(s.x,0);
       }
+    }
+    const lastPt = s.trail[s.trail.length - 1];
+    const distPt = lastPt ? Math.hypot(s.x - lastPt.x, (s.z - lastPt.z) * 1.4) : Infinity;
+    if (distPt >= .038) {
+      const dx = s.x - prevX, dz = s.z - prevZ;
+      const len = Math.hypot(dx, dz) || 1;
+      s.trail.push({ x: s.x, z: clamp(s.z, 0, 1), nx: -dz / len, nz: dx / len, age: 0 });
+      if (s.trail.length > 36) s.trail.shift();
     }
   }
   function project(x,z) {
@@ -191,6 +223,39 @@ const bathToys = (() => {
       ctx.drawImage(art.view,8,y*941/720,1656,3*941/720,-6+wave*4,y,1292,3);
     }
     ctx.globalAlpha = 1;
+    // Calm lapping foam rim hugging the left & right marble tub walls + discrete sunlit sparkles.
+    ctx.save();
+    for (const side of [-1, 1]) {
+      const x0 = side < 0 ? 415 : 865;
+      const x1 = side < 0 ? 0 : 1280;
+      const y0 = 395, y1 = 575;
+      for (const layer of [0, 1]) {
+        ctx.beginPath();
+        const inset = layer === 0 ? 5 : 15;
+        for (let step = 0; step <= 24; step++) {
+          const u = step / 24;
+          const bx = x0 + (x1 - x0) * u - side * inset * (0.6 + 0.7 * u);
+          const by = y0 + (y1 - y0) * u + Math.sin(u * 14 - s.clock * (2.1 - layer * 0.5) + side) * (1.8 + layer * 1.2);
+          if (step === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+        }
+        ctx.strokeStyle = layer === 0 ? "#e6ffff" : "#a8eef0";
+        ctx.globalAlpha = layer === 0 ? .30 : .15;
+        ctx.lineWidth = layer === 0 ? 2.1 : 1.3;
+        ctx.stroke();
+      }
+    }
+    for (let i = 0; i < 20; i++) {
+      const sp = Math.sin(s.clock * (1.25 + (i % 5) * 0.25) + i * 2.13);
+      if (sp <= 0.62) continue;
+      const u = ((i * 73) % 100) / 100;
+      const v = ((i * 41) % 100) / 100;
+      const [gx, gy] = project((u - 0.5) * 1.65, 0.08 + v * 0.85);
+      ctx.globalAlpha = Math.pow((sp - 0.62) / 0.38, 2) * 0.68;
+      ctx.fillStyle = i % 2 ? "#fff9d8" : "#e2ffff";
+      const sz = i % 3 === 0 ? 2.5 : 1.6;
+      ctx.fillRect(Math.round(gx), Math.round(gy), sz, sz);
+    }
+    ctx.restore();
     if (s.foam) {
       for (let i=0;i<160;i++) {
         const side = i%2 ? 1 : -1;
@@ -241,6 +306,43 @@ const bathToys = (() => {
     for (const r of s.rings) {
       const [x,y] = project(r.x,r.z);
       ripple(x,y,(26+83*r.age)*(1+r.z*.65),.74*(1-r.age/.85));
+    }
+    // Curved sailed-path double-arm wake behind the gliding toy (bends naturally on bank bounces).
+    if (s.trail && s.trail.length >= 2) {
+      ctx.save();
+      ctx.lineCap = "round";
+      for (let i = 0; i < s.trail.length - 1; i++) {
+        const p0 = s.trail[i], p1 = s.trail[i + 1];
+        if (Math.hypot(p1.x - p0.x, p1.z - p0.z) > .35) continue;
+        const u0 = p0.age / 1.35, u1 = p1.age / 1.35, uMid = (u0 + u1) * .5;
+        if (uMid >= 1) continue;
+        const env = Math.sin(Math.min(1, uMid * 5.5) * Math.PI * .5) * Math.pow(1 - uMid, 1.25);
+        if (env < .02) continue;
+        const [x0, y0] = project(p0.x, p0.z);
+        const [x1, y1] = project(p1.x, p1.z);
+        const sc0 = 1 + p0.z * .85, sc1 = 1 + p1.z * .85;
+
+        // Soft center wash
+        ctx.globalAlpha = env * .16;
+        ctx.strokeStyle = "#9cf2f2";
+        ctx.lineWidth = (6 + uMid * 14) * sc1;
+        ctx.beginPath(); ctx.moveTo(x0, y0 + 2); ctx.lineTo(x1, y1 + 2); ctx.stroke();
+
+        // Twin curved foam arms spreading outward in screen space
+        const w0 = (14 + Math.pow(u0, .8) * 44) * sc0;
+        const w1 = (14 + Math.pow(u1, .8) * 44) * sc1;
+        for (const side of [-1, 1]) {
+          const brk = .70 + .30 * Math.sin(s.clock * 5 - uMid * 11 + side * 1.6);
+          ctx.globalAlpha = env * .58 * brk;
+          ctx.strokeStyle = uMid < .42 ? "#ecffff" : "#b8f4f4";
+          ctx.lineWidth = Math.max(1.1, (2.6 - uMid * 1.3) * sc1);
+          ctx.beginPath();
+          ctx.moveTo(x0 + p0.nx * side * w0, y0 + 2 + p0.nz * side * w0 * .28);
+          ctx.lineTo(x1 + p1.nx * side * w1, y1 + 2 + p1.nz * side * w1 * .28);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
     }
     const panel = (x,y,width,height,text,size=16) => {
       drawGlassPanel(x,y,width,height,.8);
@@ -318,6 +420,22 @@ const bathToys = (() => {
       ctx.ellipse(x, y + 2, size * .40 * Math.abs(scaleX), size * .09, 0, .15 * Math.PI, .85 * Math.PI);
       ctx.stroke();
       ctx.restore();
+      // Ballistic pixel spray droplets from pushes and side-wall banks
+      if (s.sprays && s.sprays.length) {
+        ctx.save();
+        for (const sp of s.sprays) {
+          const [sx, sy] = project(sp.x, sp.z);
+          const p = sp.age / sp.maxAge;
+          const sc = 1 + sp.z * .75;
+          const px = sx + sp.dx * sp.age * sc;
+          const py = sy + (sp.dy * sp.age + 95 * sp.age * sp.age) * sc;
+          ctx.globalAlpha = Math.sin(p * Math.PI) * .82;
+          ctx.fillStyle = "#ecffff";
+          const sz = (1.8 + (1 - p) * 1.4) * sc;
+          ctx.fillRect(Math.round(px), Math.round(py), sz, sz);
+        }
+        ctx.restore();
+      }
       ctx.drawImage(art.hands,640+s.hand*478-161,543-55*Math.sin(Math.PI*s.push/.27),322,322);
       panel(20,18,198,54,"‹  "+w[s.toy]+"   1–3");
       panel(239,18,310,54,w[3]+"  "+s.returns+"     "+w[4]+"  "+s.best);

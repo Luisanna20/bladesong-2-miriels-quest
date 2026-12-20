@@ -61,21 +61,80 @@
       pondPath(ctx);
       ctx.clip();
 
-      // Each ripple stays where the duck made it and spreads as the bird moves.
-      for (let index = 0; index < 5; index++) {
-        const age = (time + index * 0.36) % 1.8;
-        const origin = duckPose(time - age);
-        const p = age / 1.8;
-        const moving = origin.direction !== 0;
-        const angle = origin.direction > 0 ? Math.PI : 0;
-        const arc = moving ? 1.32 : Math.PI;
+      // Curved sailed-path double-arm V-wake sampled along the duck's real historical trajectory.
+      const WAKE_SECONDS = 2.6;
+      const WAKE_SAMPLES = 22;
+      const samples = [];
+      for (let i = 0; i <= WAKE_SAMPLES; i += 1) {
+        const age = (i / WAKE_SAMPLES) * WAKE_SECONDS;
+        const p = duckPose(time - age);
+        const pPrev = duckPose(time - age - 0.08);
+        const vx = (p.x - pPrev.x) / 0.08;
+        const vy = (p.y - pPrev.y) / 0.08;
+        const spd = Math.hypot(vx, vy);
+        const dx = spd > 0.4 ? vx / spd : (p.direction || 1);
+        const dy = spd > 0.4 ? vy / spd : 0;
+        samples.push({
+          x: p.x - dx * 7,
+          y: p.y + 6 - dy * 3,
+          nx: -dy,
+          ny: dx,
+          age,
+          speed: Math.min(1, spd / 42),
+          moving: p.direction !== 0,
+        });
+      }
+
+      ctx.save();
+      ctx.lineCap = "round";
+      for (let i = 0; i < samples.length - 1; i += 1) {
+        const s0 = samples[i];
+        const s1 = samples[i + 1];
+        if (!s0.moving && !s1.moving) continue;
+        const u0 = s0.age / WAKE_SECONDS;
+        const u1 = s1.age / WAKE_SECONDS;
+        const uMid = (u0 + u1) * 0.5;
+        const env = Math.sin(Math.min(1, uMid * 5.5) * Math.PI * 0.5)
+          * Math.pow(1 - uMid, 1.3)
+          * Math.max(s0.speed, s1.speed);
+        if (env < 0.02) continue;
+
+        // Soft center wash
+        ctx.globalAlpha = env * 0.16;
+        ctx.strokeStyle = "#88d4c8";
+        ctx.lineWidth = 3 + uMid * 5;
         ctx.beginPath();
-        ctx.ellipse(origin.x - origin.direction * 9, origin.y + 5,
-          6 + 25 * p, 2 + 10 * p, 0, angle - arc, angle + arc);
-        ctx.strokeStyle = "#b7ebde";
-        ctx.globalAlpha = (moving ? 0.33 : 0.19) * Math.sin(p * Math.PI);
-        ctx.lineWidth = 1.15;
+        ctx.moveTo(s0.x, s0.y);
+        ctx.lineTo(s1.x, s1.y);
         ctx.stroke();
+
+        // Twin curved foam V-arms
+        const w0 = 4.5 + Math.pow(u0, 0.78) * 18;
+        const w1 = 4.5 + Math.pow(u1, 0.78) * 18;
+        for (const side of [-1, 1]) {
+          const foamBreak = 0.68 + 0.32 * Math.sin(time * 3.5 - uMid * 10 + side * 1.4);
+          ctx.globalAlpha = env * 0.55 * foamBreak;
+          ctx.strokeStyle = uMid < 0.4 ? "#daf8f0" : "#a8e3d7";
+          ctx.lineWidth = Math.max(0.8, 1.65 - uMid * 0.75);
+          ctx.beginPath();
+          ctx.moveTo(s0.x + s0.nx * side * w0, s0.y + s0.ny * side * w0 * 0.55);
+          ctx.lineTo(s1.x + s1.nx * side * w1, s1.y + s1.ny * side * w1 * 0.55);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Gentle resting concentric ripples while the duck pauses to drink or preen.
+      if (duck.direction === 0) {
+        for (let index = 0; index < 3; index += 1) {
+          const p = ((time * 0.55 + index / 3) % 1 + 1) % 1;
+          ctx.beginPath();
+          ctx.ellipse(duck.x, duck.y + 6, 8 + 20 * p, 3 + 8 * p, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = "#bcece1";
+          ctx.globalAlpha = 0.28 * Math.sin(p * Math.PI);
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
       }
       ctx.globalAlpha = 1;
       ctx.imageSmoothingEnabled = true;
@@ -91,11 +150,11 @@
         drawH,
       );
 
-      // A thin moving waterline settles the sprite into the pond surface.
+      // A thin moving waterline & soft foam collar settles the sprite into the pond surface.
       ctx.beginPath();
-      ctx.ellipse(duck.x, duck.y + 5 + bob, 16, 3, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(160, 224, 211, 0.34)";
-      ctx.lineWidth = 2;
+      ctx.ellipse(duck.x, duck.y + 5.5 + bob, 16, 3.2, 0, 0.08 * Math.PI, 0.92 * Math.PI);
+      ctx.strokeStyle = "rgba(202, 245, 236, 0.46)";
+      ctx.lineWidth = 1.6;
       ctx.stroke();
       ctx.restore();
     }
