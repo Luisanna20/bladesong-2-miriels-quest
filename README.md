@@ -8,7 +8,13 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 ## Update History
 
-### Latest Update — Living Water Overhaul, Combat Game-Feel & Soft Navigation
+### Latest Update — 8-Frame IK Walk Cycles, Unified Swimsuit Sheets & Street Bridge Navigation
+- **8-Frame IK Walk Animations:** added smoother 8-frame inverse-kinematics walking cycles for **home Miriel** (`down/up/left/right`, keeping original resting poses intact), **Katarina** (`down/up/left/right` + dedicated `leftIdle` frame), and the **Arnor street guard** (`left/right` patrol cycles with matching stride timing), plus separate left-walk / mirrored-right-idle handling in `currentHomeFrame`.
+- **Unified Swimsuit Sprite Sheets (`src/bathroom.js`):** consolidated the separate bathroom swimsuit sheets into unified whole-body sheets (`swim-home.webp` and `secret-swim-home.webp`) with complete 8-frame walks in 6 directions, matching home idle/blink/turn/stretch poses, cleaner mirror reflections, and silhouette-safe drawing (`silhouetteOnly`).
+- **Annuminas Street Canal Bridge & Fountain Depth:** opened the south-east canal stairs and arched bridge deck in the street walk mask (extending the southern `maxY` clamp for the stair landing), added a curved parapet/railing depth cutout for walking across the bridge, and aligned the street fountain `depthY` (`810 → 746`).
+- **WebP Optimization:** converted 83 new sprite assets from `7.63 MB` PNG to `1.63 MB` WebP (`78.6%` smaller).
+
+### Previous Update — Living Water Overhaul, Combat Game-Feel & Soft Navigation
 
 #### Water & Curved Wakes — Before & After
 ![Garden Pool & Flaky Wake — Before and After](./screenshots/compare-water-garden.gif)

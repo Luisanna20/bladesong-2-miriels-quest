@@ -1,4 +1,15 @@
 window.katarinaHome34Meta = {
+  left: [{
+    src: "./assets/katarina_home_34/walk-ik/leftIdle-0.webp",
+    width: 170, height: 240, anchorX: 85, anchorY: 234, scale: 0.3
+  }],
+  ...Object.fromEntries(["down", "up", "left", "right"].map(dir => [
+    "walk_" + dir,
+    Array.from({ length: 8 }, (_, i) => ({
+      src: "./assets/katarina_home_34/walk-ik/" + dir + "-" + i + ".webp" + (dir === "left" ? "?v=belt-1" : ""),
+      width: 170, height: 240, anchorX: 85, anchorY: 234, scale: 0.3
+    }))
+  ])),
   "down": [
     {
       "src": "./assets/katarina_home_34/frames/down-0.webp",

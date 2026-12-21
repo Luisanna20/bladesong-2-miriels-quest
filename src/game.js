@@ -1538,7 +1538,13 @@ const homeLocations = {
     walkMask: "street",
     start: STREET_FROM_HOME_SPAWN,
     overlays: [
-      { animationKey: "streetFountain", depthY: 810 },
+      { animationKey: "streetFountain", depthY: 746 },
+      {
+        // Near stair parapet and the curved rail in front of the bridge deck.
+        cutout: true,
+        polygon: [1221, 917, 1248, 897, 1281, 866, 1299, 840, 1296, 825, 1310, 815, 1311, 802, 1317, 788, 1325, 804, 1324, 815, 1338, 821, 1338, 813, 1348, 806, 1349, 816, 1372, 818, 1402, 825, 1434, 838, 1460, 858, 1485, 881, 1494, 886, 1495, 869, 1501, 864, 1508, 881, 1507, 889, 1515, 893, 1515, 940, 1222, 940],
+        depthLine: [[1221,940],[1317,883],[1340,859],[1410,866],[1498,940]],
+      },
       { imageKey: "streetForeground", depthY: HOME_MAP_H + 2 },
     ],
     exits: [
@@ -1701,6 +1707,7 @@ const streetGuardHome = {
   idleFrame: 0,
   isMoving: false,
   walkFps: 6.5,
+  walkCycle: [0, 1, 2, 3, 4, 5], // Keep the original stride duration for eight-frame side walks.
   wait: 1.8,
   routeIndex: 0,
   path: [],
@@ -3201,8 +3208,10 @@ function moveHomeActorWithSoftSlide(actor, dx, dy, locationId = state.homeLocati
   const stepLen = Math.hypot(dx, dy);
   if (stepLen < 0.0001) return false;
 
+  // The foot of the canal stairs lies below the usual camera margin.
+  const maxY = HOME_MAP_H - 42 + (locationId === "street" ? clamp(actor.x - 1070, 0, 27) : 0);
   const nextX = clamp(actor.x + dx, 38, HOME_MAP_W - 38);
-  const nextY = clamp(actor.y + dy, 88, HOME_MAP_H - 42);
+  const nextY = clamp(actor.y + dy, 88, maxY);
 
   if (isHomeWalkablePoint(nextX, nextY, locationId)) {
     actor.x = nextX;
@@ -3226,7 +3235,7 @@ function moveHomeActorWithSoftSlide(actor, dx, dy, locationId = state.homeLocati
         tx *= slideScale;
         ty *= slideScale;
         const sx = clamp(actor.x + tx, 38, HOME_MAP_W - 38);
-        const sy = clamp(actor.y + ty, 88, HOME_MAP_H - 42);
+        const sy = clamp(actor.y + ty, 88, maxY);
         if (isHomeWalkablePoint(sx, sy, locationId)) {
           actor.x = sx;
           actor.y = sy;
@@ -3234,7 +3243,7 @@ function moveHomeActorWithSoftSlide(actor, dx, dy, locationId = state.homeLocati
         }
         // Slight inward nudge along normal to glide cleanly around rounded furniture corners.
         const nudgedX = clamp(sx + normal.x * 1.2, 38, HOME_MAP_W - 38);
-        const nudgedY = clamp(sy + normal.y * 1.2, 88, HOME_MAP_H - 42);
+        const nudgedY = clamp(sy + normal.y * 1.2, 88, maxY);
         if (isHomeWalkablePoint(nudgedX, nudgedY, locationId)) {
           actor.x = nudgedX;
           actor.y = nudgedY;
@@ -3252,7 +3261,7 @@ function moveHomeActorWithSoftSlide(actor, dx, dy, locationId = state.homeLocati
     const rx = (dx * c - dy * s) * retain;
     const ry = (dx * s + dy * c) * retain;
     const cx = clamp(actor.x + rx, 38, HOME_MAP_W - 38);
-    const cy = clamp(actor.y + ry, 88, HOME_MAP_H - 42);
+    const cy = clamp(actor.y + ry, 88, maxY);
     if (isHomeWalkablePoint(cx, cy, locationId)) {
       actor.x = cx;
       actor.y = cy;
@@ -9791,7 +9800,7 @@ function drawHomeZombie(time) {
 }
 
 function drawHomePlayer(time, silhouetteOnly = false) {
-  if (bath.inside(state.homeLocation) && bath.swimsuit) return bath.drawPlayer();
+  if (bath.inside(state.homeLocation) && bath.swimsuit) return bath.drawPlayer(silhouetteOnly);
   if (state.homeLocation === "garden" && state.gardenBenchId) {
     if (!silhouetteOnly) drawGardenBenchMiriel(player.idleClock);
     return;
@@ -9964,12 +9973,19 @@ function currentHomeFrame(sprites, actor, time) {
   let group = actor.dir || "down";
   let flip = false;
 
-  // Spawns and saves can specify "left" directly. Walking uses a mirrored right pose.
-  if (group === "left" && !sprites.left?.length) {
+  const moving = actor === player
+    ? controls.left || controls.right || controls.up || controls.down
+    : typeof actor.isMoving === "boolean"
+      ? actor.isMoving
+      : actor.wait <= 0;
+  const homeOutfit = usesHomeOutfit(actor, sprites);
+  // A separate left walk can coexist with a mirrored right idle pose.
+  const hasLeft = sprites.left?.length || (moving && sprites.walk_left?.length);
+  if (group === "left" && !hasLeft) {
     group = "right";
     flip = true;
   } else if (group === "right") {
-    if (actor.facing < 0 && sprites.left?.length) {
+    if (actor.facing < 0 && hasLeft) {
       group = "left";
       flip = false;
     } else {
@@ -9987,14 +10003,9 @@ function currentHomeFrame(sprites, actor, time) {
       flip = false;
     }
   }
-  const steps = actor === strangePeasantHome && actor.isMoving && !state.homeDialogueNode &&
+  const steps = moving && (homeOutfit || actor === katarinaHome || actor === streetGuardHome || (actor === strangePeasantHome && !state.homeDialogueNode)) &&
     sprites["walk_" + group];
   const frames = steps || sprites[group] || sprites.down;
-  const moving = actor === player
-    ? controls.left || controls.right || controls.up || controls.down
-    : typeof actor.isMoving === "boolean"
-      ? actor.isMoving
-      : actor.wait <= 0;
   const clock = actor === player ? player.moveClock : actor.moveClock;
   if (!moving && actor === player && sprites === miriel && state.homeMirielOutfit === "combat") {
     const elapsed = actor.idleClock - HOME_FACE_CAMERA_DELAY;
@@ -10018,7 +10029,6 @@ function currentHomeFrame(sprites, actor, time) {
   const idleFrames = actor === player && state.homeMirielOutfit === "home"
     ? sprites[idleGroup]
     : null;
-  const homeOutfit = usesHomeOutfit(actor, sprites);
   if (!moving && homeOutfit) {
     const elapsed = actor.idleClock - HOME_FACE_CAMERA_DELAY;
     if (elapsed < 0) {

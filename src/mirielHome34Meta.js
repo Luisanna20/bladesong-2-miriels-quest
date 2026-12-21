@@ -312,3 +312,11 @@ window.mirielHome34Meta.standing = [
     ...homeStandingPose, src: "./assets/miriel_home_34/idle/pose-" + i + ".webp",
   })),
 ];
+
+// Keep the original resting poses separate from the eight-frame walking cycles.
+for (const dir of ["down", "up", "left", "right"]) {
+  const ref = window.mirielHome34Meta[dir === "left" ? "right" : dir][0];
+  window.mirielHome34Meta["walk_" + dir] = Array.from({ length: 8 }, (_, i) => ({
+    ...ref, src: "./assets/miriel_home_34/walk-ik/" + dir + "-" + i + ".webp"
+  }));
+}

@@ -31,25 +31,12 @@ const bath = (() => {
   }
   const door = new Image(), swim = new Image(), faces = new Image();
   door.src = "./assets/bathroom/door.webp";
-  swim.src = "./assets/bathroom/swim.webp";
-  const idle = new Image();
-  idle.src = "./assets/bathroom/swim-idle.webp";
-  const sideWalk = new Image();
-  sideWalk.src = "./assets/bathroom/swim-side.webp";
-  // Centre each pose on the torso and pin the planted foot to the floor.
-  const sideFrames = [
-    [229,434],[670,434],[1116,434],[1558,434],
-    [229,876],[670,876],[1116,876],[1558,876],
-  ];
+  swim.src = "./assets/bathroom/swim-home.webp?v=whole-1";
   faces.src = "./assets/bathroom/faces.webp";
-  const secretSwim = new Image(), secretIdle = new Image(), secretSideWalk = new Image();
-  let secretLoaded = false, secretMode = false;
+  const secretSwim = new Image();
+  let secretMode = false;
   function loadSecretArt() {
-    if (secretLoaded) return;
-    secretLoaded = true;
-    secretSwim.src = "./assets/bathroom/secret-swim.webp";
-    secretIdle.src = "./assets/bathroom/secret-swim-idle.webp";
-    secretSideWalk.src = "./assets/bathroom/secret-swim-side.webp";
+    if (!secretSwim.src) secretSwim.src = "./assets/bathroom/secret-swim-home.webp?v=whole-1";
   }
   try {
     if (window.localStorage && localStorage.getItem("bladesong2_lake_mode") === "1") {
@@ -88,8 +75,6 @@ const bath = (() => {
     });
   }
   const activeSwim = () => (secretMode && imageReady(secretSwim) ? secretSwim : swim);
-  const activeIdle = () => (secretMode && imageReady(secretIdle) ? secretIdle : idle);
-  const activeSideWalk = () => (secretMode && imageReady(secretSideWalk) ? secretSideWalk : sideWalk);
   const durations = { filling: 6, foaming: 2, draining: 4 };
   const next = { filling: "filled", foaming: "foamed", draining: "empty" };
   const inside = id => id === "bathroom" || id === "privy";
@@ -238,7 +223,7 @@ const bath = (() => {
     if (imageReady(door)) ctx.drawImage(door,1527-Math.round(camera.x),468-Math.round(camera.y));
   }
   // The mirror reverses depth, not the screen's horizontal axis.
-  const opposite = { up:"down", down:"up", upRight:"downRight", downRight:"upRight" };
+  const opposite = { up:"down", down:"up", walk_up:"walk_down", walk_down:"walk_up", upRight:"downRight", downRight:"upRight" };
   function drawReflection() {
     const offset = player.x - (209 + 579 * .75);
     const distance = player.y - 462;
@@ -252,9 +237,7 @@ const bath = (() => {
     ctx.scale(scale,scale);
     ctx.translate(0,150);
     if (api.swimsuit && imageReady(activeSwim())) {
-      // The front and back poses lift opposite screen-side hands.
-      if (player.dir === "up" || player.dir === "down") ctx.scale(-1,1);
-      drawSwimPose(opposite[player.dir] || player.dir);
+      drawSwimPose(true);
     } else {
       const sprites = state.homeMirielOutfit === "combat" ? miriel : homeMiriel;
       if (sprites) {
@@ -558,50 +541,57 @@ const bath = (() => {
     const frame = Number(blink) + (turn ? 2 : 0);
     ctx.drawImage(faces,w*frame,h*row,w,h,x-60,245+Math.sin(time*1.4+row)*2,120,120);
   }
-  function drawSwimIdle(row, cy) {
-    const seconds = player.idleClock;
-    const gesture = (seconds + 6) % 13;
-    const blink = seconds % 4.25;
-    const pose = gesture < .15 ? 1 : gesture < .31 ? 2 : gesture < .83 ? 3
-      : gesture < .99 ? 2 : gesture < 1.14 ? 1 : 0;
-    const closing = row !== 2 && blink > 3.27 && blink < 3.42;
-    const curSwim = activeSwim();
-    const curIdle = activeIdle();
-    const sheet = imageReady(curIdle) && (pose || closing) ? curIdle : curSwim;
-    const centre = [148,391,633,876][pose];
-    // Keep the same arm raised in the rear view.
-    if (row === 2 && pose === 1) ctx.scale(-1,1);
-    const lift = .85 * (1 - Math.cos(seconds * 1.8));
-    // Split below the fingertips so resting hands disappear when the arm lifts.
-    ctx.drawImage(sheet,centre-116,cy,232,294,-39,-150-lift,78,99+lift);
-    ctx.drawImage(curSwim,32,cy+294,232,161,-39,-51,78,54);
-  }
-  function drawPlayer() {
+  // The first six rows hold complete walking frames. The last two contain
+  // the same resting, blinking, turning and stretching poses as the home set.
+  const swimRows = {right:0, left:1, down:2, up:3, downRight:4, upRight:5};
+  function drawPlayer(silhouetteOnly = false) {
     if (api.seated || !imageReady(activeSwim())) return;
     ctx.save();
     ctx.translate(Math.round(player.x-camera.x),Math.round(player.y-camera.y));
-    oval(0,-2,24,6,"#07100a55");
-    drawSwimPose(player.dir);
+    if (!silhouetteOnly) oval(0,-2,24,6,"#07100a55");
+    drawSwimPose(false);
     ctx.restore();
   }
-  function drawSwimPose(dir) {
-    const curSwim = activeSwim();
-    const curSideWalk = activeSideWalk();
-    const row = dir === "up" ? 2 : dir === "down" ? 0 : 1;
-    const frame = player.moveClock > 0 ? Math.floor(player.moveClock*8)%4 : 0;
-    const cx = [148,391,633,875][frame];
-    const cy = [24,538,1050][row];
-    if (row === 1 && (dir === "left" || player.facing < 0)) ctx.scale(-1,1);
-    ctx.imageSmoothingEnabled = true;
-    if (player.moveClock === 0) {
-      drawSwimIdle(row, cy);
-    } else if (row === 1 && imageReady(curSideWalk)) {
-      const step = Math.floor(player.moveClock * PLAYER_SPEED / 17) % sideFrames.length;
-      const [anchor,foot] = sideFrames[step];
-      ctx.drawImage(curSideWalk,anchor-132,foot-432,264,438,-46,-151,92,153);
+  function drawSwimPose(reflection) {
+    const walking = controls.left || controls.right || controls.up || controls.down;
+    const left = player.dir === "left" || player.facing < 0;
+    let dir = player.dir;
+    let index, flip = false;
+    if (walking) {
+      if (dir === "right" && left) dir = "left";
+      if (reflection) dir = opposite[dir] || dir;
+      flip = (dir === "upRight" || dir === "downRight") && left;
+      const step = Math.floor(player.moveClock * player.walkFps * 8 / player.walkCycle.length) % 8;
+      index = (swimRows[dir] ?? 2) * 8 + step;
     } else {
-      ctx.drawImage(curSwim,cx-116,cy,232,455,-39,-150,78,153);
+      const idle = player.idleClock, elapsed = idle - HOME_FACE_CAMERA_DELAY;
+      const turn = elapsed >= 0 ? idleTurnFrame(homeMiriel,player,elapsed) : null;
+      if (turn) {
+        dir = ["right","downRight","upRight"].find(key => homeMiriel[key][0].image === turn.image) || "down";
+      } else if (elapsed >= 0) dir = "down";
+      if (reflection) dir = opposite[dir] || dir;
+      if (dir === "down") {
+        const edge = Math.min(elapsed % 16,3.6-elapsed % 16);
+        if (reflection) index = idle % 4.25 > 3.27 && idle % 4.25 < 3.42 ? 53 : 52;
+        else if (elapsed >= 0 && edge >= 0) {
+          const pose = Math.min(5,Math.floor(Math.max(0,edge-.36)/.145));
+          index = pose ? 56+pose : 52;
+        } else {
+          index = 52;
+          const t = elapsed < 0 ? idle : elapsed % 16 - 3.6;
+          for (const [start,pose] of homeStandingKeys) {
+            if (t < start) break;
+            index = 52+pose;
+          }
+        }
+      } else {
+        index = ({right:48,left:48,up:49,downRight:50,upRight:51})[dir] ?? 52;
+        flip = dir !== "up" && left;
+      }
     }
+    const scale = currentHomePlayerScale();
+    ctx.scale(flip ? -scale : scale,scale);
+    ctx.drawImage(activeSwim(),(index%8)*192,Math.floor(index/8)*240,192,240,-96,-234,192,240);
   }
   function drawHud() {
     const id = state.homeLocation;
