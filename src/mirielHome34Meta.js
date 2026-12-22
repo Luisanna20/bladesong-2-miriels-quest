@@ -317,6 +317,6 @@ window.mirielHome34Meta.standing = [
 for (const dir of ["down", "up", "left", "right"]) {
   const ref = window.mirielHome34Meta[dir === "left" ? "right" : dir][0];
   window.mirielHome34Meta["walk_" + dir] = Array.from({ length: 8 }, (_, i) => ({
-    ...ref, src: "./assets/miriel_home_34/walk-ik/" + dir + "-" + i + ".webp"
+    ...ref, src: "./assets/miriel_home_34/walk-ik/" + dir + "-" + i + ".webp?v=3"
   }));
 }

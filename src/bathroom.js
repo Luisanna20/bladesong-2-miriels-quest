@@ -31,12 +31,12 @@ const bath = (() => {
   }
   const door = new Image(), swim = new Image(), faces = new Image();
   door.src = "./assets/bathroom/door.webp";
-  swim.src = "./assets/bathroom/swim-home.webp?v=whole-1";
+  swim.src = "./assets/bathroom/swim-home.webp?v=skeleton-4";
   faces.src = "./assets/bathroom/faces.webp";
   const secretSwim = new Image();
   let secretMode = false;
   function loadSecretArt() {
-    if (!secretSwim.src) secretSwim.src = "./assets/bathroom/secret-swim-home.webp?v=whole-1";
+    if (!secretSwim.src) secretSwim.src = "./assets/bathroom/secret-swim-home.webp?v=skeleton-4";
   }
   try {
     if (window.localStorage && localStorage.getItem("bladesong2_lake_mode") === "1") {

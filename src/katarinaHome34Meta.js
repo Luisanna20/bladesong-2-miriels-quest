@@ -6,7 +6,7 @@ window.katarinaHome34Meta = {
   ...Object.fromEntries(["down", "up", "left", "right"].map(dir => [
     "walk_" + dir,
     Array.from({ length: 8 }, (_, i) => ({
-      src: "./assets/katarina_home_34/walk-ik/" + dir + "-" + i + ".webp" + (dir === "left" ? "?v=belt-1" : ""),
+      src: "./assets/katarina_home_34/walk-ik/" + dir + "-" + i + ".webp" + "?v=skeleton-1",
       width: 170, height: 240, anchorX: 85, anchorY: 234, scale: 0.3
     }))
   ])),

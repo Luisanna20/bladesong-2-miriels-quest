@@ -38,6 +38,9 @@
       rings: [],
       sprays: [],
       bank: 0,
+      play: null, // {x, y}: wait for the ball here, facing Lotanari
+      hop: 0,
+      diveClock: options.elapsed ?? 0,
     };
 
     const WAKE_MAX_AGE = 3.8;
@@ -88,7 +91,15 @@
 
     function update(dt) {
       flaky.elapsed += dt;
-      if (flaky.pauseTime > 0) {
+      if (flaky.play) {
+        const dx = flaky.play.x - flaky.x;
+        const dy = flaky.play.y - flaky.y;
+        const distance = Math.hypot(dx, dy) || 1;
+        const pace = Math.min(52, distance * 1.7);
+        const turn = 1 - Math.exp(-dt * 3.2);
+        flaky.vx += (dx / distance * pace - flaky.vx) * turn;
+        flaky.vy += (dy / distance * pace - flaky.vy) * turn;
+      } else if (flaky.pauseTime > 0) {
         flaky.pauseTime = Math.max(0, flaky.pauseTime - dt);
         const coast = Math.exp(-dt * 3.4);
         flaky.vx *= coast;
@@ -115,7 +126,7 @@
       const normalizedX = (flaky.x - SWIM_AREA.x) / SWIM_AREA.rx;
       const normalizedY = (flaky.y - SWIM_AREA.y) / SWIM_AREA.ry;
       const edgeDistance = Math.hypot(normalizedX, normalizedY);
-      if (edgeDistance > 0.96) {
+      if (edgeDistance > 0.96 && !flaky.play) {
         flaky.x = SWIM_AREA.x + normalizedX / edgeDistance * SWIM_AREA.rx * 0.95;
         flaky.y = SWIM_AREA.y + normalizedY / edgeDistance * SWIM_AREA.ry * 0.95;
         chooseTarget();
@@ -137,9 +148,15 @@
           flaky.view = flaky.dirY < 0 ? "back" : "front";
         }
       }
+      if (flaky.play && Math.hypot(flaky.play.x - flaky.x, flaky.play.y - flaky.y) < 22) {
+        flaky.view = "side";
+        flaky.facing = -1;
+      }
       flaky.stroke = (flaky.stroke + dt * Math.min(1.2, speed / 30)) % 1;
 
-      const divePhase = flaky.elapsed % 18;
+      // No new dives during the game.
+      if (!flaky.play || flaky.state === "dive") flaky.diveClock += dt;
+      const divePhase = flaky.diveClock % 18;
       const diving = divePhase >= 12.2 && divePhase < 14.8;
       const prevState = flaky.state;
       if (diving && prevState !== "dive") {
@@ -219,7 +236,12 @@
     }
 
     chooseTarget();
-    return { flaky, update, poolClip: { ...POOL_CLIP }, route: { ...SWIM_AREA }, chooseTarget };
+    function splash(x, y, strength = 1) {
+      spawnSplashRing(x, y, strength);
+      if (strength >= 0.8) spawnSpray(x, y - 2, 9, 1.3);
+    }
+
+    return { flaky, update, splash, poolClip: { ...POOL_CLIP }, route: { ...SWIM_AREA }, chooseTarget };
   }
 
   // Per-pose [draw size, horizontal anchor, crown height in the 256px cell].
@@ -236,7 +258,7 @@
     const [size, anchor, crown] = poses[index];
     const left = -anchor * size / 256;
     const upper = top - crown * size / 256;
-    const waterline = 8 - depth * 38;
+    const waterline = 8 - depth * 38 + (flaky.hop || 0);
     const cut = Math.max(0, Math.min(size, waterline - upper));
     const split = cut * 256 / size;
     ctx.save();
@@ -384,8 +406,10 @@
 
     ctx.save();
     ctx.globalAlpha = flaky.opacity;
-    ctx.translate(x, y + bob + depth * 6);
-    if (!diving && flaky.bank) ctx.rotate(flaky.bank);
+    const hop = diving ? 0 : flaky.hop || 0;
+    ctx.translate(x, y + bob + depth * 6 - hop);
+    // Nose up while he reaches for the ball.
+    if (!diving) ctx.rotate(flaky.bank - flaky.facing * hop * 0.018);
     ctx.imageSmoothingEnabled = true;
     if (animated) {
       ctx.globalAlpha = flaky.opacity * (1 - depth);

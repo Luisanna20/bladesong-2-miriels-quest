@@ -515,7 +515,7 @@ const CRYPT_EXIT_PROMPT_KEYS = {
   lowerDeep: "lowerCatacombEnterDepths",
 };
 const DASKWOOD_TOWN_HALL_EXIT = {
-  id: "townHallDoor",
+  id: "townHallDoor", arrow: [0, -18, 2],
   labelKey: "townHallExit",
   x: 836,
   y: 850,
@@ -526,7 +526,7 @@ const DASKWOOD_TOWN_HALL_EXIT = {
 };
 const DASKWOOD_HEADMAN_NOTE_RADIUS = 104;
 const DASKWOOD_VILLAGE_EXIT = {
-  id: "west",
+  id: "west", arrow: [28, 6, 3],
   labelKey: "villageExit",
   x: 120,
   y: 250,
@@ -536,7 +536,7 @@ const DASKWOOD_VILLAGE_EXIT = {
   y2: 316,
 };
 const DASKWOOD_BARN_EXIT = {
-  id: "barnDoor",
+  id: "barnDoor", arrow: [-30, -13, 2.5],
   labelKey: "barnExit",
   x: 330,
   y: 760,
@@ -577,9 +577,9 @@ const DASKWOOD_BARN_MAX_ACTIVE_ZOMBIES = 14;
 const DASKWOOD_VILLAGE_INTERACT_RADIUS = 88;
 const DASKWOOD_BARN_INTERACT_RADIUS = 96;
 const DASKWOOD_VILLAGE_ENTRIES = [
-  { id: "barn", x: 275, y: 684, labelKey: "villageEnterBarn", targetScreen: "daskwoodBarn", requiresGrannyLead: true },
-  { id: "centerHouse", x: 750, y: 375, labelKey: "villageEnterHouse", targetScreen: "daskwoodHouse" },
-  { id: "church", x: 1128, y: 729, labelKey: "villageEnterCouncil", targetScreen: "daskwoodTownHall", requiresHealingSkill: true },
+  { id: "barn", arrow: [-8, 6, 0], x: 275, y: 684, labelKey: "villageEnterBarn", targetScreen: "daskwoodBarn", requiresGrannyLead: true },
+  { id: "centerHouse", arrow: [-19, 10, 0], x: 750, y: 375, labelKey: "villageEnterHouse", targetScreen: "daskwoodHouse" },
+  { id: "church", arrow: [0, 20, 0], x: 1128, y: 729, labelKey: "villageEnterCouncil", targetScreen: "daskwoodTownHall", requiresHealingSkill: true },
 ];
 const DASKWOOD_VILLAGE_OVERLAYS = [
   { imageKey: "daskwoodVillageHouseCenter", depthY: 340, occluderBottomY: 340, blocksArrows: true, hitbox: { x1: 658, y1: 114, x2: 953, y2: 390 } },
@@ -1022,6 +1022,7 @@ const homeDialogueNodes = {
       { labelKey: "homeModDoorCrypt", action: "modStartCrypt" },
       { labelKey: "homeModDoorBarracks", action: "modStartDeadBarracks" },
       { labelKey: "homeModDoorFinalNecromancer", action: "modStartFinalNecromancer" },
+      { labelKey: "homeModDoorFreeRoam", action: "modStartFreeRoam" },
       { labelKey: "homeModDoorNormal", action: "modContinueNormal" },
     ],
   },
@@ -1386,19 +1387,19 @@ const homeLocations = {
       },
     ],
     exits: [
-      { id: "stairs", labelKey: "homeExitBedroomToHall", x: 1000, y: 600, target: "hall", spawn: { x: 1060, y: 525, dir: "down" } },
+      { id: "stairs", labelKey: "homeExitBedroomToHall", arrow: [49, 11, 1.5], x: 1000, y: 600, target: "hall", spawn: { x: 1060, y: 525, dir: "down" } },
     ],
   },
   bathroom: {
     nameKey: "bathName", imageKey: "bathroom", start: {x: 475, y: 538, dir: "right"},
     exits: [
-      {id: "bathHall", labelKey: "homeExitKitchenToHall", x: 413, y: 533, target: "hall", spawn: {x: 1455, y: 626, dir: "left"}},
-      {id: "privy", labelKey: "bathPrivy", x: 499, y: 426, target: "privy", spawn: {x: 836, y: 585, dir: "up"}},
+      {id: "bathHall", labelKey: "homeExitKitchenToHall", arrow: [14, 0, 3], x: 413, y: 533, target: "hall", spawn: {x: 1455, y: 626, dir: "left"}},
+      {id: "privy", labelKey: "bathPrivy", arrow: [0, 0, 0], x: 499, y: 426, target: "privy", spawn: {x: 836, y: 585, dir: "up"}},
     ],
   },
   privy: {
     nameKey: "privyName", imageKey: "privy", start: {x: 836, y: 585, dir: "up"},
-    exits: [{id: "backBath", labelKey: "bathBack", x: 836, y: 605, target: "bathroom", spawn: {x: 511, y: 472, dir: "down"}}],
+    exits: [{id: "backBath", labelKey: "bathBack", arrow: [0, 12, 2], x: 836, y: 605, target: "bathroom", spawn: {x: 511, y: 472, dir: "down"}}],
   },
   hall: {
     nameKey: "homeHall",
@@ -1448,10 +1449,10 @@ const homeLocations = {
       },
     ],
     exits: [
-      { id: "upstairs", labelKey: "homeExitHallToBedroom", x: 1060, y: 525, target: "bedroom", spawn: { x: 1000, y: 600, dir: "up" } },
-      { id: "kitchen", labelKey: "homeExitHallToKitchen", x: 1390, y: 285, target: "kitchen", spawn: { x: 835, y: 760, dir: "up" } },
-      { id: "bathroom", labelKey: "bathEnter", x: 1510, y: 631, target: "bathroom" },
-      { id: "frontDoor", labelKey: "homeExitHallToStreet", x: 835, y: 735, target: "street", spawn: STREET_FROM_HOME_SPAWN, requiresDoorStatus: "armed" },
+      { id: "upstairs", labelKey: "homeExitHallToBedroom", arrow: [-10, 0, 0], x: 1060, y: 525, target: "bedroom", spawn: { x: 1000, y: 600, dir: "up" } },
+      { id: "kitchen", labelKey: "homeExitHallToKitchen", arrow: [0, 6, 0], x: 1390, y: 285, target: "kitchen", spawn: { x: 835, y: 760, dir: "up" } },
+      { id: "bathroom", labelKey: "bathEnter", arrow: [0, 0, 1], x: 1510, y: 631, target: "bathroom" },
+      { id: "frontDoor", labelKey: "homeExitHallToStreet", arrow: [-14, -85, 2], x: 835, y: 735, target: "street", spawn: STREET_FROM_HOME_SPAWN, requiresDoorStatus: "armed" },
     ],
   },
   kitchen: {
@@ -1516,8 +1517,8 @@ const homeLocations = {
       },
     ],
     exits: [
-      { id: "garden", labelKey: "homeExitKitchenToGarden", x: 390, y: 370, target: "garden", spawn: { x: 320, y: 650, dir: "right" } },
-      { id: "hall", labelKey: "homeExitKitchenToHall", x: 835, y: 760, target: "hall", spawn: { x: 1390, y: 360, dir: "down" } },
+      { id: "garden", labelKey: "homeExitKitchenToGarden", arrow: [-44, 9, 0], x: 390, y: 370, target: "garden", spawn: { x: 320, y: 650, dir: "right" } },
+      { id: "hall", labelKey: "homeExitKitchenToHall", arrow: [0, 0, 2], x: 835, y: 760, target: "hall", spawn: { x: 1390, y: 360, dir: "down" } },
     ],
   },
   garden: {
@@ -1529,7 +1530,7 @@ const homeLocations = {
       { imageKey: "gardenForegroundTrees", depthY: HOME_MAP_H + 1, playerSilhouetteAlpha: 0.34 },
     ],
     exits: [
-      { id: "kitchen", labelKey: "homeExitGardenToKitchen", x: 320, y: 650, target: "kitchen", spawn: { x: 390, y: 410, dir: "down" } },
+      { id: "kitchen", labelKey: "homeExitGardenToKitchen", arrow: [-5, 20, 3], x: 320, y: 650, target: "kitchen", spawn: { x: 390, y: 410, dir: "down" } },
     ],
   },
   street: {
@@ -1548,8 +1549,8 @@ const homeLocations = {
       { imageKey: "streetForeground", depthY: HOME_MAP_H + 2 },
     ],
     exits: [
-      { id: "forest1", labelKey: "homeExitStreetToForest1", ...STREET_FOREST_ENTRANCE, target: "forest1", spawn: { x: 80, y: 450, dir: "right" } },
-      { id: "hallFreeRoam", labelKey: "homeExitStreetToHall", ...STREET_HOME_ENTRANCE, target: "hall", spawn: { x: 835, y: 650, dir: "up" }, requiresFreeRoam: true },
+      { id: "forest1", labelKey: "homeExitStreetToForest1", arrow: [-10, -8, 0.5], ...STREET_FOREST_ENTRANCE, target: "forest1", spawn: { x: 80, y: 450, dir: "right" } },
+      { id: "hallFreeRoam", labelKey: "homeExitStreetToHall", arrow: [0, 23, 0], ...STREET_HOME_ENTRANCE, target: "hall", spawn: { x: 835, y: 650, dir: "up" }, requiresFreeRoam: true },
     ],
   },
   forest1: {
@@ -1558,8 +1559,8 @@ const homeLocations = {
     walkMask: "forest1",
     start: { x: 80, y: 450, dir: "right" },
     exits: [
-      { id: "forest2", labelKey: "homeExitForest1ToForest2", x: 1595, y: 170, target: "forest2", spawn: { x: 120, y: 250, dir: "right" } },
-      { id: "streetFreeRoam", labelKey: "homeExitForest1ToStreet", x: 80, y: 450, target: "street", spawn: STREET_FROM_POND_SPAWN, requiresFreeRoam: true },
+      { id: "forest2", labelKey: "homeExitForest1ToForest2", arrow: [4, -19, 0.5], x: 1595, y: 170, target: "forest2", spawn: { x: 120, y: 250, dir: "right" } },
+      { id: "streetFreeRoam", labelKey: "homeExitForest1ToStreet", arrow: [8, -14, 3], x: 80, y: 450, target: "street", spawn: STREET_FROM_POND_SPAWN, requiresFreeRoam: true },
     ],
   },
   forest2: {
@@ -1568,7 +1569,7 @@ const homeLocations = {
     walkMask: "forest2",
     start: { x: 120, y: 250, dir: "right" },
     exits: [
-      { id: "combat", labelKey: "homeExitForest2ToCombat", x: 1040, y: 900, targetScreen: "combat", requiresForestZombieDefeated: true },
+      { id: "combat", labelKey: "homeExitForest2ToCombat", arrow: [0, 0, 2], x: 1040, y: 900, targetScreen: "combat", requiresForestZombieDefeated: true },
     ],
   },
   daskwood: {
@@ -1577,8 +1578,8 @@ const homeLocations = {
     walkMask: "daskwood",
     start: { x: 200, y: 800, dir: "right" },
     exits: [
-      { id: "clearing", labelKey: "homeExitDaskwoodToClearing", x: 200, y: 800, targetScreen: "clearing", requiresMagicFlaskComplete: true },
-      { id: "village", labelKey: "homeExitDaskwoodToVillage", x: 1370, y: 210, targetScreen: "daskwoodVillage", requiresMagicFlaskStarted: true },
+      { id: "clearing", labelKey: "homeExitDaskwoodToClearing", arrow: [45, 37, 2.5], x: 200, y: 800, targetScreen: "clearing", requiresMagicFlaskComplete: true },
+      { id: "village", labelKey: "homeExitDaskwoodToVillage", arrow: [-28, -22, 0], x: 1370, y: 210, targetScreen: "daskwoodVillage", requiresMagicFlaskStarted: true },
     ],
   },
   daskwoodHouse: {
@@ -1587,7 +1588,7 @@ const homeLocations = {
     walkMask: "daskwoodHouse",
     start: DASKWOOD_HOUSE_SPAWN,
     exits: [
-      { id: "village", labelKey: "homeExitHouseToVillage", x: 835, y: 820, targetScreen: "daskwoodVillage", spawn: DASKWOOD_HOUSE_VILLAGE_RETURN_SPAWN },
+      { id: "village", labelKey: "homeExitHouseToVillage", arrow: [0, 0, 2], x: 835, y: 820, targetScreen: "daskwoodVillage", spawn: DASKWOOD_HOUSE_VILLAGE_RETURN_SPAWN },
     ],
   },
 };
@@ -1612,6 +1613,54 @@ const katarinaHome = {
     { x: 1120, y: 410, wait: 1.0, label: "upper counter" },
     { x: 1160, y: 560, wait: 0.9, label: "right kitchen side" },
     { x: 1080, y: 570, wait: 0.8, label: "right kitchen side" },
+  ],
+};
+
+// After the ending Lotanari lives at home and strolls around the garden.
+const LOTANARI_HOME_SPEED = 66;
+const LOTANARI_HOME_NOTICE_RADIUS = 78;
+// The north bench has room for two: Lotanari on the left, Miriel moves over to the right.
+const LOTANARI_BENCH_SEAT = { x: 875, y: 173 };
+const LOTANARI_BENCH_MIRIEL_SEAT = { x: 926, y: 161 };
+const LOTANARI_BENCH_MIRIEL_STAND = { x: 900, y: 214 };
+const LOTANARI_BENCH_LOOP = 22;
+const LOTANARI_BENCH_LOOPS = 2;
+// Dagger tosses inside one loop: start, flight time, height in pixels, full turns.
+const LOTANARI_DAGGER_TOSSES = [
+  { at: 3, time: 0.62, height: 30, turns: 1 },
+  { at: 4.2, time: 0.62, height: 30, turns: 1 },
+  { at: 5.5, time: 1.05, height: 78, turns: 3 },
+  { at: 16.6, time: 0.62, height: 30, turns: 1 },
+  { at: 18, time: 1.05, height: 78, turns: 3 },
+];
+const LOTANARI_DAGGER_INSPECT = { from: 10.4, to: 14.6 };
+const LOTANARI_BENCH_BLINKS = [1.5, 8.4, 8.75, 15.6, 20.6];
+const lotanariHome = {
+  x: 1060,
+  y: 395,
+  dir: "up",
+  facing: 1,
+  moveClock: 0,
+  walkFps: 9,
+  idleFrame: 0,
+  isMoving: false,
+  wait: 3,
+  routeIndex: 1,
+  onBench: false,
+  benchClock: 0,
+  route: [
+    { x: 1060, y: 395, wait: 4.5, look: "up" },
+    { x: 860, y: 505, wait: 0 },
+    { x: 1110, y: 665, wait: 3, look: "down" },
+    { x: 860, y: 505, wait: 0 },
+    { x: 660, y: 590, wait: 0 },
+    { x: 500, y: 655, wait: 2.6, look: "down" },
+    { x: 660, y: 590, wait: 0 },
+    { x: 700, y: 400, wait: 3.2, look: "left" },
+    { x: 775, y: 265, wait: 0 },
+    { ...window.gardenVolley.SPOT, wait: 0.8, volley: true },
+    { x: 873, y: 206, wait: 0, bench: true },
+    { x: 850, y: 380, wait: 0 },
   ],
 };
 
@@ -1740,6 +1789,15 @@ const streetBirds = window.createStreetBirds({
   seed: (Date.now() ^ 0x53545242) >>> 0,
 });
 const gardenFlakySwimmer = window.createGardenFlakySwimmer();
+const gardenVolleySounds = window.gardenVolley.createSounds(() => state.sfxVolume);
+const gardenVolley = window.gardenVolley.create({
+  onHit: (pitch) => gardenVolleySounds.hit(pitch),
+  onSplash: (x, y) => {
+    gardenFlakySwimmer.splash(x, y, 1);
+    gardenVolleySounds.splash();
+  },
+  onRipple: (x, y) => gardenFlakySwimmer.splash(x, y, 0.4),
+});
 const homeSunlight = typeof window.createHomeSunlight === "function" ? window.createHomeSunlight() : null;
 
 const player = {
@@ -1831,6 +1889,8 @@ const levelState = {
 
 const AUDIO_SETTINGS_STORAGE_KEY = "mirielAudioSettingsV1";
 loadAudioSettings();
+const LANGUAGE_STORAGE_KEY = "mirielLanguageV1";
+loadLanguage();
 const activeSfx = new Map();
 let audioSliderDrag = null;
 const titleMusic = new Audio("./assets/audio/main-menu.mp3");
@@ -2031,7 +2091,10 @@ const mapImage = new Image();
 let miriel = null;
 let homeMiriel = null;
 let homeKatarina = null;
+let homeLotanari = null;
 let homeGrimgold = null;
+let kitchenDiceFrames = null;
+const kitchenDiceTable = window.kitchenDice.create({ onThrow: () => playRandomSfx(diceThrowSounds, 0.3) });
 let homePeasant = null;
 let homeOldTownsman = null;
 let homeStreetGuard = null;
@@ -2084,6 +2147,7 @@ const homeImages = {
   gardenButterflies: new Image(),
   gardenFlakySprites: new Image(),
   gardenFlakySwim: new Image(),
+  gardenVolleyBall: new Image(),
   gardenBenchSit: new Image(),
   hallFire: [new Image(), new Image()],
   forestDuck: new Image(),
@@ -2265,6 +2329,7 @@ homeImages.ambientMouse.src = "./assets/characters/ambient/field-mouse-poses-v1.
 homeImages.gardenButterflies.src = "./assets/characters/ambient/garden-butterflies-v1.webp";
 homeImages.gardenFlakySprites.src = "./assets/minigames/flaky-pool/flaky-poses-v1.webp";
 homeImages.gardenFlakySwim.src = "./assets/minigames/flaky-pool/flaky-swim-v2.webp";
+homeImages.gardenVolleyBall.src = "./assets/minigames/flaky-pool/ball-rotations-v1.webp";
 homeImages.gardenBenchSit.src = "./assets/miriel_home_34/garden-bench-sit-v1.webp";
 homeImages.hallFire[0].src = "./assets/locations/overlays/hall-fire-source-v1-frame-0.webp";
 homeImages.hallFire[1].src = "./assets/locations/overlays/hall-fire-source-v1-frame-1.webp";
@@ -2369,6 +2434,18 @@ loadCharacterFrames(window.mirielHome34Meta).then((frames) => {
 
 loadCharacterFrames(window.katarinaHome34Meta).then((frames) => {
   homeKatarina = frames;
+}).catch((error) => {
+  loadError = error instanceof Error ? error.message : String(error);
+});
+
+loadCharacterFrames(window.kitchenDice.meta()).then((frames) => {
+  kitchenDiceFrames = frames;
+}).catch((error) => {
+  loadError = error instanceof Error ? error.message : String(error);
+});
+
+loadCharacterFrames(window.lotanariHome34Meta).then((frames) => {
+  homeLotanari = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
@@ -2557,6 +2634,29 @@ if (developerScene === "bathToys") {
   setTimeout(() => startCryptDeveloperScene(developerScene), 0);
 } else if (developerScene === "townHallNote") {
   setTimeout(() => startTownHallNoteDeveloperScene(), 0);
+} else if (developerScene === "garden") {
+  setTimeout(() => startFreeRoam(), 0);
+} else if (developerScene === "lotanariBench") {
+  setTimeout(() => {
+    startFreeRoam();
+    startHomeMode("garden", { x: 820, y: 300, dir: "up" });
+    lotanariHome.x = LOTANARI_BENCH_SEAT.x;
+    lotanariHome.y = LOTANARI_BENCH_SEAT.y;
+    lotanariHome.routeIndex = lotanariHome.route.findIndex((point) => point.bench) + 1;
+    sitLotanariOnBench();
+  }, 0);
+} else if (developerScene === "lotanariVolley") {
+  setTimeout(() => {
+    startFreeRoam();
+    startHomeMode("garden", { x: 880, y: 400, dir: "up" });
+    lotanariHome.routeIndex = lotanariHome.route.findIndex((point) => point.volley) + 1;
+    startLotanariVolley();
+  }, 0);
+} else if (developerScene === "kitchenDice") {
+  setTimeout(() => {
+    startFreeRoam();
+    startHomeMode("kitchen", { x: 835, y: 720, dir: "up" });
+  }, 0);
 } else if (developerScene === "modDoor") {
   setTimeout(() => startModDoorDeveloperScene(), 0);
 } else if (developerScene === "ending") {
@@ -3030,6 +3130,7 @@ function updateHome(dt, idleDt = dt) {
 
   if (state.homeLocation === "garden") {
     gardenButterflies.update(dt);
+    updateGardenVolley(dt);
     gardenFlakySwimmer.update(dt);
   }
   if (state.homeLocation === "street") {
@@ -3111,6 +3212,7 @@ function updateHome(dt, idleDt = dt) {
   }
 
   updateKatarinaHome(dt);
+  updateLotanariHome(dt);
   updateGrimgoldHome(dt);
   updateOldTownsmanHome(dt);
   updateStreetGuardHome(dt);
@@ -3432,8 +3534,23 @@ function currentCombatMapImage() {
   return mapImage;
 }
 
+function isKitchenDiceVisible() {
+  return state.freeRoam && state.homeLocation === "kitchen";
+}
+
+function isKatarinaPlayingDice() {
+  return isKitchenDiceVisible() && kitchenDiceTable.game.seated;
+}
+
+function placeKatarinaByDiceBench() {
+  Object.assign(katarinaHome, window.kitchenDice.STAND, { dir: "right", facing: 1, isMoving: false, moveClock: 0, wait: 0.8, routeIndex: 0 });
+}
+
 function updateKatarinaHome(dt) {
   if (state.homeLocation !== "kitchen") return;
+
+  if (isKitchenDiceVisible() && kitchenDiceTable.update(dt) === "leave") placeKatarinaByDiceBench();
+  if (isKatarinaPlayingDice()) return;
 
   if (katarinaHome.wait > 0) {
     katarinaHome.wait = Math.max(0, katarinaHome.wait - dt);
@@ -3454,6 +3571,7 @@ function updateKatarinaHome(dt) {
     katarinaHome.routeIndex = (katarinaHome.routeIndex + 1) % katarinaHome.route.length;
     katarinaHome.moveClock = 0;
     katarinaHome.isMoving = false;
+    if (state.freeRoam && katarinaHome.routeIndex === 0) kitchenDiceTable.finishLap();
     return;
   }
 
@@ -3464,6 +3582,140 @@ function updateKatarinaHome(dt) {
   katarinaHome.moveClock = moved ? katarinaHome.moveClock + dt : 0;
   katarinaHome.isMoving = moved;
   setHomeNpcDirection(katarinaHome, nx, ny);
+}
+
+function isLotanariHomeVisible() {
+  return state.freeRoam && state.homeLocation === "garden";
+}
+
+function mirielSharesLotanariBench() {
+  return state.homeLocation === "garden" && state.gardenBenchId === "north";
+}
+
+function isLotanariOnBench() {
+  return isLotanariHomeVisible() && lotanariHome.onBench;
+}
+
+function sitLotanariOnBench() {
+  const actor = lotanariHome;
+  actor.onBench = true;
+  actor.benchClock = 0;
+  actor.moveClock = 0;
+  actor.isMoving = false;
+  actor.dir = "down";
+  actor.facing = 1;
+}
+
+function updateLotanariBench(dt) {
+  const actor = lotanariHome;
+  const ease = Math.min(1, dt * 9);
+  actor.x += (LOTANARI_BENCH_SEAT.x - actor.x) * ease;
+  actor.y += (LOTANARI_BENCH_SEAT.y - actor.y) * ease;
+  if (mirielSharesLotanariBench()) {
+    player.x += (LOTANARI_BENCH_MIRIEL_SEAT.x - player.x) * ease;
+    player.y += (LOTANARI_BENCH_MIRIEL_SEAT.y - player.y) * ease;
+  }
+  const loop = Math.floor(actor.benchClock / LOTANARI_BENCH_LOOP);
+  actor.benchClock += dt;
+  const nextLoop = Math.floor(actor.benchClock / LOTANARI_BENCH_LOOP);
+  // Leave only between loops, with the dagger in hand, and never while Miriel sits next to her.
+  if (nextLoop > loop && nextLoop >= LOTANARI_BENCH_LOOPS && !mirielSharesLotanariBench()) actor.onBench = false;
+}
+
+// Pose name and, while the dagger is in the air, its offset from the feet and its turn (0..1).
+function lotanariBenchPose(clock) {
+  const t = clock % LOTANARI_BENCH_LOOP;
+  for (const toss of LOTANARI_DAGGER_TOSSES) {
+    const u = (t - toss.at) / toss.time;
+    if (u < 0 || u >= 1) continue;
+    return {
+      pose: u < 0.5 ? "throw" : "catch",
+      dagger: {
+        x: -33 + 2 * u,
+        y: -76 + 13 * u - 4 * toss.height * u * (1 - u),
+        turn: (u * toss.turns) % 1,
+      },
+    };
+  }
+  if (t >= LOTANARI_DAGGER_INSPECT.from && t < LOTANARI_DAGGER_INSPECT.to) return { pose: "inspect", dagger: null };
+  const blink = LOTANARI_BENCH_BLINKS.some((start) => t >= start && t < start + 0.15);
+  return { pose: blink ? "blink" : "hold", dagger: null };
+}
+
+function isLotanariPlayingVolley() {
+  return isLotanariHomeVisible() && gardenVolley.game.active;
+}
+
+function startLotanariVolley() {
+  const actor = lotanariHome;
+  actor.x = window.gardenVolley.SPOT.x;
+  actor.y = window.gardenVolley.SPOT.y;
+  actor.dir = "right";
+  actor.facing = 1;
+  actor.moveClock = 0;
+  actor.isMoving = false;
+  gardenVolley.start();
+}
+
+// Runs before Flaky swims, so he always knows where the ball is waiting for him.
+function updateGardenVolley(dt) {
+  const seal = gardenFlakySwimmer.flaky;
+  if (isLotanariPlayingVolley()) gardenVolley.update(dt, seal);
+  const playing = isLotanariPlayingVolley();
+  if (seal.play && !playing) gardenFlakySwimmer.chooseTarget();
+  seal.play = playing ? gardenVolley.flakyTarget() : null;
+  seal.hop = playing ? gardenVolley.game.hop : 0;
+}
+
+function updateLotanariHome(dt) {
+  if (!isLotanariHomeVisible()) return;
+
+  const actor = lotanariHome;
+  if (gardenVolley.game.active) return;
+  if (actor.onBench) {
+    updateLotanariBench(dt);
+    return;
+  }
+  const joiningMiriel = mirielSharesLotanariBench() && actor.route[actor.routeIndex].bench;
+  const playerDx = player.x - actor.x;
+  const playerDy = player.y - actor.y;
+  // Stop and look at Miriel instead of walking through her.
+  if (!joiningMiriel && Math.hypot(playerDx, playerDy) < LOTANARI_HOME_NOTICE_RADIUS) {
+    actor.moveClock = 0;
+    actor.isMoving = false;
+    setHomeNpcDirection(actor, playerDx, playerDy);
+    return;
+  }
+
+  if (actor.wait > 0) {
+    actor.wait = Math.max(0, actor.wait - dt);
+    actor.moveClock = 0;
+    actor.isMoving = false;
+    return;
+  }
+
+  const target = actor.route[actor.routeIndex];
+  const dx = target.x - actor.x;
+  const dy = target.y - actor.y;
+  const distance = Math.hypot(dx, dy);
+  const step = LOTANARI_HOME_SPEED * dt;
+  if (distance <= Math.max(2, step)) {
+    actor.x = target.x;
+    actor.y = target.y;
+    actor.wait = target.wait;
+    actor.routeIndex = (actor.routeIndex + 1) % actor.route.length;
+    if (target.bench) sitLotanariOnBench();
+    if (target.volley) startLotanariVolley();
+    if (target.look) {
+      actor.dir = target.look === "left" ? "right" : target.look;
+      actor.facing = target.look === "left" ? -1 : 1;
+    }
+    return;
+  }
+
+  actor.isMoving = moveHomeActor(actor, dx / distance * step, dy / distance * step, "garden");
+  actor.moveClock = actor.isMoving ? actor.moveClock + dt : 0;
+  setHomeNpcDirection(actor, dx, dy);
 }
 
 function maybeStartDoorQuest() {
@@ -6453,6 +6705,7 @@ function updateNecromancerHallEncounter(dt) {
   if (state.lotanariDefeated) {
     state.lotanariFailTime = Math.max(0, state.lotanariFailTime - dt);
     if (state.lotanariFailTime <= 0) {
+      player.hp = PLAYER_MAX_HP;
       startCryptLocation(COMBAT_LOCATION_NECROMANCER_HALL, NECROMANCER_HALL_FROM_BARRACKS_SPAWN);
     }
     return;
@@ -6998,7 +7251,9 @@ function activatePlayerDeathMenuItem() {
   const choice = playerDeath.menuIndex;
   resetPlayerDeathState();
   if (choice === 0) {
-    if (!continueSavedGame()) startGame();
+    // The checkpoint keeps the health she arrived with, which may be a single heart.
+    if (continueSavedGame()) player.hp = PLAYER_MAX_HP;
+    else startGame();
   } else {
     returnToTitle();
   }
@@ -7695,6 +7950,8 @@ function showEndingChoice() {
 
 function startFreeRoam() {
   state.freeRoam = true;
+  kitchenDiceTable.sit();
+  gardenVolley.stop();
   state.gameCompleted = true;
   state.flakyQuestStatus = "complete";
   state.doorQuestStatus = "armed";
@@ -9409,6 +9666,55 @@ function drawPeasantSkeleton() {
   ctx.restore();
 }
 
+// Offsets are visual only. Directions are clockwise quarter turns from north.
+function drawExitArrow(exit, active) {
+  const [dx, dy, turns] = exit.arrow;
+  drawFloorArrow(Math.round(exit.x - camera.x) + dx, Math.round(exit.y - camera.y) + dy, turns, active);
+}
+
+const exitArrowPixels = [
+  "      #      ",
+  "     #L#     ",
+  "    #LWG#    ",
+  "    #LWG#    ",
+  "   #LLWGG#   ",
+  "  #LLLWGGG#  ",
+  " #LLG#W#GGD# ",
+  "#LG##LWG##GD#",
+  "##  #LWG#  ##",
+  "     #G#     ",
+  "     #G#     ",
+  "   # #G# #   ",
+  "   #L#W#G#   ",
+  "    #LAG#    ",
+  "     #G#     ",
+  "      #      ",
+];
+function drawFloorArrow(x, y, turns, active) {
+  const colors = active
+    ? { "#":"#351807", W:"#ffffff", L:"#fff9b8", G:"#ffd34d", D:"#e08b25", A:"#ffffff" }
+    : { "#":"#251508", W:"#fff8ce", L:"#f9dc91", G:"#d6a045", D:"#945622", A:"#70e5bd" };
+  ctx.save();
+  ctx.translate(x, y);
+  // Project after rotation so sideways arrows share the same floor perspective.
+  for (const shadow of [true, false]) {
+    ctx.save();
+    if (shadow) ctx.translate(1, 2);
+    ctx.scale(1, .69);
+    ctx.rotate(turns * Math.PI / 2);
+    ctx.globalAlpha = shadow ? .55 : active ? 1 : .91;
+    for (const [row, pixels] of exitArrowPixels.entries()) {
+      for (let col = 0; col < pixels.length; col++) {
+        if (pixels[col] === " ") continue;
+        ctx.fillStyle = shadow ? "#100900" : colors[pixels[col]];
+        ctx.fillRect(2 * col - 13, 2 * row - 16, 2, 2);
+      }
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 function drawHomeHotspots(time) {
   const nearestExit = nearestHomeExit();
   const nearestInteraction = nearestHomeInteraction();
@@ -9416,12 +9722,7 @@ function drawHomeHotspots(time) {
 
   for (const exit of location.exits) {
     if (!canUseHomeExit(exit)) continue;
-    const x = Math.round(exit.x - camera.x);
-    const y = Math.round(exit.y - camera.y);
-    ctx.save();
-    ctx.globalAlpha = exit === nearestExit ? 0.9 : 0.48;
-    drawPixelEllipse(x - 32, y - 12, 64, 24, exit === nearestExit ? "#f0d46a" : "#4f6f49");
-    ctx.restore();
+    drawExitArrow(exit, exit === nearestExit);
   }
 
   if (canTalkToKatarina()) {
@@ -9544,8 +9845,15 @@ function drawHomeEntities(time) {
     { type: "player", y: player.y },
   ];
 
-  if (state.homeLocation === "kitchen") {
+  if (state.homeLocation === "kitchen" && !isKatarinaPlayingDice()) {
     entities.push({ type: "katarina", y: katarinaHome.y });
+  }
+  if (isKitchenDiceVisible()) {
+    entities.push({ type: "kitchenDice", y: window.kitchenDice.DEPTH_Y });
+  }
+  if (isLotanariHomeVisible()) {
+    entities.push({ type: "lotanari", y: lotanariHome.y });
+    entities.push({ type: "gardenVolleyBall", y: gardenVolley.game.active ? lotanariHome.y + 0.5 : gardenVolley.game.ball.y });
   }
   if (isGrimgoldVisible()) {
     entities.push({ type: "grimgold", y: grimgoldHome.y });
@@ -9590,6 +9898,10 @@ function drawHomeEntities(time) {
   for (let i = 0; i < entities.length; i += 1) {
     const entity = entities[i];
     if (entity.type === "katarina") drawHomeCharacter(homeKatarina, katarinaHome, time, HOME_NPC_SCALE);
+    else if (entity.type === "lotanari" && lotanariHome.onBench) drawLotanariBench();
+    else if (entity.type === "gardenVolleyBall") gardenVolley.drawBall(ctx, homeImages.gardenVolleyBall, camera);
+    else if (entity.type === "kitchenDice") kitchenDiceTable.draw(ctx, kitchenDiceFrames, camera, drawSpriteFrame);
+    else if (entity.type === "lotanari") drawHomeCharacter(homeLotanari, lotanariHome, time, 1);
     else if (entity.type === "grimgold") drawHomeCharacter(homeGrimgold, grimgoldHome, time, HOME_GRIMGOLD_SCALE);
     else if (entity.type === "strangePeasant") drawHomeCharacter(homePeasant, strangePeasantHome, time, HOME_PEASANT_SCALE);
     else if (entity.type === "zombieGranny") {
@@ -9809,6 +10121,18 @@ function drawHomePlayer(time, silhouetteOnly = false) {
   drawHomeCharacter(sprites, player, time, currentHomePlayerScale(), silhouetteOnly);
 }
 
+function drawLotanariBench() {
+  if (!homeLotanari?.bench_hold) return;
+  const { pose, dagger } = lotanariBenchPose(lotanariHome.benchClock);
+  const x = Math.round(lotanariHome.x - camera.x);
+  const y = Math.round(lotanariHome.y - camera.y);
+  drawSpriteFrame(homeLotanari[`bench_${pose}`][0], x, y, 1);
+  if (!dagger) return;
+  const turns = homeLotanari.bench_dagger;
+  const frame = turns[Math.round(dagger.turn * turns.length) % turns.length];
+  drawSpriteFrame(frame, x + Math.round(dagger.x), y + Math.round(dagger.y), 1);
+}
+
 function drawGardenBenchMiriel(time) {
   const image = homeImages.gardenBenchSit;
   if (!imageReady(image)) return;
@@ -9970,6 +10294,9 @@ const homeStandingKeys = [
 ];
 
 function currentHomeFrame(sprites, actor, time) {
+  if (actor === lotanariHome && isLotanariPlayingVolley()) {
+    return { ...sprites[`volley_${gardenVolley.game.pose}`][0], flip: false };
+  }
   let group = actor.dir || "down";
   let flip = false;
 
@@ -10003,7 +10330,7 @@ function currentHomeFrame(sprites, actor, time) {
       flip = false;
     }
   }
-  const steps = moving && (homeOutfit || actor === katarinaHome || actor === streetGuardHome || (actor === strangePeasantHome && !state.homeDialogueNode)) &&
+  const steps = moving && (homeOutfit || actor === katarinaHome || actor === lotanariHome || actor === streetGuardHome || (actor === strangePeasantHome && !state.homeDialogueNode)) &&
     sprites["walk_" + group];
   const frames = steps || sprites[group] || sprites.down;
   const clock = actor === player ? player.moveClock : actor.moveClock;
@@ -10078,11 +10405,11 @@ function currentHomeFrame(sprites, actor, time) {
 function drawHomeHud() {
   if (bath.inside(state.homeLocation)) return bath.drawHud();
   const location = homeLocations[state.homeLocation] || homeLocations.bedroom;
-  const tasks = currentHomeTasks();
-  const panelH = Math.max(76, 62 + tasks.length * 22);
+  const taskLines = layoutHomeTasks(currentHomeTasks(), 324);
+  const panelH = Math.max(76, 62 + taskLines.length * 22);
   drawGlassPanel(24, 22, 360, panelH, 0.58);
   drawPixelText(homeLocationName(location), 42, 52, 20, "#ffe38d", "left");
-  drawHomeTaskList(42, 76, tasks);
+  drawHomeTaskList(42, 76, taskLines);
 
   const interaction = state.homeDialogueNode ? null : nearestHomeInteraction();
   if (interaction) {
@@ -10101,12 +10428,39 @@ function drawHomeHud() {
   }
 }
 
-function drawHomeTaskList(x, y, tasks) {
-  for (let index = 0; index < tasks.length; index += 1) {
-    const task = tasks[index];
+// Splits tasks into rows that fit the panel; wrapped rows align under the task text.
+function layoutHomeTasks(tasks, maxWidth) {
+  const rows = [];
+  ctx.save();
+  ctx.font = '700 14px "Trebuchet MS", Arial, sans-serif';
+  for (const task of tasks) {
     const color = task.done ? "#bfe8a2" : task.dim ? "#b7a983" : "#f8e8bf";
     const prefix = task.checkable ? (task.done ? "✓ " : "□ ") : "";
-    drawPixelText(`${prefix}${task.text}`, x, y + index * 22, 14, color, "left");
+    const indent = prefix ? ctx.measureText(prefix).width : 0;
+    let line = prefix;
+    let lineX = 0;
+    let hasWord = false;
+    for (const word of task.text.split(/\s+/)) {
+      const candidate = hasWord ? `${line} ${word}` : `${line}${word}`;
+      if (hasWord && lineX + ctx.measureText(candidate).width > maxWidth) {
+        rows.push({ text: line, x: lineX, color });
+        line = word;
+        lineX = indent;
+      } else {
+        line = candidate;
+      }
+      hasWord = true;
+    }
+    rows.push({ text: line, x: lineX, color });
+  }
+  ctx.restore();
+  return rows;
+}
+
+function drawHomeTaskList(x, y, rows) {
+  for (let index = 0; index < rows.length; index += 1) {
+    const row = rows[index];
+    drawPixelText(row.text, x + row.x, y + index * 22, 14, row.color, "left");
   }
 }
 
@@ -11521,22 +11875,9 @@ function drawNecromancerBossHud() {
 
 function drawDaskwoodVillageHotspots(time) {
   const nearest = nearestDaskwoodVillageInteraction();
-  const exit = DASKWOOD_VILLAGE_EXIT;
-  const exitX = Math.round(exit.x - camera.x);
-  const exitY = Math.round(exit.y - camera.y);
-
-  ctx.save();
-  ctx.globalAlpha = nearest?.kind === "exit" ? 0.9 : 0.48;
-  drawPixelEllipse(exitX - 32, exitY - 12, 64, 24, nearest?.kind === "exit" ? "#f0d46a" : "#4f6f49");
-  ctx.restore();
-
+  drawExitArrow(DASKWOOD_VILLAGE_EXIT, nearest?.kind === "exit");
   for (const entry of DASKWOOD_VILLAGE_ENTRIES) {
-    const x = Math.round(entry.x - camera.x);
-    const y = Math.round(entry.y - camera.y);
-    ctx.save();
-    ctx.globalAlpha = nearest?.entry === entry ? 0.74 : 0.34;
-    drawPixelEllipse(x - 24, y - 10, 48, 20, nearest?.entry === entry ? "#d6b75b" : "#405d3d");
-    ctx.restore();
+    drawExitArrow(entry, nearest?.entry === entry);
   }
 
   if (nearest) drawFloatingActionPrompt(nearest);
@@ -11632,16 +11973,7 @@ function drawDaskwoodBarnHotspots(time) {
   drawDaskwoodBarnFlaskCap(time);
 
   const nearest = nearestDaskwoodBarnInteraction();
-  const exit = DASKWOOD_BARN_EXIT;
-  const exitX = Math.round(exit.x - camera.x);
-  const exitY = Math.round(exit.y - camera.y);
-
-  if (barnExitAvailable()) {
-    ctx.save();
-    ctx.globalAlpha = nearest?.kind === "exit" ? 0.9 : 0.42;
-    drawPixelEllipse(exitX - 34, exitY - 12, 68, 24, nearest?.kind === "exit" ? "#f0d46a" : "#4f6f49");
-    ctx.restore();
-  }
+  if (barnExitAvailable()) drawExitArrow(DASKWOOD_BARN_EXIT, nearest?.kind === "exit");
 
   if (nearest) drawFloatingActionPrompt(nearest);
 }
@@ -11777,12 +12109,7 @@ function drawDaskwoodTownHallHotspot() {
   if (!interaction) return;
 
   if (interaction.kind === "exit") {
-    const x = Math.round(DASKWOOD_TOWN_HALL_EXIT.x - camera.x);
-    const y = Math.round(DASKWOOD_TOWN_HALL_EXIT.y - camera.y);
-    ctx.save();
-    ctx.globalAlpha = 0.76;
-    drawPixelEllipse(x - 34, y - 11, 68, 22, "#d6b75b");
-    ctx.restore();
+    drawExitArrow(DASKWOOD_TOWN_HALL_EXIT, true);
   }
   drawFloatingActionPrompt(interaction);
 }
@@ -16372,6 +16699,11 @@ function chooseHomeDialogue(index) {
     return;
   }
 
+  if (choice.action === "modStartFreeRoam") {
+    startFreeRoam();
+    return;
+  }
+
   if (choice.action === "modContinueNormal") {
     state.homeDialogueNode = null;
     continueNormalDoorRoute();
@@ -17587,7 +17919,7 @@ function nearestHomeInteraction() {
       return {
         kind: "gardenBenchStand",
         bench,
-        x: bench.x,
+        x: bench.id === "north" && isLotanariOnBench() ? LOTANARI_BENCH_MIRIEL_SEAT.x + 58 : bench.x,
         y: bench.y,
         label: t("homeStand"),
         shortLabel: t("homeStand"),
@@ -17690,7 +18022,7 @@ function nearestHomeInteraction() {
         candidates.push({
           kind: "gardenBench",
           bench,
-          x: bench.x,
+          x: bench.id === "north" && isLotanariOnBench() ? LOTANARI_BENCH_MIRIEL_SEAT.x : bench.x,
           y: bench.y,
           label: t("homeSit"),
           shortLabel: t("homeSit"),
@@ -17939,8 +18271,9 @@ function activateHomeInteraction() {
 function sitOnGardenBench(bench) {
   if (!bench || state.homeLocation !== "garden") return;
   state.gardenBenchId = bench.id;
-  player.x = bench.sitX;
-  player.y = bench.sitY;
+  const seat = bench.id === "north" && isLotanariOnBench() ? LOTANARI_BENCH_MIRIEL_SEAT : { x: bench.sitX, y: bench.sitY };
+  player.x = seat.x;
+  player.y = seat.y;
   player.dir = bench.sitDirection;
   player.facing = bench.sitDirection === "left" ? -1 : 1;
   player.moveClock = 0;
@@ -17953,8 +18286,9 @@ function sitOnGardenBench(bench) {
 function standFromGardenBench(bench) {
   if (!bench) return;
   state.gardenBenchId = null;
-  player.x = bench.interactX;
-  player.y = bench.interactY;
+  const stand = bench.id === "north" && isLotanariOnBench() ? LOTANARI_BENCH_MIRIEL_STAND : { x: bench.interactX, y: bench.interactY };
+  player.x = stand.x;
+  player.y = stand.y;
   player.dir = bench.id === "east" ? "right" : "up";
   player.facing = bench.id === "east" ? 1 : player.facing;
   player.moveClock = 0;
@@ -18961,6 +19295,21 @@ function pauseCryptMusic() {
   cryptMusic.currentTime = 0;
 }
 
+function loadLanguage() {
+  try {
+    const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (languages.includes(saved)) state.lang = saved;
+  } catch { /* Unavailable storage must not prevent startup. */ }
+}
+
+function setLanguage(lang) {
+  if (!languages.includes(lang)) return;
+  state.lang = lang;
+  try {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
+  } catch { /* The language still changes for this session. */ }
+}
+
 function loadAudioSettings() {
   try {
     const saved = JSON.parse(window.localStorage.getItem(AUDIO_SETTINGS_STORAGE_KEY));
@@ -19463,6 +19812,8 @@ function createMainNecromancer(x, y) {
     attackSpeed: 18,
     canBlock: true,
     state: "walk",
+    // Retries skip the introduction, so the grace period must start with the boss.
+    attackCooldown: NECROMANCER_POST_INTRO_GRACE,
   });
 }
 
@@ -19787,11 +20138,9 @@ window.addEventListener("keydown", (event) => {
 
   if (state.screen === "home") {
     if (state.homeDialogueNode) {
-      if (event.code === "Digit1" || event.code === "Numpad1") chooseHomeDialogue(0);
-      else if (event.code === "Digit2" || event.code === "Numpad2") chooseHomeDialogue(1);
-      else if (event.code === "Digit3" || event.code === "Numpad3") chooseHomeDialogue(2);
-      else if (event.code === "Digit4" || event.code === "Numpad4") chooseHomeDialogue(3);
-      else if (event.code === "Digit5" || event.code === "Numpad5") chooseHomeDialogue(4);
+      const digit = /^(?:Digit|Numpad)(\d)$/.exec(event.code)?.[1];
+      // 1-9 pick the matching line, 0 picks the tenth.
+      if (digit) chooseHomeDialogue((Number(digit) + 9) % 10);
       else if (event.code === "Enter" || event.code === "Space") chooseHomeDialogue(0);
       return;
     }
@@ -19959,7 +20308,7 @@ function handlePauseOptionsKey(event) {
     return;
   }
   handleAudioOptionsKey(code);
-  if (code === "KeyL") state.lang = languages[(languages.indexOf(state.lang) + 1) % languages.length];
+  if (code === "KeyL") setLanguage(languages[(languages.indexOf(state.lang) + 1) % languages.length]);
 }
 
 function handleAudioOptionsKey(code) {
@@ -19991,7 +20340,7 @@ function handleMenuKey(event) {
   if (state.screen === "options") {
     if (code === "Escape") returnToTitle();
     handleAudioOptionsKey(code);
-    if (code === "KeyL") state.lang = languages[(languages.indexOf(state.lang) + 1) % languages.length];
+    if (code === "KeyL") setLanguage(languages[(languages.indexOf(state.lang) + 1) % languages.length]);
     if (code === "Enter" || code === "Space") returnToTitle();
     return;
   }
@@ -20082,7 +20431,7 @@ canvas.addEventListener("pointerdown", (event) => {
         if (uiRect.type === "back") {
           state.pausePanel = "menu";
         } else if (uiRect.type === "lang") {
-          state.lang = uiRect.lang;
+          setLanguage(uiRect.lang);
         } else if (uiRect.type === "volume") {
           beginAudioSliderDrag(uiRect, uiPoint);
         }
@@ -20174,7 +20523,7 @@ canvas.addEventListener("pointerdown", (event) => {
       } else if (uiRect.type === "back") {
         returnToTitle();
       } else if (uiRect.type === "lang") {
-        state.lang = uiRect.lang;
+        setLanguage(uiRect.lang);
       } else if (uiRect.type === "volume") {
         beginAudioSliderDrag(uiRect, uiPoint);
       }
