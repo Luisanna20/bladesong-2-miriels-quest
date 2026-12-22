@@ -8,7 +8,25 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 ## Update History
 
-### Latest Update — 8-Frame IK Walk Cycles, Unified Swimsuit Sheets & Street Bridge Navigation
+### Latest Update — Life After the Ending: Garden, Kitchen Dice & Pond Volleyball
+
+| Lotanari on the Garden Bench | Beach Ball with Flaky |
+| :---: | :---: |
+| ![Lotanari tossing her bone dagger beside Miriel](./screenshots/life-bench.gif) | ![Lotanari and Flaky playing beach ball](./screenshots/life-volleyball.gif) |
+
+| Grimgold vs. Katarina |
+| :---: |
+| ![Grimgold and Katarina playing dice in the kitchen](./screenshots/life-kitchen-dice.gif) |
+
+Finish the story, choose to stay, and the house keeps living on its own:
+
+- **Lotanari in the Garden:** she strolls the garden paths, stops to look at Miriel when she comes close, and rests on the bench tossing her bone dagger. Miriel can sit down beside her.
+- **Pond Volleyball (`src/gardenVolley.js`):** Lotanari serves, bumps, and sets a beach ball to **Flaky**, who hits it back with his nose. They both miss sometimes: the ball splashes into the water, and Flaky swims over to toss it back.
+- **Kitchen Dice (`src/kitchenDice.js`):** **Grimgold** and **Katarina** shake, throw, and watch real rolls. The higher total wins, the winner celebrates, and the loser sulks. Between games Katarina goes back to cooking while Grimgold enjoys his mug.
+- **Redrawn Walk Cycles:** new 8-frame walks for **home Miriel** and **Katarina**, plus new front, back, and side walks for both of Miriel's swimsuits.
+- **Exit Arrows & Offline Fix:** small arrows now mark the room exits, and the garden pond water also animates when the downloaded game is opened straight from disk.
+
+### Previous Update — 8-Frame IK Walk Cycles, Unified Swimsuit Sheets & Street Bridge Navigation
 - **8-Frame IK Walk Animations:** added smoother 8-frame inverse-kinematics walking cycles for **home Miriel** (`down/up/left/right`, keeping original resting poses intact), **Katarina** (`down/up/left/right` + dedicated `leftIdle` frame), and the **Arnor street guard** (`left/right` patrol cycles with matching stride timing), plus separate left-walk / mirrored-right-idle handling in `currentHomeFrame`.
 - **Unified Swimsuit Sprite Sheets (`src/bathroom.js`):** consolidated the separate bathroom swimsuit sheets into unified whole-body sheets (`swim-home.webp` and `secret-swim-home.webp`) with complete 8-frame walks in 6 directions, matching home idle/blink/turn/stretch poses, cleaner mirror reflections, and silhouette-safe drawing (`silhouetteOnly`).
 - **Annuminas Street Canal Bridge & Fountain Depth:** opened the south-east canal stairs and arched bridge deck in the street walk mask (extending the southern `maxY` clamp for the stair landing), added a curved parapet/railing depth cutout for walking across the bridge, and aligned the street fountain `depthY` (`810 → 746`).
