@@ -8,7 +8,18 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 ## Update History
 
-### Latest Update — Life After the Ending: Garden, Kitchen Dice & Pond Volleyball
+### Latest Update — Achievements, New Sounds & a Seat by the Fire
+
+| Miriel by the Fireplace | Achievements |
+| :---: | :---: |
+| ![Miriel resting in the armchair by the fireplace](./screenshots/07-fireside-armchair.jpg) | ![Achievements page](./screenshots/08-achievements.jpg) |
+
+- **24 Achievements (`src/achievements.js`, `src/achievementList.js`):** for story fights, minigames, quiet moments at home, and a few secrets to find on your own. They have their own page in the main menu and are saved in the browser.
+- **New Sounds:** a crackling fireplace in the hall and kitchen, flowing water by the garden pool and the street fountain, filling and draining the bath, hits and splashes for beach ball with **Flaky**, and a spoken greeting from the Annuminas street guard.
+- **Fireside Armchair:** Miriel can sit down in the hall and listen to the fire. She also no longer walks into the sofa, the table, or the armchair.
+- **Shield Zombies:** if two of them charge into each other, both are stunned for 5 seconds.
+
+### Previous Update — Life After the Ending: Garden, Kitchen Dice & Pond Volleyball
 
 | Lotanari on the Garden Bench | Beach Ball with Flaky |
 | :---: | :---: |

@@ -17,7 +17,7 @@
     return clamp(x, bounds.min, bounds.max);
   }
 
-  function create(random = Math.random) {
+  function create(random = Math.random, onContact = () => {}) {
     const s = {
       mode: "practice", difficulty: "beginner", phase: "ready", ball: null,
       playerX: 0.5, flakyX: 0.5, rally: 0, best: 0, misses: 0,
@@ -36,6 +36,7 @@
         vz: (safeTo.z - safeFrom.z + 0.5 * GRAVITY * duration * duration) / duration,
         t: 0, duration, target: safeTo,
       };
+      onContact(phase === "incoming" ? "flaky" : "player");
     }
 
     function competitionTarget() {
@@ -81,6 +82,7 @@
     }
 
     function miss(who) {
+      onContact(who === "flakyMiss" ? "farSplash" : "nearSplash");
       if (s.mode === "competition") {
         awardPoint(who === "flakyMiss" ? "player" : "flaky");
         return;

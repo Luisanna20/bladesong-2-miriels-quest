@@ -204,8 +204,8 @@
     ctx.restore();
   }
 
-  function create() {
-    const game = root.FlakyVolley.create();
+  function create(onContact) {
+    const game = root.FlakyVolley.create(Math.random, onContact);
     const s = game.state;
     const keys = new Set();
     const images = {};

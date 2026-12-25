@@ -51,6 +51,7 @@ const bath = (() => {
       if (window.localStorage) localStorage.setItem("bladesong2_lake_mode", secretMode ? "1" : "0");
     } catch {}
     if (notify) {
+      if (secretMode && typeof achievements !== "undefined") achievements.unlock("lakeCode");
       tick(secretMode ? 660 : 420);
       setTimeout(() => tick(secretMode ? 880 : 310), 110);
       if (typeof state !== "undefined" && state.screen === "home" && typeof showHomeMessage === "function") {
@@ -75,6 +76,11 @@ const bath = (() => {
     });
   }
   const activeSwim = () => (secretMode && imageReady(secretSwim) ? secretSwim : swim);
+  const water = window.Audio ? {
+    filling: new window.Audio("./assets/audio/bath-fill.mp3"),
+    draining: new window.Audio("./assets/audio/bath-drain.mp3?v=2"),
+  } : {};
+  let playingWater;
   const durations = { filling: 6, foaming: 2, draining: 4 };
   const next = { filling: "filled", foaming: "foamed", draining: "empty" };
   const inside = id => id === "bathroom" || id === "privy";
@@ -151,9 +157,9 @@ const bath = (() => {
       return;
     }
     elapsed = 0;
-    if (action === "fill") { phase = "filling"; tick(530); }
+    if (action === "fill") { phase = "filling"; }
     if (action === "foam") { phase = "foaming"; bubbles = true; tick(940); }
-    if (action === "drain") { phase = "draining"; tick(300); }
+    if (action === "drain") { phase = "draining"; }
     if (action === "bathe" || action === "together" || action === "leave") {
       pair = action === "together";
       phase = action === "leave" ? "foamed" : "bathing";
@@ -169,7 +175,6 @@ const bath = (() => {
     time += dt;
     if (controls.left || controls.right || controls.up || controls.down) api.choice = 0;
     if (elapsed >= durations[phase]) {
-      if (phase === "filling") tick(370);
       phase = next[phase];
       if (phase === "empty") bubbles = false;
       elapsed = 0;
@@ -177,7 +182,7 @@ const bath = (() => {
     }
   }
 
-  // Filtered noise for running water, with a lower resonant drain.
+  // Interface cues and the foam/bathing ambience.
   function tick(hz) {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio || !state.sfxVolume) return;
@@ -192,13 +197,27 @@ const bath = (() => {
     osc.start(); osc.stop(now+.2);
   }
   function stopLoop() {
+    if (playingWater) { playingWater.pause(); playingWater = null; }
     if (loop) { loop.source.stop(); loop.source.disconnect(); loop = null; }
     lastSound = null;
   }
   function syncSound() {
     const active = state.screen === "home" && state.homeLocation === "bathroom" &&
       !state.paused && !document.hidden && (durations[phase] || api.seated);
-    if (!active || !sound) { if (loop) stopLoop(); return; }
+    if (!active || !state.sfxVolume) { stopLoop(); return; }
+    const clip = water[phase];
+    if (clip && !clip.error) {
+      clip.volume = state.sfxVolume;
+      // Resume at the water level shown after a pause or mute.
+      if (playingWater !== clip) {
+        stopLoop();
+        playingWater = clip;
+        clip.currentTime = elapsed;
+        clip.play().catch(() => {});
+      }
+      return;
+    }
+    if (!sound) return;
     if (lastSound !== phase) {
       stopLoop();
       const source = sound.createBufferSource(), filter = sound.createBiquadFilter(), gain = sound.createGain();

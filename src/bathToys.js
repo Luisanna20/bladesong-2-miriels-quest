@@ -104,6 +104,7 @@ const bathToys = (() => {
     s.push = .27;
     if (!reachable()) return;
     s.returns++;
+    if (typeof achievements !== "undefined") achievements.collect("bathToys", ["boat","duck","flaky"][s.toy]);
     s.best = Math.max(s.best,s.returns);
     s.phase = "outgoing";
     s.age = 0;

@@ -16,9 +16,9 @@ StarNinjas — 16 Monster Growls (CC0)
 https://opengameart.org/content/16-monster-growls
 Файлы и соответствия: assets/audio/boss-voices/SOURCES.md
 
-Hove Audio — записи с идентификаторами HoveAud/HoveAudio, SwordCombat.
-https://hoveaudio.itch.io/sword-combat-sound-effects-pack
-Указание автора не заменяет условия использования исходного пакета.
+Hove Audio — Sword Combat Sound Effects Pack (боевые возгласы и звуки оружия).
+Бесплатная версия набора — https://hoveaudio.itch.io/sword-combat-sound-effects-pack-free-version
+Сведения о записях — assets/audio/HOVE-AUDIO.md
 
 Остальные изображения, голоса и музыкальные записи включены из
 рабочего проекта автора. Эта сборка не устанавливает новую общую

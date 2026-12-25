@@ -54,14 +54,14 @@
 
     function lotanariHits() {
       game.hits += 1;
-      onHit(game.contact === "set" ? 0.85 : 1);
+      onHit(game.contact, game.ball.x, game.ball.y);
       const miss = game.hits > game.goal && game.loser === "flaky";
       fly(miss ? HIS_MISS : nose(), 1 + random() * 0.22, "toFlaky");
     }
 
     function flakyHits() {
       game.hits += 1;
-      onHit(0.7);
+      onHit("flaky", game.ball.x, game.ball.y);
       const miss = game.hits > game.goal && game.loser === "lotanari";
       game.contact = random() < 0.5 ? "bump" : "set";
       fly(miss ? HER_MISS : hands(game.contact), 1.05 + random() * 0.25, "toLotanari");
@@ -170,7 +170,7 @@
           onRipple(ball.x, ball.y);
         }
         if (game.t > 2.2 && near(flakySpot, flakyTarget(), 9)) {
-          onHit(0.6);
+          onHit("return", ball.x, ball.y);
           fly(hands("hold"), 1.15, "return");
         }
       }
@@ -220,54 +220,7 @@
     return { game, start, stop, update, flakyTarget, drawBall };
   }
 
-  // Soft ball thump and a small splash, made in code like the bathroom water.
-  function createSounds(volume) {
-    let audio = null;
-    function context() {
-      const Audio = window.AudioContext || window.webkitAudioContext;
-      if (!Audio || !volume()) return null;
-      audio ??= new Audio();
-      if (audio.state === "suspended") audio.resume();
-      return audio;
-    }
-    function envelope(sound, level, length) {
-      const gain = sound.createGain();
-      gain.gain.setValueAtTime(level * volume(), sound.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, sound.currentTime + length);
-      gain.connect(sound.destination);
-      return gain;
-    }
-    return {
-      hit(pitch = 1) {
-        const sound = context();
-        if (!sound) return;
-        const osc = sound.createOscillator();
-        osc.frequency.setValueAtTime(250 * pitch, sound.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(105 * pitch, sound.currentTime + 0.09);
-        osc.connect(envelope(sound, 0.1, 0.13));
-        osc.start();
-        osc.stop(sound.currentTime + 0.15);
-      },
-      splash() {
-        const sound = context();
-        if (!sound) return;
-        const length = 0.42;
-        const buffer = sound.createBuffer(1, Math.ceil(sound.sampleRate * length), sound.sampleRate);
-        const samples = buffer.getChannelData(0);
-        for (let i = 0; i < samples.length; i += 1) samples[i] = Math.random() * 2 - 1;
-        const source = sound.createBufferSource();
-        const filter = sound.createBiquadFilter();
-        source.buffer = buffer;
-        filter.type = "bandpass";
-        filter.frequency.setValueAtTime(1300, sound.currentTime);
-        filter.frequency.exponentialRampToValueAtTime(420, sound.currentTime + length);
-        source.connect(filter).connect(envelope(sound, 0.16, length));
-        source.start();
-      },
-    };
-  }
-
-  const api = { create, createSounds, SPOT, FLAKY, REST, RALLIES, POSES: ["ready", "hold", "serve", "bump", "set", "lunge", "cheer", "oops"] };
+  const api = { create, SPOT, FLAKY, REST, RALLIES, POSES: ["ready", "hold", "serve", "bump", "set", "lunge", "cheer", "oops"] };
   if (typeof window !== "undefined") window.gardenVolley = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

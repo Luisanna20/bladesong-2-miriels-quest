@@ -111,9 +111,12 @@ const DICE_TURN_TRANSITION_TIME = 1.35;
 const HOME_GARDEN_WATER_SPEED = 2.8;
 const DOOR_KNOCK_VOLUME = 0.64;
 const HOME_POOL_AMBIENCE_VOLUME = 0.92;
-const HOME_POOL_AMBIENCE_FULL_RADIUS = 120;
-const HOME_POOL_AMBIENCE_RADIUS = 380;
-const HOME_FOUNTAIN_AMBIENCE_VOLUME = 0.38;
+// Match the gardenWater.js shoreline ellipse, with a little room for the stone rim.
+const HOME_POOL_FOCUS = Math.sqrt(240 ** 2 - 109 ** 2);
+const HOME_POOL_AMBIENCE_FULL_RADIUS = 255;
+const HOME_POOL_AMBIENCE_RADIUS = 605;
+const HOME_FOUNTAIN_AMBIENCE_VOLUME = 0.86;
+const STREET_FOUNTAIN_FOCUS = Math.sqrt(180 ** 2 - 100 ** 2);
 const HOME_AMBIENCE_FADE_SPEED = 1.8;
 const FOREST_BATTLE_MUSIC_VOLUME = 0.8;
 const FLAKY_TOUCH_COOLDOWN = 15;
@@ -139,6 +142,7 @@ const FIRE_ARROW_SKILL_BOSS_DAMAGE = 8;
 const FIRE_ARROW_SKILL_COOLDOWN = 15;
 const LIGHT_ARROW_SKILL_DAMAGE = 2;
 const LIGHT_ARROW_SPIRIT_DAMAGE = 5;
+const LIGHT_ARROW_SPIRITS_ACHIEVEMENT = 5;
 const LIGHT_ARROW_SKILL_COOLDOWN = 6;
 const MAGIC_FLASK_HEAL_AMOUNT = 1;
 const MAGIC_FLASK_HEAL_COOLDOWN = 45;
@@ -173,6 +177,8 @@ const FAT_ZOMBIE_CHARGE_MAX_TIME = 3.4;
 const FAT_ZOMBIE_CHARGE_SHOVE_RADIUS = 66;
 const FAT_ZOMBIE_CHARGE_SHOVE_SPEED = 270;
 const FAT_ZOMBIE_CHARGE_SHOVE_TIME = 0.34;
+const FAT_ZOMBIE_COLLISION_STUN = 5;
+const FAT_ZOMBIE_SHOVE_ACHIEVEMENT = 5;
 const BOSS_ZOMBIE_SCALE = 0.45;
 const BOSS_ZOMBIE_HP = 70;
 const BOSS_ZOMBIE_WALK_SPEED = 46;
@@ -658,6 +664,7 @@ const state = {
   magicFlaskBottleDropped: false,
   magicFlaskBottleCollected: false,
   magicFlaskRiddleStep: 0,
+  torenMeeting: "unknown", // "notMet", "met", or "unknown" for saves made before it was tracked
   barnEncounterStatus: "calm",
   barnDoorHp: DASKWOOD_BARN_DOOR_TARGET.maxHp,
   barnDoorHitFlash: 0,
@@ -786,7 +793,7 @@ const barnEncounterCinematicSteps = [
 
 const pauseItems = ["resume", "options", "title"];
 
-const menuItems = ["newGame", "continueGame", "changeWallpaper", "options", "gallery", "credits"];
+const menuItems = ["newGame", "continueGame", "changeWallpaper", "options", "gallery", "achievements", "credits"];
 const SAVE_PROGRESS_KEYS = [
   "flakyQuestStatus",
   "doorQuestStatus",
@@ -802,6 +809,7 @@ const SAVE_PROGRESS_KEYS = [
   "magicFlaskBottleDropped",
   "magicFlaskBottleCollected",
   "magicFlaskRiddleStep",
+  "torenMeeting",
   "barnEncounterStatus",
   "barnDoorHp",
   "townHallBossDefeated",
@@ -1330,6 +1338,32 @@ const GARDEN_BENCHES = [
   },
 ];
 const GARDEN_BENCH_SIT_DRAW_HEIGHT = 150;
+// The armchair by the fireplace. Miriel uses the same seated picture as in the garden.
+const HALL_SEATS = [
+  {
+    id: "hearth",
+    x: 650,
+    y: 300,
+    interactX: 640,
+    interactY: 474,
+    sitX: 650,
+    sitY: 446,
+    sitDirection: "down",
+    standDirection: "down",
+    drawHeight: 174,
+    reach: 120,
+    homeOutfitOnly: true,
+    satKey: "homeHearthSat",
+    stoodKey: "homeHearthStood",
+  },
+];
+const HOME_SEATS = { garden: GARDEN_BENCHES, hall: HALL_SEATS };
+// Solid base of the hall furniture. Actors keep this far from its sides, so nobody is half inside it.
+const HALL_FURNITURE_CLEARANCE = 20;
+const HALL_SOFA = { x1: 274, x2: 396, y1: 378, y2: 616 };
+const HALL_TABLE = { x1: 466, x2: 588, y1: 462, y2: 557 };
+const HALL_ARMCHAIR = { x1: 598, x2: 722, y1: 346, y2: 452 };
+const HALL_FURNITURE = [HALL_SOFA, HALL_TABLE, HALL_ARMCHAIR];
 const GARDEN_PLAYER_SCALE = 0.56;
 
 // Street transitions use the visible house gate and the northern forest path.
@@ -1407,24 +1441,33 @@ const homeLocations = {
     walkMask: "hall",
     start: { x: 1060, y: 525, dir: "down" },
     overlays: [
-      { imageKey: "hallArmchair", depthY: 438 },
+      {
+        imageKey: "hallArmchair",
+        solid: HALL_ARMCHAIR,
+        bounds: { x1: 600, y1: 300, x2: 724, y2: 452 },
+        depthLine: [[600, 438], [724, 438]],
+      },
       {
         cutout: true,
+        solid: HALL_SOFA,
         polygon: [296, 366, 308, 348, 336, 348, 346, 366, 396, 366, 396, 442, 290, 442],
         depthLine: [[290, 425], [396, 425]],
       },
       {
         cutout: true,
+        solid: HALL_SOFA,
         polygon: [282, 442, 396, 442, 396, 536, 276, 536],
         depthLine: [[276, 528], [396, 528]],
       },
       {
         cutout: true,
+        solid: HALL_SOFA,
         polygon: [274, 536, 396, 536, 396, 610, 372, 610, 366, 638, 306, 638, 300, 616, 274, 616],
         depthLine: [[274, 614], [306, 638], [366, 638], [396, 614]],
       },
       {
         cutout: true,
+        solid: HALL_TABLE,
         polygon: [
           468, 439, 497, 439, 500, 431, 510, 431,
           513, 421, 519, 421, 522, 431, 532, 431,
@@ -1625,6 +1668,10 @@ const LOTANARI_BENCH_MIRIEL_SEAT = { x: 926, y: 161 };
 const LOTANARI_BENCH_MIRIEL_STAND = { x: 900, y: 214 };
 const LOTANARI_BENCH_LOOP = 22;
 const LOTANARI_BENCH_LOOPS = 2;
+// Seconds Miriel has to spend with each scene for its achievement.
+const BENCH_TOGETHER_TIME = 12;
+const VOLLEY_WATCH_TIME = 25;
+const DICE_WATCH_TIME = 45;
 // Dagger tosses inside one loop: start, flight time, height in pixels, full turns.
 const LOTANARI_DAGGER_TOSSES = [
   { at: 3, time: 0.62, height: 30, turns: 1 },
@@ -1789,12 +1836,35 @@ const streetBirds = window.createStreetBirds({
   seed: (Date.now() ^ 0x53545242) >>> 0,
 });
 const gardenFlakySwimmer = window.createGardenFlakySwimmer();
-const gardenVolleySounds = window.gardenVolley.createSounds(() => state.sfxVolume);
+const volleyHits = [
+  new Audio("./assets/audio/flaky-volley/palm.ogg"),
+  new Audio("./assets/audio/flaky-volley/bump.ogg"),
+];
+const volleyFlakyHit = new Audio("./assets/audio/flaky-volley/flaky.ogg");
+const volleySplashes = [
+  new Audio("./assets/audio/flaky-volley/splash-1.ogg"),
+  new Audio("./assets/audio/flaky-volley/splash-2.ogg"),
+];
+
+function gardenVolleyGain(x, y) {
+  const fade = distanceFade(Math.hypot(player.x - x, player.y - y), 180, 605);
+  return fade * fade * (3 - 2 * fade);
+}
+let gardenSplashIndex = 0;
 const gardenVolley = window.gardenVolley.create({
-  onHit: (pitch) => gardenVolleySounds.hit(pitch),
+  onHit: (contact, x, y) => {
+    const gain = gardenVolleyGain(x, y);
+    if (!gain || !state.sfxVolume) return;
+    if (contact === "flaky" || contact === "return") {
+      playSfx(volleyFlakyHit, gain * (contact === "return" ? 0.46 : 0.66));
+    } else {
+      playSfx(volleyHits[contact === "bump" ? 1 : 0], gain * 0.84);
+    }
+  },
   onSplash: (x, y) => {
     gardenFlakySwimmer.splash(x, y, 1);
-    gardenVolleySounds.splash();
+    const gain = gardenVolleyGain(x, y);
+    if (gain && state.sfxVolume) playSfx(volleySplashes[gardenSplashIndex++ % volleySplashes.length], gain * 0.94);
   },
   onRipple: (x, y) => gardenFlakySwimmer.splash(x, y, 0.4),
 });
@@ -1921,12 +1991,15 @@ const homeMusicTracks = [
   new Audio("./assets/audio/home-music-02.mp3"),
 ];
 let homeMusicIndex = 0;
+let homeMusicNeedsGesture = false;
 for (const track of homeMusicTracks) {
   track.preload = "auto";
   track.volume = state.musicVolume * 0.34;
   track.addEventListener("ended", playNextHomeMusicTrack);
 }
 
+const guardGreetingSound = new Audio("./assets/audio/guard-greeting-en.mp3");
+guardGreetingSound.preload = "auto";
 const introVoiceSound = new Audio("./assets/audio/intro-annuminas-en.ogg");
 introVoiceSound.preload = "auto";
 introVoiceSound.volume = state.sfxVolume;
@@ -1963,13 +2036,23 @@ doorKnockSound.volume = state.sfxVolume * DOOR_KNOCK_VOLUME;
 // Small Group Laughter by mrmunk, CC0, trimmed and faded.
 // https://freesound.org/people/mrmunk/sounds/337795/
 const gardenLaughter = new Audio("./assets/audio/garden-laughter.mp3");
-const flakyPoolSound = new Audio("./assets/audio/flaky-pool.mp3");
+const flowingWaterTrack = "./assets/audio/garden-pool.mp3";
+const flakyPoolSound = new Audio(flowingWaterTrack);
 flakyPoolSound.preload = "auto";
 flakyPoolSound.loop = true;
 flakyPoolSound.volume = 0;
 const flakyTalkSound = new Audio("./assets/audio/flaky-talk.mp3");
 flakyTalkSound.preload = "auto";
-const streetFountainSound = new Audio("./assets/audio/street-fountain.mp3");
+// World coordinates of the flame in hallFire.js and kitchenCauldron.js.
+const homeHearths = {
+  hall: { x: 436, y: 268, volume: 0.88 },
+  kitchen: { x: 648, y: 349, volume: 0.72 },
+};
+const fireplaceSound = new Audio("./assets/audio/fireplace.mp3");
+fireplaceSound.preload = "auto";
+fireplaceSound.loop = true;
+fireplaceSound.volume = 0;
+const streetFountainSound = new Audio(flowingWaterTrack);
 streetFountainSound.preload = "auto";
 streetFountainSound.loop = true;
 streetFountainSound.volume = 0;
@@ -2599,6 +2682,17 @@ tryPlayTitleMusic();
 requestAnimationFrame(loop);
 const developerScene = DEVELOPER_MODE_ENABLED ? new URLSearchParams(window.location.search).get("dev") : null;
 const developerSaveTest = new URLSearchParams(window.location.search).get("saveTest") === "1";
+// The list is in achievementList.js. Developer scenes show the toasts but never touch the real progress.
+const achievementsAreSaved = !developerScene || developerSaveTest;
+const achievementChime = window.achievementEngine.createChime(() => state.sfxVolume);
+const achievements = window.achievementEngine.create({
+  list: window.achievementList,
+  storage: achievementsAreSaved ? browserStorage() : null,
+  onUnlock: () => achievementChime(),
+});
+// Seconds of each home scene that Miriel has really seen on screen.
+const sceneWatch = { volley: 0, dice: 0, together: 0 };
+if (achievementsAreSaved) setTimeout(grantPastAchievements, 0);
 if (developerScene || titleArt.complete) {
   startGameAssetPreload();
 } else {
@@ -2755,6 +2849,13 @@ if (developerScene === "bathToys") {
     gardenFlakySwimmer.flaky.vy = 0;
     gardenFlakySwimmer.flaky.targetX = 1035;
     gardenFlakySwimmer.flaky.targetY = 225;
+  }, 0);
+} else if (developerScene === "hallArmchair") {
+  setTimeout(() => {
+    state.lang = "ru";
+    state.flakyQuestStatus = "complete";
+    startHomeMode("hall", { x: HALL_SEATS[0].interactX, y: HALL_SEATS[0].interactY, dir: "up" });
+    sitOnGardenBench(HALL_SEATS[0]);
   }, 0);
 } else if (developerScene === "gardenBenchTune") {
   setTimeout(() => {
@@ -2957,6 +3058,8 @@ function loop(now) {
 
   update(dt * feelScale, document.hidden ? 0 : Math.min(elapsed, 0.25));
 
+  achievements.update(Math.min(elapsed, 0.1), achievementToastsWait());
+
   const shake = feelActive ? gameFeel.shakeOffset() : null;
   if (shake) {
     camera.x += shake.x;
@@ -2981,9 +3084,14 @@ function update(dt, idleDt = dt) {
   updateHomeAmbience(dt);
 
   if (state.screen === "bathToys") { bathToys.update(dt); return; }
-  if (state.screen === "archery") { archeryView.update(dt); return; }
+  if (state.screen === "archery") {
+    archeryView.update(dt);
+    checkArcheryAchievement();
+    return;
+  }
   if (state.screen === "flakyVolley") {
     flakyVolleyView.update(dt);
+    checkFlakyVolleyAchievements();
     return;
   }
 
@@ -3395,6 +3503,8 @@ function moveHomeActor(actor, dx, dy, locationId = state.homeLocation) {
 function isHomeWalkablePoint(x, y, locationId = state.homeLocation) {
   if (bath.inside(locationId)) return bath.walkable(locationId, x, y);
   if (locationId === "hall" && x > 1522 && y > 510 && y < 676) return false;
+  if (locationId === "hall" && HALL_FURNITURE.some((item) => y >= item.y1 && y <= item.y2
+    && x > item.x1 - HALL_FURNITURE_CLEARANCE && x < item.x2 + HALL_FURNITURE_CLEARANCE)) return false;
   const location = homeLocations[locationId] || homeLocations.bedroom;
   if (!location.walkMask) return true;
 
@@ -3402,6 +3512,20 @@ function isHomeWalkablePoint(x, y, locationId = state.homeLocation) {
   if (!mask) return true;
 
   return pointInHomeWalkMask(x, y, mask);
+}
+
+// Older saves may hold a point that is now too close to the furniture, or the armchair itself.
+function nearestHomeWalkablePoint(point, locationId) {
+  if (isHomeWalkablePoint(point.x, point.y, locationId)) return point;
+  for (let radius = 4; radius <= 160; radius += 4) {
+    for (let turn = 0; turn < 16; turn += 1) {
+      const angle = Math.PI / 2 + turn * Math.PI / 8;
+      const x = point.x + Math.cos(angle) * radius;
+      const y = point.y + Math.sin(angle) * radius;
+      if (isHomeWalkablePoint(x, y, locationId)) return { ...point, x, y };
+    }
+  }
+  return point;
 }
 
 function pointInHomeWalkMask(x, y, mask) {
@@ -3549,7 +3673,14 @@ function placeKatarinaByDiceBench() {
 function updateKatarinaHome(dt) {
   if (state.homeLocation !== "kitchen") return;
 
-  if (isKitchenDiceVisible() && kitchenDiceTable.update(dt) === "leave") placeKatarinaByDiceBench();
+  if (isKitchenDiceVisible()) {
+    if (kitchenDiceTable.game.clock === 0) sceneWatch.dice = 0;
+    if (isOnScreen(850, 590)) sceneWatch.dice += dt;
+    if (kitchenDiceTable.update(dt) === "leave") {
+      if (sceneWatch.dice >= DICE_WATCH_TIME) achievements.unlock("kitchenDice");
+      placeKatarinaByDiceBench();
+    }
+  }
   if (isKatarinaPlayingDice()) return;
 
   if (katarinaHome.wait > 0) {
@@ -3618,6 +3749,11 @@ function updateLotanariBench(dt) {
   const loop = Math.floor(actor.benchClock / LOTANARI_BENCH_LOOP);
   actor.benchClock += dt;
   const nextLoop = Math.floor(actor.benchClock / LOTANARI_BENCH_LOOP);
+  const seen = isOnScreen(actor.x, actor.y - 40);
+  const t = actor.benchClock % LOTANARI_BENCH_LOOP;
+  if (seen && LOTANARI_DAGGER_TOSSES.some((toss) => t >= toss.at + toss.time && t - dt < toss.at + toss.time)) achievements.unlock("dagger");
+  sceneWatch.together = mirielSharesLotanariBench() ? sceneWatch.together + dt : 0;
+  if (sceneWatch.together >= BENCH_TOGETHER_TIME) achievements.unlock("together");
   // Leave only between loops, with the dagger in hand, and never while Miriel sits next to her.
   if (nextLoop > loop && nextLoop >= LOTANARI_BENCH_LOOPS && !mirielSharesLotanariBench()) actor.onBench = false;
 }
@@ -3654,13 +3790,17 @@ function startLotanariVolley() {
   actor.facing = 1;
   actor.moveClock = 0;
   actor.isMoving = false;
+  sceneWatch.volley = 0;
   gardenVolley.start();
 }
 
 // Runs before Flaky swims, so he always knows where the ball is waiting for him.
 function updateGardenVolley(dt) {
   const seal = gardenFlakySwimmer.flaky;
-  if (isLotanariPlayingVolley()) gardenVolley.update(dt, seal);
+  if (isLotanariPlayingVolley()) {
+    if (isOnScreen((window.gardenVolley.SPOT.x + window.gardenVolley.FLAKY.x) / 2, window.gardenVolley.SPOT.y)) sceneWatch.volley += dt;
+    if (gardenVolley.update(dt, seal) === "done" && sceneWatch.volley >= VOLLEY_WATCH_TIME) achievements.unlock("volleyMatch");
+  }
   const playing = isLotanariPlayingVolley();
   if (seal.play && !playing) gardenFlakySwimmer.chooseTarget();
   seal.play = playing ? gardenVolley.flakyTarget() : null;
@@ -4537,7 +4677,7 @@ function updateArrows(dt) {
           playSfx(metalBlockSound, 0.94);
         }
         const bossCanBlock = bossGuarded && arrow.type === "normal";
-        if ((zombie.canBlock && zombie.kind !== "skeletonShield" && arrow.type === "normal" && !bruteIsOpen) || bossCanBlock) {
+        if ((zombie.canBlock && zombie.kind !== "skeletonShield" && arrow.type === "normal" && !bruteIsOpen && !(zombie.stunTime > 0)) || bossCanBlock) {
           arrow.life = 0;
           zombie.hit = 0.12;
           zombie.blockFlash = 0.28;
@@ -4556,6 +4696,10 @@ function updateArrows(dt) {
         if (zombie.hp > 0) playCastleEnemyHurt(zombie);
         if (!arrow.hitTargets) arrow.hitTargets = new Set();
         arrow.hitTargets.add(zombie.id);
+        if (arrow.type === "light" && zombie.kind === "spirit") {
+          arrow.spiritsHit = (arrow.spiritsHit || 0) + 1;
+          if (arrow.spiritsHit >= LIGHT_ARROW_SPIRITS_ACHIEVEMENT) achievements.unlock("ghostTrain");
+        }
         if (!arrow.piercing || arrow.hitTargets.size >= (arrow.maxHits || Infinity)) arrow.life = 0;
         if (zombie.kind === "mainNecromancer" && state.necromancerPhase === 2 && zombie.hp <= NECROMANCER_VEIL_THRESHOLD) {
           beginNecromancerVeilPhase(zombie);
@@ -6021,6 +6165,27 @@ function updateClearingChargeShoveMotion(zombie, dt) {
   if (!moved) zombie.chargeShoveTime = 0;
 }
 
+// Two shield zombies crash into each other: both bounce back, drop the guard and stand dazed.
+function collideClearingShieldZombies(brute, other) {
+  for (const [zombie, side] of [[brute, -1], [other, 1]]) {
+    zombie.chargeShoveVelocityX = brute.chargeDirX * side * FAT_ZOMBIE_CHARGE_SHOVE_SPEED * 0.6;
+    zombie.chargeShoveVelocityY = brute.chargeDirY * side * FAT_ZOMBIE_CHARGE_SHOVE_SPEED * 0.6;
+    zombie.chargeShoveTime = FAT_ZOMBIE_CHARGE_SHOVE_TIME;
+    zombie.chargeShoveFlash = 0.32;
+    zombie.stunTime = FAT_ZOMBIE_COLLISION_STUN;
+    zombie.state = "stunned";
+    zombie.stateTime = 0;
+    zombie.actionTime = 0;
+    zombie.blockFlash = 0;
+    setZombieDirection(zombie, -brute.chargeDirX * side, -brute.chargeDirY * side);
+    zombie.chargeCooldown = FAT_ZOMBIE_CHARGE_COOLDOWN;
+  }
+  feel("large");
+  playSfx(metalBlockSound, 0.94);
+  playRandomSfx(greatswordImpactSounds, 0.8);
+  achievements.unlock("headOn");
+}
+
 function shoveClearingZombiesFromCharge(brute) {
   if (!(brute.chargeShovedEnemies instanceof Set)) brute.chargeShovedEnemies = new Set();
   for (let index = 0; index < zombies.length; index += 1) {
@@ -6034,6 +6199,10 @@ function shoveClearingZombiesFromCharge(brute) {
     const dx = target.x - brute.x;
     const dy = target.y - brute.y;
     if (Math.hypot(dx, dy) > FAT_ZOMBIE_CHARGE_SHOVE_RADIUS + (target.radius || 24) * 0.45) continue;
+    if (target.kind === "brute") {
+      collideClearingShieldZombies(brute, target);
+      return;
+    }
 
     const side = dx * -brute.chargeDirY + dy * brute.chargeDirX;
     const sideSign = Math.abs(side) > 2 ? Math.sign(side) : (index % 2 === 0 ? -1 : 1);
@@ -6046,6 +6215,7 @@ function shoveClearingZombiesFromCharge(brute) {
     target.chargeShoveFlash = 0.32;
     brute.chargeShovedEnemies.add(target);
     brute.chargeShoveCount = (brute.chargeShoveCount || 0) + 1;
+    if (brute.chargeShoveCount >= FAT_ZOMBIE_SHOVE_ACHIEVEMENT) achievements.unlock("makeWay");
     playRandomSfx(greatswordImpactSounds, 0.34);
   }
 }
@@ -6079,6 +6249,7 @@ function updateClearingShieldZombie(brute, dt) {
       brute.chargeDirY * FAT_ZOMBIE_CHARGE_SPEED * dt
     );
     shoveClearingZombiesFromCharge(brute);
+    if (brute.state === "stunned") return;
     if (!brute.chargeHitPlayer && Math.hypot(player.x - brute.x, player.y - brute.y) <= FAT_ZOMBIE_CHARGE_HIT_RADIUS) {
       brute.chargeHitPlayer = true;
       if (player.hurtClock <= 0 && player.hp > 0) {
@@ -6432,6 +6603,7 @@ function drainLotanariLife(boss, dt) {
   if (state.lotanariHp > 0) return;
 
   state.lotanariDefeated = true;
+  achievements.unlock("lotanariLost");
   state.lotanariFailTime = LOTANARI_FAIL_RESTART_DELAY;
   boss.actionTime = 0;
   boss.soulBurstShield = false;
@@ -7200,9 +7372,12 @@ function updateHeadmanCrystals(dt) {
   }
 }
 
+const UNTOUCHED_BOSSES = ["boss", "headmanBoss", "mainNecromancer"];
+
 function damagePlayerFromEnemy(amount, invulnerabilityTime, effectKind = "physical") {
   if (player.hurtClock > 0 || player.hp <= 0) return;
   player.hp = Math.max(0, player.hp - amount);
+  for (const enemy of zombies) if (UNTOUCHED_BOSSES.includes(enemy.kind)) enemy.mirielWasHit = true;
   player.hurtClock = invulnerabilityTime;
   player.hurtEffectKind = effectKind;
   player.hurtEffectTime = 0.34;
@@ -7214,6 +7389,7 @@ function damagePlayerFromEnemy(amount, invulnerabilityTime, effectKind = "physic
 function startPlayerDeath() {
   if (playerDeath.active || state.screen !== "game") return;
   feel("death");
+  achievements.unlock("fallen");
   player.hp = 0;
   playerDeath.active = true;
   playerDeath.timer = 0;
@@ -7943,6 +8119,8 @@ function beginEndingCredits() {
 
 function showEndingChoice() {
   state.endingStage = "postCredits";
+  achievements.unlock("finale");
+  if (state.torenMeeting === "notMet") achievements.unlock("torenMissed");
   state.endingTimer = 0;
   state.endingFade = 0;
   state.endingChoiceIndex = 0;
@@ -8299,8 +8477,9 @@ function endingCreditsLines() {
     { text: t("endingCreditsHome"), size: 20, color: "#bfe8a2", gap: 100 },
     { text: t("creditIdea"), size: 19, color: "#fff0b8", gap: 58 },
     { text: t("creditTech"), size: 19, color: "#fff0b8", gap: 58 },
-    { text: t("creditConsult"), size: 19, color: "#fff0b8", gap: 76 },
-    { text: t("creditBasedOn"), size: 18, color: "#e5d8b5", gap: 108 },
+    { text: t("creditConsult"), size: 19, color: "#fff0b8", gap: 58 },
+    { text: t("creditCombatAudio"), size: 19, color: "#fff0b8", gap: 58 },
+    { text: t("creditBasedOn"), size: 18, color: "#e5d8b5", gap: 68 },
     { text: "MIRIEL • KATARINA • LOTANARI • GRIMGOLD", size: 20, color: "#d8efa7", gap: 76 },
     { text: t("endingCreditsFlaky"), size: 21, color: "#f1c75f", gap: 124 },
     { text: t("endingCreditsThanks"), size: 30, color: "#ffffff", gap: 120 },
@@ -8451,6 +8630,11 @@ function killZombie(zombie) {
   }
   zombie.state = "dying";
   zombie.stateTime = 0;
+  const bossAchievement = { boss: "commander", headmanBoss: "headman", mainNecromancer: "lotanari" }[zombie.kind];
+  if (bossAchievement) {
+    achievements.unlock(bossAchievement);
+    if (!zombie.mirielWasHit) achievements.unlock("untouched");
+  }
   if (zombie.kind === "headmanBoss") {
     state.townHallBossDefeated = true;
     state.headmanNoteDropped = true;
@@ -8544,6 +8728,7 @@ function handleDeadBarracksEnemyDeath(enemy) {
 function completeDeadBarracksEncounter() {
   if (state.deadBarracksStatus === "cleared") return;
   state.deadBarracksStatus = "cleared";
+  achievements.unlock("barracks");
   state.deadBarracksFirstDeathKind = null;
   state.deadBarracksPairTimer = 0;
   frostBolts.length = 0;
@@ -8694,6 +8879,9 @@ function draw(time) {
   } else if (state.screen === "credits") {
     drawTitleBackdrop();
     drawCredits();
+  } else if (state.screen === "achievements") {
+    drawTitleBackdrop();
+    achievements.drawPage(achievementUi());
   } else {
     drawGame(time);
     if (state.paused) {
@@ -8712,6 +8900,80 @@ function draw(time) {
     ctx.restore();
   }
   drawSaveNotice();
+  achievements.drawToast(achievementUi());
+}
+
+function achievementUi() {
+  return {
+    ctx,
+    lang: state.lang,
+    width: VIEW_W,
+    // In combat the bottom right corner is the only place that hides neither enemies nor the HUD.
+    toastY: state.screen === "game" ? VIEW_H - 108 : 84,
+    panel: drawGlassPanel,
+    roundedRect: roundedRectPath,
+    text: drawPixelText,
+    wrap: drawWrappedText,
+    button(x, y, w, h, label, type, step) {
+      drawSmallButton(x, y, w, h, label, false);
+      uiRects.push({ type, step, x, y, w, h });
+    },
+    back(x, y) {
+      drawSmallButton(x, y, 180, 50, t("back"), true);
+      uiRects.push({ type: "back", x, y, w: 180, h: 50 });
+    },
+  };
+}
+
+// No toasts over cutscenes, dialogues and the ending: they wait in the queue.
+function achievementToastsWait() {
+  return (state.screen === "ending" && state.endingStage !== "postCredits")
+    || (state.screen === "game" && (Boolean(state.combatCinematic) || (playerDeath.active && !playerDeath.menuVisible)))
+    || (state.screen === "home" && Boolean(state.homeDialogueNode))
+    || state.screen === "story" || state.screen === "dialogue";
+}
+
+// Private browsing can forbid storage altogether; then progress lives until the page is closed.
+function browserStorage() {
+  try {
+    return window.localStorage || null;
+  } catch {
+    return null;
+  }
+}
+
+// People who played before achievements existed get what their save already proves.
+function grantPastAchievements() {
+  const past = readSaveGame()?.progress || {};
+  const proven = {
+    commander: past.fireArrowSkillUnlocked,
+    headman: past.townHallBossDefeated,
+    barracks: past.deadBarracksStatus === "cleared",
+    lotanari: past.gameCompleted,
+    finale: past.gameCompleted,
+  };
+  for (const [id, done] of Object.entries(proven)) if (done || past.gameCompleted) achievements.unlock(id, { quiet: true });
+  if (bath.secretMode) achievements.unlock("lakeCode", { quiet: true });
+  try {
+    // The archery range keeps its best score as "distance:wind".
+    if (JSON.parse(browserStorage()?.getItem("miriel.archery.records.v1") || "{}")?.["30:1"] === 50) achievements.unlock("bullseye", { quiet: true });
+  } catch {}
+}
+
+function checkArcheryAchievement() {
+  const round = archeryView.game.state;
+  if (round.phase === "over" && round.total === 50 && round.distance === 30 && round.windEnabled) achievements.unlock("bullseye");
+}
+
+function checkFlakyVolleyAchievements() {
+  const match = flakyVolleyView.game.state;
+  if (match.mode !== "competition" || match.difficulty !== "pro" || match.winner !== "player") return;
+  achievements.unlock("flakyPro");
+  if (match.flakyScore === 0) achievements.unlock("flakyShutout");
+}
+
+function isOnScreen(x, y) {
+  return x >= camera.x && x <= camera.x + VIEW_W && y >= camera.y && y <= camera.y + VIEW_H;
 }
 
 function drawSaveNotice() {
@@ -9472,6 +9734,8 @@ function updateStreetGuardGreeting(dt) {
   greeting.lineIndex = (greeting.lineIndex + 1) % 3;
   greeting.visibleTime = STREET_GUARD_GREETING_DURATION;
   greeting.cooldown = STREET_GUARD_GREETING_COOLDOWN;
+  // Only the first of the three localized greetings has an English recording.
+  if (greeting.lineIndex === 0 && state.sfxVolume > 0) playSfx(guardGreetingSound, 0.56);
 }
 
 function drawStreetGuardGreeting() {
@@ -9887,7 +10151,10 @@ function drawHomeEntities(time) {
   const depthOverlays = [];
   for (const overlay of homeLocations[state.homeLocation]?.overlays || []) {
     if (overlay.depthLine || overlay.cutout) {
-      depthOverlays.push(overlay);
+      // Beside a piece of furniture, not behind it: the furniture must not cover Miriel.
+      const solid = overlay.solid;
+      const beside = solid && (player.x < solid.x1 || player.x > solid.x2);
+      depthOverlays.push(beside ? { ...overlay, depthLine: [[0, solid.y1]] } : overlay);
     } else {
       entities.push({ type: "overlay", y: overlay.depthY, overlay });
     }
@@ -10113,8 +10380,11 @@ function drawHomeZombie(time) {
 
 function drawHomePlayer(time, silhouetteOnly = false) {
   if (bath.inside(state.homeLocation) && bath.swimsuit) return bath.drawPlayer(silhouetteOnly);
-  if (state.homeLocation === "garden" && state.gardenBenchId) {
-    if (!silhouetteOnly) drawGardenBenchMiriel(player.idleClock);
+  const seat = currentHomeSeat();
+  if (seat) {
+    if (silhouetteOnly) return;
+    drawGardenBenchMiriel(player.idleClock, seat);
+    if (seat.id === "hearth") drawHallArmchairArm();
     return;
   }
   const sprites = state.homeMirielOutfit === "combat" ? miriel : homeMiriel;
@@ -10133,14 +10403,33 @@ function drawLotanariBench() {
   drawSpriteFrame(frame, x + Math.round(dagger.x), y + Math.round(dagger.y), 1);
 }
 
-function drawGardenBenchMiriel(time) {
+// The near arm of the chair goes in front of the seated Miriel.
+function drawHallArmchairArm() {
+  const image = homeImages.hallArmchair;
+  if (!imageReady(image)) return;
+  ctx.save();
+  ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+  ctx.beginPath();
+  ctx.moveTo(657, 392);
+  ctx.lineTo(700, 363);
+  ctx.lineTo(718, 363);
+  ctx.lineTo(718, 420);
+  ctx.lineTo(676, 452);
+  ctx.lineTo(657, 452);
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(image, 0, 0, HOME_MAP_W, HOME_MAP_H);
+  ctx.restore();
+}
+
+function drawGardenBenchMiriel(time, seat = null) {
   const image = homeImages.gardenBenchSit;
   if (!imageReady(image)) return;
   const cellW = image.naturalWidth / 2;
   const cellH = image.naturalHeight;
   const drawH = developerScene === "gardenBenchTune"
     ? gardenBenchTuneDrawHeight
-    : GARDEN_BENCH_SIT_DRAW_HEIGHT;
+    : seat?.drawHeight || GARDEN_BENCH_SIT_DRAW_HEIGHT;
   const scale = drawH / cellH;
   const x = Math.round(player.x - camera.x);
   const y = Math.round(player.y - camera.y);
@@ -10155,7 +10444,7 @@ function drawGardenBenchMiriel(time) {
     ctx.drawImage(image, 991, 194, 128, 41, 411, 194, 128, 41);
   }
   const wings = homeImages.gardenButterflies;
-  if (visit >= 2 && visit < 12 && imageReady(wings)) {
+  if (state.homeLocation === "garden" && visit >= 2 && visit < 12 && imageReady(wings)) {
     const landing = visit >= 5 && visit < 8;
     const u = visit < 5 ? (5 - visit) / 3 : Math.max(0, (visit - 8) / 4);
     const ease = u * u * (3 - 2 * u);
@@ -13300,7 +13589,8 @@ function drawClearingChargeShoveEffect(zombie, x, y) {
 }
 
 function drawSkeletonFormationEffects(enemy, x, y, time) {
-  if (enemy.kind !== "skeletonShield") return;
+  if (enemy.kind !== "skeletonShield" && enemy.kind !== "brute") return;
+  if (enemy.state === "dying") return;
   if (enemy.stunTime > 0) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
@@ -13311,7 +13601,7 @@ function drawSkeletonFormationEffects(enemy, x, y, time) {
       const starAngle = time * 4.5 + index * Math.PI * 2 / 3;
       ctx.globalAlpha = 0.62 + Math.sin(time * 8 + index) * 0.12;
       ctx.beginPath();
-      ctx.arc(x + Math.cos(starAngle) * 24, y - 112 + Math.sin(starAngle) * 8, 4, 0, Math.PI * 2);
+      ctx.arc(x + Math.cos(starAngle) * 24, y - (enemy.kind === "brute" ? 74 : 112) + Math.sin(starAngle) * 8, 4, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -13349,7 +13639,7 @@ function drawEnragedEnemySilhouette(enemy, frame, x, y, scale, time) {
 }
 
 const spectralSheet = new Image();
-spectralSheet.src = "./assets/enemies/spirits-v2.webp";
+spectralSheet.src = "./assets/enemies/spirits-v2.webp?v=clean-1";
 // Body axis, crown offset and relative scale for each pose.
 const spectralRows = {
   burial: {row:0, pivots:[178,178,179,178,177,180,181,178].map(x=>[x,8,1])},
@@ -15394,7 +15684,7 @@ function drawTitle() {
   drawTitleBackdrop();
 
   const panelX = 76;
-  const panelY = 330;
+  const panelY = 318;
   const panelW = 340;
   const rowH = 50;
 
@@ -15601,8 +15891,9 @@ function drawCredits() {
   drawPixelText(t("madeBy"), x + 48, y + 270, 18, "#f8e8bf", "left");
   drawWrappedText(t("creditIdea"), x + 48, y + 312, 720, 24, 17, "#fff0b8", "left");
   drawWrappedText(t("creditTech"), x + 48, y + 344, 720, 24, 17, "#fff0b8", "left");
-  drawWrappedText(t("creditConsult"), x + 48, y + 402, 720, 24, 17, "#fff0b8", "left");
-  drawWrappedText(t("creditBasedOn"), x + 48, y + 448, 720, 24, 17, "#fff0b8", "left");
+  drawWrappedText(t("creditConsult"), x + 48, y + 398, 720, 24, 17, "#fff0b8", "left");
+  drawWrappedText(t("creditCombatAudio"), x + 48, y + 432, 720, 24, 17, "#fff0b8", "left");
+  drawWrappedText(t("creditBasedOn"), x + 48, y + 466, 720, 24, 17, "#fff0b8", "left");
 
   drawSmallButton(x + 48, y + 500, 180, 50, t("back"), true);
   uiRects.push({ type: "back", x: x + 48, y: y + 500, w: 180, h: 50 });
@@ -16023,6 +16314,7 @@ function savedProgressValueIsCompatible(key, value) {
 function applySavedProgress(progress) {
   // Older saves never acquired this new objective; do not lock an existing run.
   state.katarinaFarewellPending = progress.katarinaFarewellPending === true;
+  state.torenMeeting = "unknown";
   for (const key of SAVE_PROGRESS_KEYS) {
     const value = progress[key];
     if (!savedProgressValueIsCompatible(key, value)) continue;
@@ -16182,6 +16474,7 @@ function startStory() {
   state.magicFlaskBottleDropped = false;
   state.magicFlaskBottleCollected = false;
   state.magicFlaskRiddleStep = 0;
+  state.torenMeeting = "notMet";
   state.gameCompleted = false;
   state.freeRoam = false;
   state.endingStage = "none";
@@ -16246,7 +16539,8 @@ function startHomeMode(locationId = "bedroom", spawn = null) {
   streetGuardGreeting.visibleTime = 0;
   streetGuardGreeting.armed = true;
   const location = homeLocations[locationId] || homeLocations.bedroom;
-  const point = spawn || location.start;
+  let point = spawn || location.start;
+  if (locationId === "hall") point = nearestHomeWalkablePoint(point, locationId);
   const wasDaskwoodLocation = isDaskwoodMusicLocation(state.homeLocation);
   const isDaskwoodLocation = isDaskwoodMusicLocation(locationId);
 
@@ -16731,6 +17025,7 @@ function chooseHomeDialogue(index) {
   }
 
   if (choice.action === "failGrannyRiddles") {
+    achievements.collect("pocket", state.homeDialogueNode);
     state.magicFlaskRiddleStep = 0;
     state.homeDialogueNode = null;
     return;
@@ -16770,6 +17065,10 @@ function chooseHomeDialogue(index) {
   }
 
   if (choice.action === "closeHomeDialogue") {
+    if (state.homeDialogueNode === "torenPondKindness") {
+      achievements.unlock("torenMet");
+      autosaveGame("toren_met");
+    }
     state.homeDialogueNode = null;
     return;
   }
@@ -17272,7 +17571,8 @@ function startClearingTrapDeveloperScene(sceneId) {
   state.townHallBossDefeated = true;
   state.fireArrowSkillUnlocked = false;
   player.hp = PLAYER_MAX_HP;
-  if (sceneId === "clearingTrapBrute") {
+  // clearingTrapShove and clearingTrapHeadOn show the two shield zombie achievements.
+  if (["clearingTrapBrute", "clearingTrapShove", "clearingTrapHeadOn"].includes(sceneId)) {
     startClearingAfterMagicFlaskQuest();
     levelState.trapTriggered = true;
     levelState.treeSpawned = true;
@@ -17306,6 +17606,12 @@ function startClearingTrapDeveloperScene(sceneId) {
     lowerZombie.state = "walk";
     lowerZombie.stateTime = 0;
     zombies = [brute, upperZombie, lowerZombie];
+    if (sceneId === "clearingTrapShove") {
+      for (const [x, y] of [[820, 500], [960, 440], [1100, 460]]) zombies.push(createZombie(x, y, 0, { state: "walk", stateTime: 0 }));
+    } else if (sceneId === "clearingTrapHeadOn") {
+      zombies = [brute, createFatZombie(980, 470, 0)];
+      Object.assign(zombies[1], { state: "walk", stateTime: 0, chargeCooldown: 9 });
+    }
     arrows.length = 0;
     skeletonArrows.length = 0;
     spiritOrbs.length = 0;
@@ -17913,8 +18219,8 @@ function nearestHomeInteraction() {
     if (action) return action;
   }
 
-  if (state.homeLocation === "garden" && state.gardenBenchId) {
-    const bench = GARDEN_BENCHES.find((candidate) => candidate.id === state.gardenBenchId);
+  {
+    const bench = currentHomeSeat();
     if (bench) {
       return {
         kind: "gardenBenchStand",
@@ -18015,10 +18321,12 @@ function nearestHomeInteraction() {
     }
   }
 
-  if (state.homeLocation === "garden") {
-    for (const bench of GARDEN_BENCHES) {
+  if (HOME_SEATS[state.homeLocation]) {
+    for (const bench of HOME_SEATS[state.homeLocation]) {
+      // The seated picture shows the home clothes.
+      if (bench.homeOutfitOnly && state.homeMirielOutfit === "combat") continue;
       const distance = Math.hypot(player.x - bench.interactX, player.y - bench.interactY);
-      if (distance <= HOME_INTERACT_RADIUS) {
+      if (distance <= (bench.reach || HOME_INTERACT_RADIUS)) {
         candidates.push({
           kind: "gardenBench",
           bench,
@@ -18259,6 +18567,7 @@ function activateHomeInteraction() {
       : "strangePeasantReminder";
   } else if (interaction.kind === "torenPond") {
     state.homeDialogueNode = "torenPondIntro";
+    state.torenMeeting = "met";
   } else if (interaction.kind === "peasantSkeleton") {
     state.homeDialogueNode = "peasantSkeletonInspect";
   } else if (interaction.kind === "zombieGranny") {
@@ -18268,8 +18577,13 @@ function activateHomeInteraction() {
   }
 }
 
+function currentHomeSeat() {
+  if (!state.gardenBenchId) return null;
+  return HOME_SEATS[state.homeLocation]?.find((seat) => seat.id === state.gardenBenchId) || null;
+}
+
 function sitOnGardenBench(bench) {
-  if (!bench || state.homeLocation !== "garden") return;
+  if (!bench || !HOME_SEATS[state.homeLocation]?.includes(bench)) return;
   state.gardenBenchId = bench.id;
   const seat = bench.id === "north" && isLotanariOnBench() ? LOTANARI_BENCH_MIRIEL_SEAT : { x: bench.sitX, y: bench.sitY };
   player.x = seat.x;
@@ -18279,7 +18593,7 @@ function sitOnGardenBench(bench) {
   player.moveClock = 0;
   player.idleClock = 0;
   controls.left = controls.right = controls.up = controls.down = false;
-  showHomeMessage("homeBenchSat", 1.8);
+  showHomeMessage(bench.satKey || "homeBenchSat", 1.8);
   updateHomeCamera();
 }
 
@@ -18289,11 +18603,11 @@ function standFromGardenBench(bench) {
   const stand = bench.id === "north" && isLotanariOnBench() ? LOTANARI_BENCH_MIRIEL_STAND : { x: bench.interactX, y: bench.interactY };
   player.x = stand.x;
   player.y = stand.y;
-  player.dir = bench.id === "east" ? "right" : "up";
+  player.dir = bench.standDirection || (bench.id === "east" ? "right" : "up");
   player.facing = bench.id === "east" ? 1 : player.facing;
   player.moveClock = 0;
   player.idleClock = 0;
-  showHomeMessage("homeBenchStood", 1.2);
+  showHomeMessage(bench.stoodKey || "homeBenchStood", 1.2);
   updateHomeCamera();
 }
 
@@ -18344,7 +18658,13 @@ function canStartFlakyVolley() {
 }
 function startFlakyVolley() {
   if (!canStartFlakyVolley()) return;
-  flakyVolleyView = window.FlakyVolleyView.create();
+  let hitIndex = 0, splashIndex = 0;
+  flakyVolleyView = window.FlakyVolleyView.create(contact => {
+    if (!state.sfxVolume) return;
+    if (contact === "flaky") playSfx(volleyFlakyHit, 0.66);
+    else if (contact === "player") playSfx(volleyHits[hitIndex++ % volleyHits.length], 0.84);
+    else playSfx(volleySplashes[splashIndex++ % volleySplashes.length], contact === "nearSplash" ? 0.94 : 0.7);
+  });
   state.screen = "flakyVolley";
   controls.left = controls.right = controls.up = controls.down = false;
 }
@@ -18507,6 +18827,7 @@ function beginPlayerDiceRoll(fromSelection = false) {
 
 function finishPlayerDiceRoll() {
   const activeValues = diceGame.dice.filter((die) => !die.held).map((die) => die.value);
+  if (new Set(activeValues).size === 6) achievements.unlock("diceStraight");
   if (!window.diceRules.hasScoringMove(activeValues)) {
     diceGame.phase = "playerBust";
     diceGame.turnScore = 0;
@@ -19159,7 +19480,7 @@ function collectDaskwoodBarnMagicFlask() {
 }
 
 function tryPlayTitleMusic() {
-  if (!["title", "options", "gallery", "credits"].includes(state.screen)) return;
+  if (!["title", "options", "gallery", "achievements", "credits"].includes(state.screen)) return;
   pauseFinalBossMusic();
   pauseCastleMusic();
   pauseCryptMusic();
@@ -19342,6 +19663,7 @@ function applyAudioVolumes() {
   doorKnockSound.volume = state.sfxVolume * DOOR_KNOCK_VOLUME;
   for (const [sound, multiplier] of activeSfx) sound.volume = clamp(state.sfxVolume * multiplier, 0, 1);
   flakyPoolSound.volume = clamp(homePoolAmbienceTarget() * (state.paused ? 0.38 : 1), 0, 1);
+  fireplaceSound.volume = clamp(homeFireplaceTarget() * (state.paused ? 0.38 : 1), 0, 1);
   streetFountainSound.volume = clamp(homeFountainAmbienceTarget() * (state.paused ? 0.38 : 1), 0, 1);
   for (const track of homeMusicTracks) {
     track.volume = state.musicVolume * (state.paused ? 0.16 : 0.34);
@@ -19351,6 +19673,7 @@ function applyAudioVolumes() {
 function updateHomeAmbience(dt) {
   const pauseMultiplier = state.paused ? 0.38 : 1;
   updateLoopingAmbience(flakyPoolSound, homePoolAmbienceTarget() * pauseMultiplier, dt);
+  updateLoopingAmbience(fireplaceSound, homeFireplaceTarget() * pauseMultiplier, dt);
   updateLoopingAmbience(streetFountainSound, homeFountainAmbienceTarget() * pauseMultiplier, dt);
 }
 
@@ -19361,25 +19684,40 @@ function homePoolAmbienceTarget() {
   if (endingAtPool) return state.sfxVolume * HOME_POOL_AMBIENCE_VOLUME * 0.62;
   if (state.screen !== "home" || state.homeLocation !== "garden") return 0;
 
-  const flaky = homeQuestPoints.flaky;
-  const distance = Math.hypot(player.x - flaky.x, player.y - flaky.y);
-  return state.sfxVolume * HOME_POOL_AMBIENCE_VOLUME * distanceFade(
-    distance,
-    HOME_POOL_AMBIENCE_FULL_RADIUS,
-    HOME_POOL_AMBIENCE_RADIUS,
-  );
+  return state.sfxVolume * HOME_POOL_AMBIENCE_VOLUME * ovalWaterFade(
+    1197, 228, HOME_POOL_FOCUS, HOME_POOL_AMBIENCE_FULL_RADIUS, HOME_POOL_AMBIENCE_RADIUS);
+}
+
+// Equal sums of distances to the two foci follow an oval rim on all sides.
+function ovalWaterFade(x, y, focus, inner, outer) {
+  const dx = player.x - x, dy = player.y - y;
+  const radius = (Math.hypot(dx - focus, dy) + Math.hypot(dx + focus, dy)) / 2;
+  const fade = distanceFade(radius, inner, outer);
+  return fade * fade * (3 - 2 * fade);
+}
+
+function homeFireplaceTarget() {
+  const hearth = homeHearths[state.homeLocation];
+  if (!hearth || state.screen !== "home") return 0;
+  const distance = Math.hypot(player.x - hearth.x, player.y - hearth.y);
+  const fade = distanceFade(distance, 155, 675);
+  return state.sfxVolume * hearth.volume * fade * fade * (3 - 2 * fade);
 }
 
 function homeFountainAmbienceTarget() {
   if (state.screen !== "home" || state.homeLocation !== "street") return 0;
-  return state.sfxVolume * HOME_FOUNTAIN_AMBIENCE_VOLUME;
+  // Match the stone rim drawn by the streetFountain overlay.
+  const fade = ovalWaterFade(183, 746, STREET_FOUNTAIN_FOCUS, 205, 620);
+  // Keep the distant half unchanged and ease down to 80% at the rim.
+  const near = Math.max(0, 2 * fade - 1);
+  return state.sfxVolume * HOME_FOUNTAIN_AMBIENCE_VOLUME * (fade - 0.2 * near * near);
 }
 
 function updateLoopingAmbience(sound, targetVolume, dt) {
   const target = clamp(targetVolume, 0, 1);
   sound.volume = moveToward(sound.volume, target, HOME_AMBIENCE_FADE_SPEED * dt);
 
-  if (target > 0.01) {
+  if (target > 0) {
     if (sound.paused) {
       const play = sound.play();
       if (play && typeof play.catch === "function") {
@@ -19388,14 +19726,14 @@ function updateLoopingAmbience(sound, targetVolume, dt) {
         });
       }
     }
-  } else if (!sound.paused && sound.volume <= 0.01) {
+  } else if (!sound.paused && sound.volume <= 0) {
     sound.pause();
     sound.currentTime = 0;
   }
 }
 
 function stopHomeAmbience() {
-  for (const sound of [flakyPoolSound, streetFountainSound]) {
+  for (const sound of [flakyPoolSound, streetFountainSound, fireplaceSound]) {
     sound.pause();
     sound.currentTime = 0;
     sound.volume = 0;
@@ -19417,18 +19755,30 @@ function stopDoorKnockLoop() {
   doorKnockSound.currentTime = 0;
 }
 
+function resumeBlockedHomeMusic() {
+  if (homeMusicNeedsGesture && state.screen === "home" && !isDaskwoodMusicLocation()) {
+    tryPlayHomeMusic();
+  }
+}
+
 function tryPlayHomeMusic() {
+  homeMusicNeedsGesture = false;
+  pauseTitleMusic();
   pauseFinalBossMusic();
   pauseCastleMusic();
   pauseCryptMusic();
   pauseLevelMusic();
   pauseDaskwoodMusic();
   const track = homeMusicTracks[homeMusicIndex];
-  track.volume = state.musicVolume * 0.34;
+  track.volume = state.musicVolume * (state.paused ? 0.16 : 0.34);
   const play = track.play();
   if (play && typeof play.catch === "function") {
-    play.catch(() => {
-      state.musicBlocked = true;
+    play.then(() => {
+      state.musicBlocked = false;
+    }).catch(error => {
+      // A direct scene link may load before the browser allows audio.
+      if (error.name === "NotAllowedError") homeMusicNeedsGesture = true;
+      if (error.name !== "AbortError") state.musicBlocked = true;
     });
   }
 }
@@ -19441,6 +19791,7 @@ function playNextHomeMusicTrack() {
 }
 
 function pauseHomeMusic() {
+  homeMusicNeedsGesture = false;
   for (const track of homeMusicTracks) {
     track.pause();
     track.currentTime = 0;
@@ -20075,6 +20426,7 @@ function distanceFade(distance, innerRadius, outerRadius) {
 }
 
 window.addEventListener("keydown", (event) => {
+  resumeBlockedHomeMusic();
   tryPlayTitleMusic();
 
   if (handleGardenBenchTuneKey(event)) return;
@@ -20176,7 +20528,7 @@ window.addEventListener("keydown", (event) => {
       return;
     }
 
-    if (state.homeLocation === "garden" && state.gardenBenchId
+    if (currentHomeSeat()
       && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyA", "KeyD", "KeyW", "KeyS"].includes(event.code)) {
       event.preventDefault();
       controls.left = controls.right = controls.up = controls.down = false;
@@ -20350,15 +20702,22 @@ function handleMenuKey(event) {
     return;
   }
 
+  if (state.screen === "achievements") {
+    if (code === "ArrowLeft" || code === "KeyA") achievements.turnPage(-1);
+    if (code === "ArrowRight" || code === "KeyD") achievements.turnPage(1);
+  }
+
   if (code === "Escape" || code === "Enter" || code === "Space") {
     returnToTitle();
   }
 }
 
+canvas.addEventListener("click", resumeBlockedHomeMusic);
 canvas.addEventListener("pointerdown", (event) => {
   audioSliderDrag = null;
   gardenBenchTuneSliderDrag = null;
   gardenBenchTunePositionDrag = null;
+  resumeBlockedHomeMusic();
   tryPlayTitleMusic();
   const rect = canvas.getBoundingClientRect();
   const uiPoint = {
@@ -20520,6 +20879,8 @@ canvas.addEventListener("pointerdown", (event) => {
         state.galleryOpenIndex = -uiRect.index - 1;
       } else if (uiRect.type === "galleryClose") {
         state.galleryOpenIndex = null;
+      } else if (uiRect.type === "achievementPage") {
+        achievements.turnPage(uiRect.step);
       } else if (uiRect.type === "back") {
         returnToTitle();
       } else if (uiRect.type === "lang") {

@@ -1,16 +1,16 @@
 {
   "version": "1.0",
-  "build_date": "2026-12-22",
+  "build_date": "2026-12-25",
   "developer_mode": false,
   "optimized": true,
   "files": {
     "CREDITS.txt": {
-      "bytes": 1412,
-      "sha256": "445f2f6ed0268dd575ef03a3d5bc99beaa67cff1b80e17f0af56ddd704641923"
+      "bytes": 1426,
+      "sha256": "25b7bde0f6d9bba26078d7aca010dbf26cc88b7c714f697eea187f443dc0a965"
     },
     "README.txt": {
       "bytes": 2365,
-      "sha256": "99837b346599e4051f9a3f166a94de172128b5407e1431ad70377b649aa48b2e"
+      "sha256": "38226ceb8b6352ac7854203fca31de7d3b333a520f4c366e5bd5b3a7cb14751c"
     },
     "assets/arcane_knight_34/attackDown/frame-0.webp": {
       "bytes": 77296,
@@ -344,9 +344,21 @@
       "bytes": 9064,
       "sha256": "b3d78044b4b1263cac5b66252c6f4e13208fe85749bee9ab9ce90cbb1b6f278f"
     },
+    "assets/audio/HOVE-AUDIO.md": {
+      "bytes": 1610,
+      "sha256": "20e460a594123c2658b6de4aa742aa7754b15b2887325b2b1fd62edf5b5115d5"
+    },
     "assets/audio/arrow-metal-block.mp3": {
       "bytes": 56319,
       "sha256": "3dd0e7c23b76ed830316b6f15959c21bc3b9a8ca733def1d711865f57bd08d96"
+    },
+    "assets/audio/bath-drain.mp3": {
+      "bytes": 100436,
+      "sha256": "13d167808f00fd600879c57207686ef1d3ba9b4be6c8ac1c7083e7589da6b52e"
+    },
+    "assets/audio/bath-fill.mp3": {
+      "bytes": 149708,
+      "sha256": "583aefe97c0cf4dacfee01bcaf905e4d147cea80c518d09e8808e0208ae69383"
     },
     "assets/audio/beneath-the-granite-arch.mp3": {
       "bytes": 4346373,
@@ -624,13 +636,33 @@
       "bytes": 41293,
       "sha256": "92a9177974e502a7854be1d7b81ddff34d4d4855affea3f0843ad68122a45c26"
     },
-    "assets/audio/flaky-pool.mp3": {
-      "bytes": 301711,
-      "sha256": "81c7908eb4b838650aec4d682587f45cdaa1f9f6219e9dc1782a57dafe9331fa"
+    "assets/audio/fireplace.mp3": {
+      "bytes": 573260,
+      "sha256": "5daf6736202e059a9c48d2e0d88b29667f2bd9c8fe4f37a32d8dfdcaeb68d1cb"
     },
     "assets/audio/flaky-talk.mp3": {
       "bytes": 53171,
       "sha256": "2020afb269fe9caf96ec25941ffef23ea39b61f43d02d2827e861ddc44a7fba2"
+    },
+    "assets/audio/flaky-volley/bump.ogg": {
+      "bytes": 9677,
+      "sha256": "661b66f88404f07cca860ea629919c4c66109e6ad3de691ae9a499a088f392c6"
+    },
+    "assets/audio/flaky-volley/flaky.ogg": {
+      "bytes": 10507,
+      "sha256": "1df4a1f9e8499425bbcbb8f26c88fbb373feead0730e2c9404f870b3cf65e9a1"
+    },
+    "assets/audio/flaky-volley/palm.ogg": {
+      "bytes": 9045,
+      "sha256": "a4f0b1e11fbe2d99e07460e8ca27ad430dadc1583fe736f66c64711bb31afdb9"
+    },
+    "assets/audio/flaky-volley/splash-1.ogg": {
+      "bytes": 19546,
+      "sha256": "e4126119572c90b5ec05e444af8030249cd558103e0e0cc7f5b8e29e174d6c15"
+    },
+    "assets/audio/flaky-volley/splash-2.ogg": {
+      "bytes": 17997,
+      "sha256": "4cde07c18fe62e5d7319add5efd88985ccd14a61b43575b20ca5782022815156"
     },
     "assets/audio/forest-ambush.mp3": {
       "bytes": 3486279,
@@ -639,6 +671,14 @@
     "assets/audio/garden-laughter.mp3": {
       "bytes": 85203,
       "sha256": "436075ea8f0c2a02e03dfbf20fcca76047328e6efb2fe3f79fa7f37bc1765cee"
+    },
+    "assets/audio/garden-pool.mp3": {
+      "bytes": 537836,
+      "sha256": "2ea24813fae8fdae19bdb2cbad919f96d7e2444ba65b413c356a845c3dd97f96"
+    },
+    "assets/audio/guard-greeting-en.mp3": {
+      "bytes": 26468,
+      "sha256": "393980061b0a03da0e9ac54dcc36af1273b50a4ac66ddf4a8da4c9209a87d96a"
     },
     "assets/audio/headman/VOXEfrt_ActionGrunt_HoveAud_SwordCombat_01.ogg": {
       "bytes": 16748,
@@ -751,10 +791,6 @@
     "assets/audio/pitchfork/WEAPSwrd_WoodwWhoosh_HoveAud_SwordCombat_06.ogg": {
       "bytes": 17772,
       "sha256": "d4c48266fe846613f9cb75acff24ad6d4601a499a951648a560135b53a73bbb9"
-    },
-    "assets/audio/street-fountain.mp3": {
-      "bytes": 102404,
-      "sha256": "c28a4fbf003e0946e0ed5d08cda568591176b50fa3168566a92d4eaad350f8ea"
     },
     "assets/audio/twilight-pixel-grove.mp3": {
       "bytes": 4701805,
@@ -1373,8 +1409,8 @@
       "sha256": "4abbb0bdaace6c6da8bd64bc2a1b898cc1cdec785a3fb229f0784a47e53f8d9b"
     },
     "assets/enemies/spirits-v2.webp": {
-      "bytes": 3107200,
-      "sha256": "45396b3d491ab482b8b51aea94059e414d2c5975775755aeaf09514f4d16fe20"
+      "bytes": 3104778,
+      "sha256": "b21b284abc7fcc181350ec4cf2a275d5e7c4defda4598e4e2e88cc66c3ec8521"
     },
     "assets/enemies/wandering-spirit.webp": {
       "bytes": 280126,
@@ -2365,8 +2401,8 @@
       "sha256": "e2c26914cbcff21c89d1d0989e5a89848ffe1c6655ac2d296e2016578c1b59c2"
     },
     "assets/locations/overlays/garden-water-source.js": {
-      "bytes": 527740,
-      "sha256": "d4d84a15bceb8569cbf6750aab4844b3954cf9902736802625d9e5a8ad501a5d"
+      "bytes": 527741,
+      "sha256": "f7fd4c7997b3d2b6a78b55b51b652d03c99bff5c921a16e473a1dbf32cfb8173"
     },
     "assets/locations/overlays/hall-armchair.webp": {
       "bytes": 19072,
@@ -4172,6 +4208,102 @@
       "bytes": 43316,
       "sha256": "a76ef65cb64a07cf2511b52a296150eb96afabb2a74f52900481598d03b8537e"
     },
+    "assets/ui/achievements/barracks.webp": {
+      "bytes": 16368,
+      "sha256": "d64c3aea3ba8676e7da673b20b4f7fe665ea660b0ebac4c1a13b0263caeaa246"
+    },
+    "assets/ui/achievements/bathToys.webp": {
+      "bytes": 10538,
+      "sha256": "ae1ee18a47f4cffce3326962a047e0ad0812827e8922134cec84bafdab10d6cf"
+    },
+    "assets/ui/achievements/bullseye.webp": {
+      "bytes": 12762,
+      "sha256": "239799bdfe2b6c8701e7c20498bfe1c3f6e828b50ecb85ffd524b1e854eda235"
+    },
+    "assets/ui/achievements/commander.webp": {
+      "bytes": 13640,
+      "sha256": "2971f82ae67eed801b8dc4787d572618b6c1d4199e6ba69de039e35957e53fe1"
+    },
+    "assets/ui/achievements/dagger.webp": {
+      "bytes": 1064,
+      "sha256": "57fb30b43c53c918e989b2ee19e1e2d28b0a3c66046b5a478c08dcc67f2ba5b1"
+    },
+    "assets/ui/achievements/diceStraight.webp": {
+      "bytes": 12148,
+      "sha256": "b7ceb2fe50f9049c4ed7307bf10bd30619dde427a413d68ab3b04321702d404d"
+    },
+    "assets/ui/achievements/fallen.webp": {
+      "bytes": 8090,
+      "sha256": "ac6663cc7e4b015b6655263e90205c5b13a28a021d53acff2b91694977e32580"
+    },
+    "assets/ui/achievements/finale.webp": {
+      "bytes": 18284,
+      "sha256": "56993633451f61c34500ff82ba1399c47aae1765e2603d6e9ead019ac3a57500"
+    },
+    "assets/ui/achievements/flakyPro.webp": {
+      "bytes": 8662,
+      "sha256": "d7c6521de7f36dd829b8083335b99bc8f9ddf95999105e9acc6c9561354263bc"
+    },
+    "assets/ui/achievements/flakyShutout.webp": {
+      "bytes": 7050,
+      "sha256": "f7f37cf147badefd1e9092c4173e1f2af3ba7c574b07630908c67919d2125f3b"
+    },
+    "assets/ui/achievements/ghostTrain.webp": {
+      "bytes": 17994,
+      "sha256": "96f5e1f89dc810f063b1dd98ffe54ffd857f0339c93a566540989bcb6965300c"
+    },
+    "assets/ui/achievements/headOn.webp": {
+      "bytes": 7206,
+      "sha256": "d0f15c96f44dba9d19bb04df555818e7431d7e894484775968e112c6cf2e2e30"
+    },
+    "assets/ui/achievements/headman.webp": {
+      "bytes": 15546,
+      "sha256": "8481f75ca193bfa4556cfa018f7f77e5dfd7f2af56e15810bd23141301cfaf12"
+    },
+    "assets/ui/achievements/kitchenDice.webp": {
+      "bytes": 12152,
+      "sha256": "18c7557f019e52b1b7bda2bc7ab4a49e6501c95052a91d155d904f91a0c8992c"
+    },
+    "assets/ui/achievements/lakeCode.webp": {
+      "bytes": 414,
+      "sha256": "f36d1eb1304a9c41d76b782a9788d333a741acacea7fe8786e55f0d6b4413ae9"
+    },
+    "assets/ui/achievements/lotanari.webp": {
+      "bytes": 14512,
+      "sha256": "cbf567310c8c2629d296e496683ed3b1674f04c2464ace768f150182aaa656df"
+    },
+    "assets/ui/achievements/lotanariLost.webp": {
+      "bytes": 10998,
+      "sha256": "82298a73bd4e3568f100557bb870e95d6447554eb504dc65dce757444ca14fad"
+    },
+    "assets/ui/achievements/makeWay.webp": {
+      "bytes": 11346,
+      "sha256": "f0d1e1ceabb394cd90fc0426286e6900d93af6a311cbd7cb504d2bcce3fac504"
+    },
+    "assets/ui/achievements/pocket.webp": {
+      "bytes": 15210,
+      "sha256": "626499ede157fe0c318486408a01492bb856fb9780786a5d0865add262b8846d"
+    },
+    "assets/ui/achievements/together.webp": {
+      "bytes": 10882,
+      "sha256": "39143e9fb5d3d862242597a677387b579fcb3d7c09b7659dbf62a4416fb74661"
+    },
+    "assets/ui/achievements/torenMet.webp": {
+      "bytes": 12522,
+      "sha256": "a781a30a7d5316acd01822f7e9ae53cb872931612fb1096144c9826bd6a97f41"
+    },
+    "assets/ui/achievements/torenMissed.webp": {
+      "bytes": 9628,
+      "sha256": "982b27655e42a6f208282c8f0367ae5458e0b859eff9e79eb789f406185f45f4"
+    },
+    "assets/ui/achievements/untouched.webp": {
+      "bytes": 6656,
+      "sha256": "28cf7c7aab96cdca30acf84ac00fd61e880ece689ddaf77ca5e3542577d067c1"
+    },
+    "assets/ui/achievements/volleyMatch.webp": {
+      "bytes": 11184,
+      "sha256": "f523ed832894fff684ff4d20d941d1911804f89d4f0aa1b1e4c864d0c152201f"
+    },
     "assets/ui/dropped-letter.webp": {
       "bytes": 6648,
       "sha256": "c24ec1c494b1b2e9a2e2e282bca72a394408cbcef320d1e61c3a8cec153dc9eb"
@@ -4469,8 +4601,16 @@
       "sha256": "2333c5a119f88669b98799142968f07ae1b7f05784b7538ca364a09e56eda364"
     },
     "index.html": {
-      "bytes": 3231,
-      "sha256": "058e64353498c8d8ce74a568dbd4a0eb9a7cef58f07da62e5b85b0833d6debf9"
+      "bytes": 3346,
+      "sha256": "86f8812ecf4061f85ea343c4d3cc630ce366e9c7d6b9bd105ff1eaee647a4710"
+    },
+    "src/achievementList.js": {
+      "bytes": 11116,
+      "sha256": "ca3f27017de8d2d80a432bbf4f9da69e1802a01dccd26fb1043f14a9f29995e9"
+    },
+    "src/achievements.js": {
+      "bytes": 10672,
+      "sha256": "4139e24b678a7e812fefca7291b1c20b52e2e58fc224c5e13bc15c1cd014f13b"
     },
     "src/ambientMice.js": {
       "bytes": 6440,
@@ -4493,12 +4633,12 @@
       "sha256": "048543eef990bf2c12d16e5d4934111679ed9d38494c935ab98135fcf48d9d78"
     },
     "src/bathToys.js": {
-      "bytes": 18831,
-      "sha256": "c286fe1304459539fa2336910d8c53cbd2702f55512ad5b422c5f614129e2759"
+      "bytes": 18942,
+      "sha256": "a7d334e10c5f348d9a7d8625e9b630071eeddd0925091fbb63067d723488b668"
     },
     "src/bathroom.js": {
-      "bytes": 26872,
-      "sha256": "4a540ff751ddbab0fb8a1faea9c15c7b8948dff4b0b5fab45cac10c84fdd6675"
+      "bytes": 27521,
+      "sha256": "a7d1b7166213c41274943513f8c53772485d286962d4ab728a26f02048f0f4bc"
     },
     "src/bossZombie34Meta.js": {
       "bytes": 1907,
@@ -4529,20 +4669,20 @@
       "sha256": "da3702fe5239f865d37f5029157e71cae41b0a9b35c462b20fb7f8d465ab0169"
     },
     "src/flakyVolley.js": {
-      "bytes": 8143,
-      "sha256": "be3b226b0ff476fa74455a3f87569cf44780a335bf5eef6f0d47054c65dc6449"
+      "bytes": 8292,
+      "sha256": "3ddeb9ca681904cf7adfcccb334d6b455d9d5e99b1c60258f5a57f80539f4b6e"
     },
     "src/flakyVolleyView.js": {
-      "bytes": 20520,
-      "sha256": "609f1761091796d6e0624c0b2d03985324256100ee37becd6f46c43ac3c3f4ac"
+      "bytes": 20551,
+      "sha256": "afd89ccff0ac046f128ae7d79633c0848bfddb65fa660ff41aa66d10b732f5d7"
     },
     "src/forestPond.js": {
       "bytes": 5900,
       "sha256": "5ad0f416664fd72cf74b7fe233ab4bf3948dbc631272453ca016a0d1fed3e7b3"
     },
     "src/game.js": {
-      "bytes": 728037,
-      "sha256": "18de7ad8086bdd821c26aa0f3b2a7a416df0b50f46b3a2fd6106802dea225087"
+      "bytes": 743750,
+      "sha256": "827aabe98e5659fce90efa6a5f8d5ca3fdd9b6dd667d995e8103ba7628d5e829"
     },
     "src/gameFeel.js": {
       "bytes": 4859,
@@ -4557,8 +4697,8 @@
       "sha256": "8982a5a0016f6a153d299bc6e49bed9f1f6b458ea716a209b882a9e141e63652"
     },
     "src/gardenVolley.js": {
-      "bytes": 10691,
-      "sha256": "ea544c791f63bdb9a72ca91bc4e1969610f65e646cf43391f5c074c04bdd02d1"
+      "bytes": 8837,
+      "sha256": "c7fa510cd34763f02b4712b5c4359bdabe1d3307d16c2f38be3353fb1c2b4041"
     },
     "src/gardenWater.js": {
       "bytes": 16845,
@@ -4585,8 +4725,8 @@
       "sha256": "4026f49231626d385cf9334a2c744347db58a4c21e2c5039a795178241f75c99"
     },
     "src/i18n.js": {
-      "bytes": 167443,
-      "sha256": "c53398226023a2a6e60005dcec0829d330a1fc4e206df5968f1f7bcda633430f"
+      "bytes": 168183,
+      "sha256": "ce9498a397eb6551d7b0f2b9cb10b8b277b32b400871ee264a07f2cedc20812b"
     },
     "src/katarinaHome34Meta.js": {
       "bytes": 4267,
