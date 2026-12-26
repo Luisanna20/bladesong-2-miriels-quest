@@ -1064,6 +1064,10 @@
       "bytes": 111980,
       "sha256": "e99bb32b3e8e859791a77a2d39dc0504863cf538605e9987dd64530814174934"
     },
+    "assets/audio/peasant-en/skeleton.mp3": {
+      "bytes": 417356,
+      "sha256": "9b2d7180378500133ed856164fe5abe9dde24d0e3a0df5c7d3cf6eb702e57af6"
+    },
     "assets/audio/pitchfork/VOXEfrt_ActionGrunt_HoveAud_SwordCombat_07.ogg": {
       "bytes": 12343,
       "sha256": "7095163d300171ea01118388a34e07b96fda9656e9fc5bedfbe3219c420b2882"
@@ -1171,6 +1175,18 @@
     "assets/audio/toren-en/kindness.mp3": {
       "bytes": 156236,
       "sha256": "e2f658e8f778ea56fe3f290f385ead1274da8b5512a857fc2f635cfb60b60627"
+    },
+    "assets/audio/trap-en/ambush.mp3": {
+      "bytes": 86972,
+      "sha256": "41cccdef324c22892c8d554be0a956a3c11082cc080b9ab565f2a504afa7b440"
+    },
+    "assets/audio/trap-en/arrows.mp3": {
+      "bytes": 54620,
+      "sha256": "aaf771c34c4f95283bdf15ec18a61b7e595da8c9fe17892e293526ba2b83ba05"
+    },
+    "assets/audio/trap-en/zombies.mp3": {
+      "bytes": 49028,
+      "sha256": "c39df5c5df9c6191cc772c883048e73006bb505775286c184007e0b3fb178370"
     },
     "assets/audio/twilight-pixel-grove.mp3": {
       "bytes": 4701805,
@@ -4982,7 +4998,7 @@
     },
     "index.html": {
       "bytes": 3346,
-      "sha256": "13da8754b243a3197ad1ba02b0bb12d5c4821e8a6959c9bc2b1ed81b2080f14d"
+      "sha256": "4d67a182e5740971d309860a709e1d6267004e51600246465438889dfd691039"
     },
     "src/achievementList.js": {
       "bytes": 11116,
@@ -5061,8 +5077,8 @@
       "sha256": "5ad0f416664fd72cf74b7fe233ab4bf3948dbc631272453ca016a0d1fed3e7b3"
     },
     "src/game.js": {
-      "bytes": 757367,
-      "sha256": "e73c57b780b17dc0d19003103e050ac826dabb72334fbb363fd96955f2a20a2b"
+      "bytes": 759029,
+      "sha256": "a538d28d592b4843595c5b2836298304d6f31fe1c63ea9a56294090175155597"
     },
     "src/gameFeel.js": {
       "bytes": 4859,

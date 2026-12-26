@@ -716,7 +716,12 @@ const state = {
   saveNoticeTime: 0,
 };
 
-const trapCinematicKeys = ["trapCinematic1", "trapCinematic2", "trapCinematic3"];
+const trapCinematicSteps = [
+  { key: "trapCinematic1", voice: "./assets/audio/trap-en/ambush.mp3" },
+  { key: "trapCinematic2", voice: "./assets/audio/trap-en/arrows.mp3" },
+  { key: "trapCinematic3", voice: "./assets/audio/trap-en/zombies.mp3" },
+];
+const trapCinematicKeys = trapCinematicSteps.map(step => step.key);
 const headmanNoteCinematicKeys = ["headmanNote1", "headmanNote2", "headmanNote3", "headmanNote4"];
 const cryptNoteCinematicKeys = ["cryptNote1", "cryptNote2", "cryptNote3"];
 const castleThresholdCinematicSteps = [
@@ -1076,6 +1081,7 @@ const homeDialogueNodes = {
   },
   peasantSkeletonInspect: {
     textKey: "peasantSkeletonInspect",
+    voice: "./assets/audio/peasant-en/skeleton.mp3",
     choices: [
       { labelKey: "homeContinue", action: "completeMagicFlaskQuest" },
     ],
@@ -2870,6 +2876,16 @@ if (developerScene === "morningVoices") {
     pauseTitleMusic();
     if (new URLSearchParams(location.search).has("voice")) strangePeasantHome.wait = Infinity;
     startHomeMode("daskwood", { x: 1220, y: 284, dir: "up" });
+  }, 0);
+} else if (developerScene === "peasantSkeleton") {
+  setTimeout(() => {
+    state.lang = "ru";
+    prepareDaskwoodProgress();
+    pauseTitleMusic();
+    state.magicFlaskQuestStatus = "returnToPeasant";
+    state.flaskHealSkillUnlocked = true;
+    const skeleton = DASKWOOD_PEASANT_SKELETON;
+    startHomeMode("daskwood", { x: skeleton.interactX, y: skeleton.interactY + 48, dir: "up" });
   }, 0);
 } else if (developerScene === "barnVoices") {
   setTimeout(() => {
@@ -7761,6 +7777,8 @@ function triggerTrap() {
   state.zombieSpawnTimer = 1.2;
   scheduleNextPartDrop();
   startCombatCinematic("trap");
+  if (levelMusic.paused) tryPlayLevelMusic(false);
+  enterVoicedCinematicStep();
 }
 
 function spawnPhaseWave() {
@@ -7935,10 +7953,14 @@ function advanceCombatCinematic() {
 }
 
 function isVoicedCombatCinematic() {
-  return state.combatCinematic === "hallDebt" || state.combatCinematic === "castleThreshold" || state.combatCinematic === "barnEncounter";
+  return state.combatCinematic === "trap" || state.combatCinematic === "hallDebt" || state.combatCinematic === "castleThreshold" || state.combatCinematic === "barnEncounter";
 }
 
 function enterVoicedCinematicStep() {
+  if (state.combatCinematic === "trap") {
+    playMorningVoice(trapCinematicSteps[state.combatCinematicIndex].voice);
+    return;
+  }
   if (state.combatCinematic === "hallDebt") {
     playMorningVoice(hallDebtCinematicSteps[state.combatCinematicIndex].voice);
     return;
@@ -7970,7 +7992,10 @@ function finishCombatCinematic() {
   state.combatCinematic = null;
   state.combatCinematicIndex = 0;
   state.sceneFade = 0;
-  if (cinematic === "trap") startTrapWave();
+  if (cinematic === "trap") {
+    morningVoice.pause();
+    startTrapWave();
+  }
   if (cinematic === "barnEncounter") {
     morningVoice.pause();
     startDaskwoodBarnAmbush();
@@ -17255,6 +17280,7 @@ function chooseHomeDialogue(index) {
   }
 
   if (choice.action === "completeMagicFlaskQuest") {
+    morningVoice.pause();
     state.magicFlaskQuestStatus = "complete";
     state.homeDialogueNode = null;
     showHomeMessage("homeMagicFlaskReturnClearing", 3.0);
@@ -17875,6 +17901,14 @@ function startClearingTrapDeveloperScene(sceneId) {
     return;
   }
   startClearingAfterMagicFlaskQuest();
+  if (sceneId === "clearingTrapVoice") {
+    state.lang = "ru";
+    player.x = WEST_TRAP_ZONE.x2 + 45;
+    player.y = 452;
+    player.dir = "left";
+    player.facing = -1;
+    updateCamera();
+  }
   if (sceneId === "clearingTrapLeft") {
     player.x = 240;
     player.y = 452;
@@ -18793,6 +18827,8 @@ function activateHomeInteraction() {
     state.torenMeeting = "met";
   } else if (interaction.kind === "peasantSkeleton") {
     state.homeDialogueNode = "peasantSkeletonInspect";
+    if (daskwoodMusic.paused) tryPlayDaskwoodMusic(false);
+    playMorningVoice(homeDialogueNodes[state.homeDialogueNode].voice);
   } else if (interaction.kind === "zombieGranny") {
     state.homeDialogueNode = zombieGrannyDialogueNode();
     if (daskwoodMusic.paused) tryPlayDaskwoodMusic(false);
@@ -19898,6 +19934,11 @@ function applyAudioVolumes() {
 
 function updateHomeAmbience(dt) {
   const pauseMultiplier = state.paused ? 0.38 : 1;
+  if (state.screen === "game" && state.combatLocation === COMBAT_LOCATION_CLEARING) {
+    const ambush = state.combatCinematic === "trap";
+    const target = state.musicVolume * FOREST_BATTLE_MUSIC_VOLUME * (ambush ? 0.22 : pauseMultiplier);
+    levelMusic.volume = moveToward(levelMusic.volume, target, (ambush ? 6 : 1.25) * dt);
+  }
   const inBarn = state.screen === "game" && isDaskwoodBarnCombat();
   const inThreshold = state.screen === "game" && isCastleThresholdCombat();
   const inHall = state.screen === "game" && isNecromancerHallCombat();

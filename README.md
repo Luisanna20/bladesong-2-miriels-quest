@@ -10,8 +10,9 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 ### Latest Update — English Voice Acting
 
+- **Two more scenes:** Miriel reacts to the peasant's skeleton and remembers how to make fire arrows during the forest ambush. Both notes remain text-only.
 - **Voiced Story:** about 15 minutes of English speech for the morning at home, Grimgold's visit, farewells, the forest pond, the villagers and Granny's riddles, the barn, the castle, and the ending. **Miriel**, **Katarina**, **Lotanari**, **Grimgold**, **Flaky**, the Necromancer, and the narrator all speak now. The lines were generated with AI; the voices stay English with any text language, and their volume follows the effects slider.
-- **Voices Know Their Manners:** the music gets quieter in the voiced village and castle scenes, choosing a reply moves straight to the next line, and pausing a scene pauses the voice too.
+- **Voices Know Their Manners:** the music gets quieter in the voiced village, forest and castle scenes, choosing a reply moves straight to the next line, and pausing a scene pauses the voice too.
 - **Steadier Loading:** if a character picture fails to load on a bad connection, the game tries again instead of leaving that character out.
 
 ### Previous Update — Achievements, New Sounds & a Seat by the Fire
