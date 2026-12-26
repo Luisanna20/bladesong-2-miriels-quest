@@ -8,7 +8,12 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 ## Update History
 
-### Latest Update — English Voice Acting
+### Latest Update — Footsteps and Combat Sounds
+
+- Miriel's footsteps change as she crosses wooden floors, rugs, stone and grass. Listen for the softer steps when she walks onto the rug by the fireplace.
+- Arrows now sound different when they strike bone, bounce off a shield or hit a knight's armor. Each material has several variations. The effects slider controls both footsteps and impacts.
+
+### Previous Update — English Voice Acting
 
 - **Two more scenes:** Miriel reacts to the peasant's skeleton and remembers how to make fire arrows during the forest ambush. Both notes remain text-only.
 - **Voiced Story:** about 15 minutes of English speech for the morning at home, Grimgold's visit, farewells, the forest pond, the villagers and Granny's riddles, the barn, the castle, and the ending. **Miriel**, **Katarina**, **Lotanari**, **Grimgold**, **Flaky**, the Necromancer, and the narrator all speak now. The lines were generated with AI; the voices stay English with any text language, and their volume follows the effects slider.

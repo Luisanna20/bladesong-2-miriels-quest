@@ -2070,6 +2070,12 @@ introVoiceSound.addEventListener("error", () => {
 });
 
 const bowShotSound = new Audio("./assets/audio/bow-shot.mp3");
+const footstepBanks = Object.fromEntries(Object.entries({
+  wood: 0.26, rug: 0.23, stone: 0.26, grass: 0.36,
+}).map(([surface, gain]) => [surface, {
+  gain,
+  clips: Array.from({ length: 4 }, (_, i) => new Audio(`./assets/audio/footsteps/${surface}${i}.ogg`)),
+}]));
 bowShotSound.preload = "auto";
 const diceThrowSounds = [1, 2, 3].map((index) => new Audio(`./assets/audio/dice/kenney-dice-throw-${index}.ogg`));
 for (const sound of diceThrowSounds) sound.preload = "auto";
@@ -2116,6 +2122,12 @@ streetFountainSound.loop = true;
 streetFountainSound.volume = 0;
 const metalBlockSound = new Audio("./assets/audio/arrow-metal-block.mp3");
 metalBlockSound.preload = "auto";
+const impactBanks = {
+  bone: createImpactBank("bone", 4),
+  shield: createImpactBank("shield", 4),
+  armor: createImpactBank("armor", 3),
+};
+impactBanks.shield.clips.push(metalBlockSound);
 const fireArrowFlightSound = new Audio("./assets/audio/fire-arrow-flight.mp3");
 fireArrowFlightSound.preload = "auto";
 const bossSummonGrowlSound = new Audio("./assets/audio/boss-summon-growl.mp3");
@@ -3286,7 +3298,9 @@ function update(dt, idleDt = dt) {
   if (moving) {
     const nx = dx / length;
     const ny = dy / length;
+    const fromX = player.x, fromY = player.y;
     movePlayer(nx * PLAYER_SPEED * movementFactor * dt, ny * PLAYER_SPEED * movementFactor * dt);
+    updatePlayerFootsteps(fromX, fromY, dt);
     player.lastAimX = nx;
     player.lastAimY = ny;
     player.moveClock += dt;
@@ -3408,6 +3422,7 @@ function updateHome(dt, idleDt = dt) {
     player.homeVelY = 0;
   }
 
+  const fromX = player.x, fromY = player.y;
   const velSpeed = Math.hypot(player.homeVelX, player.homeVelY);
   if (velSpeed > 0.1) {
     const moved = moveHomePlayer(player.homeVelX * dt, player.homeVelY * dt);
@@ -3420,6 +3435,7 @@ function updateHome(dt, idleDt = dt) {
   if (moving) {
     const nx = dx / length;
     const ny = dy / length;
+    updatePlayerFootsteps(fromX, fromY, dt);
     player.moveClock += dt;
     player.idleClock = 0;
     setPlayerDirection(nx, ny);
@@ -4647,7 +4663,7 @@ function updateArrows(dt) {
           if (!arrow.hitTargets) arrow.hitTargets = new Set();
           arrow.hitTargets.add(zombie.id);
           if (state.levelMessageTime <= 0.2) showLevelMessage(t("deathKnightFireImmune"), 1.6);
-          playSfx(metalBlockSound, 0.72);
+          playImpact("shield", 0.72);
           continue;
         }
 
@@ -4677,7 +4693,7 @@ function updateArrows(dt) {
             if (state.levelMessageTime <= 0.2) {
               showLevelMessage(t(formationActive ? "cryptShieldFormation" : "cryptShieldFlank"), 1.55);
             }
-            playSfx(metalBlockSound, 0.82);
+            playImpact("shield", 0.82);
             break;
           }
         }
@@ -4793,19 +4809,28 @@ function updateArrows(dt) {
           zombie.blockFlash = 0.46;
           zombie.attackCooldown = Math.max(zombie.attackCooldown || 0, 1.1);
           showLevelMessage(t("bossGuardBroken"), 1.35);
-          playSfx(metalBlockSound, 0.94);
+          playImpact("shield", 0.94);
         }
         const bossCanBlock = bossGuarded && arrow.type === "normal";
         if ((zombie.canBlock && zombie.kind !== "skeletonShield" && arrow.type === "normal" && !bruteIsOpen && !(zombie.stunTime > 0)) || bossCanBlock) {
           arrow.life = 0;
           zombie.hit = 0.12;
           zombie.blockFlash = 0.28;
-          playSfx(metalBlockSound, 0.82);
+          playImpact("shield", 0.82);
           break;
         }
         zombie.hit = 0.22;
         const dealtDamage = arrowDamageForTarget(arrow, zombie);
         zombie.hp -= dealtDamage;
+        if (dealtDamage > 0) {
+          // Keep a piercing shot through a group from drowning out the other effects.
+          const gain = arrow.hitTargets?.size ? 0.6 : 1;
+          if (zombie.kind === "skeletonShield" || zombie.kind === "skeletonArcher") {
+            playImpact("bone", 0.64 * gain);
+          } else if (zombie.kind === "deathKnight" || zombie.kind === "arcaneKnight") {
+            playImpact("armor", 0.50 * gain);
+          }
+        }
         feel(arrow.type === "power" ? "medium" : "small");
         if (zombie.kind === "headmanBoss" && zombie.hp > 0) interruptHeadmanRitual(zombie, arrow);
         if (zombie.kind === "spiritGuardian" && developerScene?.startsWith("cryptTunnelDuel")) {
@@ -4871,7 +4896,7 @@ function stunAndDisplaceSkeletonShield(shield, arrow) {
   shield.blockFlash = 0.46;
   const archer = activeAmbushArcher(shield.linkedArcherId);
   if (archer) archer.coverDisruptedTime = Math.max(archer.coverDisruptedTime || 0, SKELETON_SHIELD_STUN_TIME - 0.18);
-  playSfx(metalBlockSound, 0.98);
+  playImpact("shield", 0.98);
 }
 
 function skeletonShieldFlankIsOpen(shield) {
@@ -5953,7 +5978,7 @@ function updateSkeletonShield(shield, dt) {
       shield.actionTriggered = true;
       if (Math.hypot(player.x - shield.x, player.y - shield.y) <= SKELETON_SHIELD_MELEE_RANGE + 16) {
         damagePlayerFromEnemy(1, 0.92);
-        playSfx(metalBlockSound, 0.52);
+        playImpact("shield", 0.52);
       }
     }
     if (shield.actionTime <= 0) {
@@ -6300,7 +6325,7 @@ function collideClearingShieldZombies(brute, other) {
     zombie.chargeCooldown = FAT_ZOMBIE_CHARGE_COOLDOWN;
   }
   feel("large");
-  playSfx(metalBlockSound, 0.94);
+  playImpact("shield", 0.94);
   playRandomSfx(greatswordImpactSounds, 0.8);
   achievements.unlock("headOn");
 }
@@ -15230,6 +15255,54 @@ function playRandomZombieDeath() {
   playSfx(sound, 0.78);
 }
 
+// Rug corners in world coordinates, measured at the player's feet.
+// Bathroom art is drawn at 75% from (209,118), privy at 460x460 from (606,240).
+const homeRugs = {
+  bedroom: [[675,446,1030,672], [1200,403,1402,626], [350,384,657,583]],
+  hall: [[388,384,735,647], [991,490,1116,558], [1314,339,1413,548]],
+  kitchen: [[250,365,377,664], [615,459,1086,711], [1180,416,1325,699]],
+  bathroom: [[386,474,474,599], [789,502,1053,610]],
+  privy: [[765,495,904,565]],
+};
+
+function playerFooting() {
+  const { x, y } = player;
+  if (state.screen === "home") {
+    const room = state.homeLocation;
+    if (homeRugs[room]?.some(([l,t,r,b]) => x >= l && x <= r && y >= t && y <= b)) return "rug";
+    switch (room) {
+      case "bedroom": case "hall": case "kitchen": case "daskwoodHouse": return "wood";
+      case "street": case "bathroom": case "privy": return "stone";
+      default: return "grass";
+    }
+  }
+  if (isDaskwoodTownHallCombat()) return "wood";
+  if (isCryptApproachCombat()) return x >= 660 && x <= 852 && y <= 320 ? "stone" : "grass";
+  return isCryptCombat() ? "stone" : "grass";
+}
+
+const footfalls = { travel: 0, foot: 0, variants: [0, 0], lastTime: -Infinity };
+function updatePlayerFootsteps(fromX, fromY, dt) {
+  if (player.moveClock === 0) footfalls.travel = 0;
+  const distance = Math.hypot(player.x - fromX, player.y - fromY);
+  if (distance < 0.05 || state.sfxVolume <= 0 || (state.screen === "home" && state.gardenBenchId)) return;
+  footfalls.travel += distance;
+  // Two footfalls per cycle, independent of the number of interpolated frames.
+  const phase = (player.moveClock * player.walkFps - 0.75) * 2 / player.walkCycle.length;
+  if (Math.floor(phase) === Math.floor(phase + dt * player.walkFps * 2 / player.walkCycle.length)) return;
+  const now = performance.now();
+  if (footfalls.travel < 7 || now - footfalls.lastTime < 180) return;
+  footfalls.lastTime = now;
+  footfalls.travel = 0;
+  const bank = footstepBanks[playerFooting()];
+  const foot = footfalls.foot;
+  if (Math.random() < 0.75) footfalls.variants[foot] ^= 1;
+  const clip = bank.clips[foot + 2 * footfalls.variants[foot]];
+  const sound = playSfx(clip, bank.gain * (0.95 + Math.random() * 0.1));
+  sound.playbackRate = 0.97 + Math.random() * 0.06;
+  footfalls.foot ^= 1;
+}
+
 function playSfx(source, multiplier = 1) {
   const sound = source.cloneNode();
   sound.volume = clamp(state.sfxVolume * multiplier, 0, 1);
@@ -15258,6 +15331,22 @@ function playBossVoice(enemy, event, force = false) {
   const volume = event === "hurt" ? 0.46 : event === "death" ? 0.64 : event === "phase" ? 0.66 : 0.56;
   enemy.bossVoice = playSfx(bossVoiceSounds[id], volume);
   return true;
+}
+
+function createImpactBank(material, count) {
+  const clips = Array.from({ length: count }, (_, i) =>
+    new Audio(`./assets/audio/arrow-impacts/${material}${i}.ogg`));
+  return { clips, remaining: [], last: null };
+}
+
+function playImpact(material, gain) {
+  if (state.sfxVolume <= 0) return;
+  const bank = impactBanks[material];
+  if (!bank.remaining.length) bank.remaining = bank.clips.slice();
+  let i = Math.floor(Math.random() * bank.remaining.length);
+  if (bank.remaining[i] === bank.last) i = (i + 1) % bank.remaining.length;
+  bank.last = bank.remaining.splice(i, 1)[0];
+  playSfx(bank.last, gain * (bank.last === metalBlockSound ? 0.75 : 1));
 }
 
 function playRandomSfx(sources, multiplier = 1) {
