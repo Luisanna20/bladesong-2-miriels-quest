@@ -876,6 +876,18 @@
       "bytes": 218012,
       "sha256": "6c89d46be6dd733ae1a277b2b306ad2b298779456586d057dd593b5c9d3fbaf8"
     },
+    "assets/audio/grimgold-en/details.mp3": {
+      "bytes": 365900,
+      "sha256": "d47891ada6bb76e4328bc3cc4591be71f8f7dfbcb4f7992130aba3645d57a85d"
+    },
+    "assets/audio/grimgold-en/help.mp3": {
+      "bytes": 42812,
+      "sha256": "b1a2fdc0d5c923c288bd47905cd73baaf297e5db707ab4f65cea318909290907"
+    },
+    "assets/audio/grimgold-en/trouble.mp3": {
+      "bytes": 143396,
+      "sha256": "9b6fe95a6bdac0dd76c14aef41f283b02b5568a0f0a66a698676533948536eed"
+    },
     "assets/audio/guard-greeting-en.mp3": {
       "bytes": 26468,
       "sha256": "393980061b0a03da0e9ac54dcc36af1273b50a4ac66ddf4a8da4c9209a87d96a"
@@ -1147,6 +1159,18 @@
     "assets/audio/threshold-en/where.mp3": {
       "bytes": 30620,
       "sha256": "a843c460aeb100c03f61baae3fa8807fab4ae1dfd0bf7efcfe657a232e8cd62b"
+    },
+    "assets/audio/toren-en/advice.mp3": {
+      "bytes": 382796,
+      "sha256": "eea9901544686f13a89c471512fc6144499b27a67dee1d87a8f2ccf6f9cb132d"
+    },
+    "assets/audio/toren-en/better.mp3": {
+      "bytes": 38540,
+      "sha256": "993102179a28c0d53b7082cb45fc20702fb030e674056aa9b5585f9c4e8ca8cd"
+    },
+    "assets/audio/toren-en/kindness.mp3": {
+      "bytes": 156236,
+      "sha256": "e2f658e8f778ea56fe3f290f385ead1274da8b5512a857fc2f635cfb60b60627"
     },
     "assets/audio/twilight-pixel-grove.mp3": {
       "bytes": 4701805,
@@ -4958,7 +4982,7 @@
     },
     "index.html": {
       "bytes": 3346,
-      "sha256": "06fb8a3ad6865afa3222e12ba621ab41cabd86e4a7446af5c1f10942507016c0"
+      "sha256": "13da8754b243a3197ad1ba02b0bb12d5c4821e8a6959c9bc2b1ed81b2080f14d"
     },
     "src/achievementList.js": {
       "bytes": 11116,
@@ -5037,8 +5061,8 @@
       "sha256": "5ad0f416664fd72cf74b7fe233ab4bf3948dbc631272453ca016a0d1fed3e7b3"
     },
     "src/game.js": {
-      "bytes": 756762,
-      "sha256": "3c615a19a5cb9a9507e369714aeefe1a4803676710d9b8e14d015586fd3e0f8d"
+      "bytes": 757367,
+      "sha256": "e73c57b780b17dc0d19003103e050ac826dabb72334fbb363fd96955f2a20a2b"
     },
     "src/gameFeel.js": {
       "bytes": 4859,

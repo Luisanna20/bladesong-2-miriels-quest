@@ -10,7 +10,7 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 ### Latest Update — English Voice Acting
 
-- **Voiced Story:** about 14 minutes of English speech for the morning at home, farewells, the villagers and Granny's riddles, the barn, the castle, and the ending. **Miriel**, **Katarina**, **Lotanari**, **Grimgold**, **Flaky**, the Necromancer, and the narrator all speak now. The lines were generated with AI; the voices stay English with any text language, and their volume follows the effects slider.
+- **Voiced Story:** about 15 minutes of English speech for the morning at home, Grimgold's visit, farewells, the forest pond, the villagers and Granny's riddles, the barn, the castle, and the ending. **Miriel**, **Katarina**, **Lotanari**, **Grimgold**, **Flaky**, the Necromancer, and the narrator all speak now. The lines were generated with AI; the voices stay English with any text language, and their volume follows the effects slider.
 - **Voices Know Their Manners:** the music gets quieter in the voiced village and castle scenes, choosing a reply moves straight to the next line, and pausing a scene pauses the voice too.
 - **Steadier Loading:** if a character picture fails to load on a bad connection, the game tries again instead of leaving that character out.
 

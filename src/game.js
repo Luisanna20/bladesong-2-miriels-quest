@@ -968,14 +968,16 @@ const homeDialogueNodes = {
   },
   torenPondAdvice: {
     textKey: "torenPondAdvice",
+    voice: "./assets/audio/toren-en/advice.mp3",
     choices: [
       { labelKey: "torenPondSorryChoice", next: "torenPondKindness" },
     ],
   },
   torenPondKindness: {
     textKey: "torenPondKindness",
+    voice: "./assets/audio/toren-en/kindness.mp3",
     choices: [
-      { labelKey: "torenPondFinishChoice", action: "closeHomeDialogue" },
+      { labelKey: "torenPondFinishChoice", action: "closeHomeDialogue", voice: "./assets/audio/toren-en/better.mp3" },
     ],
   },
   katarinaFlaky: {
@@ -1017,18 +1019,21 @@ const homeDialogueNodes = {
   },
   grimgoldIntro: {
     textKey: "grimgoldIntro",
+    voice: "./assets/audio/grimgold-en/help.mp3",
     choices: [
       { labelKey: "grimgoldAskWhat", next: "grimgoldTrouble" },
     ],
   },
   grimgoldTrouble: {
     textKey: "grimgoldTrouble",
+    voice: "./assets/audio/grimgold-en/trouble.mp3",
     choices: [
       { labelKey: "grimgoldMirielHope", next: "grimgoldDetails" },
     ],
   },
   grimgoldDetails: {
     textKey: "grimgoldDetails",
+    voice: "./assets/audio/grimgold-en/details.mp3",
     choices: [
       { labelKey: "homeContinue", action: "finishGrimgoldDialogue" },
     ],
@@ -16995,6 +17000,7 @@ function chooseHomeDialogue(index) {
   }
 
   if (choice.action === "finishGrimgoldDialogue") {
+    morningVoice.pause();
     state.homeDialogueNode = null;
     state.katarinaFarewellPending = true;
     startGrimgoldLeaving();
@@ -17258,6 +17264,7 @@ function chooseHomeDialogue(index) {
 
   if (choice.action === "closeHomeDialogue") {
     if (node.voice) morningVoice.pause();
+    if (choice.voice) playMorningVoice(choice.voice);
     if (state.homeDialogueNode === "torenPondKindness") {
       achievements.unlock("torenMet");
       autosaveGame("toren_met");
@@ -17267,7 +17274,9 @@ function chooseHomeDialogue(index) {
   }
 
   state.homeDialogueNode = choice.next || null;
-  if (node.voice) playMorningVoice(homeDialogueNodes[choice.next]?.voice);
+  // Toren himself is silent, so a voiced reply can follow a page without a voice.
+  const nextVoice = homeDialogueNodes[choice.next]?.voice;
+  if (node.voice || nextVoice) playMorningVoice(nextVoice);
 }
 
 function startCryptLocation(locationId, spawn) {
@@ -18765,6 +18774,7 @@ function activateHomeInteraction() {
     state.homeDialogueNode = "modDoor";
   } else if (interaction.kind === "grimgold") {
     state.homeDialogueNode = "grimgoldIntro";
+    playMorningVoice(homeDialogueNodes.grimgoldIntro.voice);
   } else if (interaction.kind === "wardrobe") {
     takeTravelGear();
   } else if (interaction.kind === "wardrobeInfo") {
@@ -19891,7 +19901,7 @@ function updateHomeAmbience(dt) {
   const inBarn = state.screen === "game" && isDaskwoodBarnCombat();
   const inThreshold = state.screen === "game" && isCastleThresholdCombat();
   const inHall = state.screen === "game" && isNecromancerHallCombat();
-  if (inHall || inThreshold || inBarn || (state.screen === "home" && (state.homeLocation === "daskwood" || state.homeLocation === "daskwoodHouse"))) {
+  if (inHall || inThreshold || inBarn || (state.screen === "home" && (state.homeLocation === "daskwood" || state.homeLocation === "daskwoodHouse" || state.homeLocation === "forest1"))) {
     // Keep music low while the player reads or considers a reply between clips.
     const music = inHall ? finalBossMusic : inThreshold ? castleMusic : daskwoodMusic;
     const inDialogue = state.screen === "home" ? !!homeDialogueNodes[state.homeDialogueNode]?.voice
