@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "build_date": "2026-12-25",
+  "build_date": "2026-12-26",
   "developer_mode": false,
   "optimized": true,
   "files": {
@@ -10,7 +10,7 @@
     },
     "README.txt": {
       "bytes": 2365,
-      "sha256": "38226ceb8b6352ac7854203fca31de7d3b333a520f4c366e5bd5b3a7cb14751c"
+      "sha256": "6f351d85b26099ab50f519cda0813f8f0f4b01f4fcb2422ebdc631bfd3f629bd"
     },
     "assets/arcane_knight_34/attackDown/frame-0.webp": {
       "bytes": 77296,
@@ -352,6 +352,34 @@
       "bytes": 56319,
       "sha256": "3dd0e7c23b76ed830316b6f15959c21bc3b9a8ca733def1d711865f57bd08d96"
     },
+    "assets/audio/barn-en/ask.mp3": {
+      "bytes": 114572,
+      "sha256": "9b8c3757ebe58b9cab2a1a3e4d580d427ebbc37a9a03f3869e2c996ca69aa7e8"
+    },
+    "assets/audio/barn-en/brains.mp3": {
+      "bytes": 63572,
+      "sha256": "c3c45710b9559c298f1612d0bd10efb3e35d57dabea17dbba06842d955b9997a"
+    },
+    "assets/audio/barn-en/door.mp3": {
+      "bytes": 71372,
+      "sha256": "1dc079cf37eee8555ff1316bf1c9198b9ab8e46c32c0c380fa095961be74f892"
+    },
+    "assets/audio/barn-en/doubt.mp3": {
+      "bytes": 42284,
+      "sha256": "8d71f9ddc63ffd378cfecb40123ac03a2df2172d9c7a5fafae8df61f1de82a98"
+    },
+    "assets/audio/barn-en/formation.mp3": {
+      "bytes": 127508,
+      "sha256": "1c3590ed41d17638db736fc068b864e28630132219cb4f487a80f090608f6a94"
+    },
+    "assets/audio/barn-en/kill.mp3": {
+      "bytes": 30308,
+      "sha256": "ff5d7bc37fdff354e24ace93d69b8c11e6272f162526736fa24ac3e79d9dc144"
+    },
+    "assets/audio/barn-en/pale.mp3": {
+      "bytes": 39836,
+      "sha256": "0de0695f377fdbeacfc79922683df4e2916546bda55c2ed36267ec3370533b52"
+    },
     "assets/audio/bath-drain.mp3": {
       "bytes": 100436,
       "sha256": "13d167808f00fd600879c57207686ef1d3ba9b4be6c8ac1c7083e7589da6b52e"
@@ -632,6 +660,62 @@
       "bytes": 56188,
       "sha256": "35911b0baaa986428c1e1e89bd36d1030b18223ef740535217f3f542dd22f1a5"
     },
+    "assets/audio/ending-garden-en/fish.mp3": {
+      "bytes": 35948,
+      "sha256": "8200e2ad52a66ccb2f77dbf1f3046afaa8e7c1b1d6528f60dd2426337aef6f4c"
+    },
+    "assets/audio/ending-garden-en/grey-hairs.mp3": {
+      "bytes": 178748,
+      "sha256": "ed1b55a49a67315cfcc2f761d28e302ee317b7a9098a09a5fd64de24714b87df"
+    },
+    "assets/audio/ending-garden-en/home.mp3": {
+      "bytes": 63548,
+      "sha256": "158953ab9e56c0334f582a2ef3a068b1a5a28c92d82dab2d36232bd0b2593025"
+    },
+    "assets/audio/ending-garden-en/laughter.mp3": {
+      "bytes": 139868,
+      "sha256": "0394c37fc3bf09e6ee49682169f97eb6df4ad87c49e6feb30ee9aa3117fd3fc5"
+    },
+    "assets/audio/ending-garden-en/past.mp3": {
+      "bytes": 123716,
+      "sha256": "3cc1ff0581124c8e20860c97b8c9c0fb94cedc0a2073b9c49550fb3c29017325"
+    },
+    "assets/audio/ending-garden-en/sorry.mp3": {
+      "bytes": 124364,
+      "sha256": "89c91d55ca95520e19402acc45a5214aaf87122964b3af3a5685734986484e7d"
+    },
+    "assets/audio/ending-hall-en/goodbye.mp3": {
+      "bytes": 128492,
+      "sha256": "ef7f2fd2734865ff6c545cf04d6412b406318a85f513706d99d4f1d5162138fb"
+    },
+    "assets/audio/ending-hall-en/promise.mp3": {
+      "bytes": 128492,
+      "sha256": "58e893d3cb2634a41577846d8c0af91d902d55b840271ff56806892e843419ea"
+    },
+    "assets/audio/ending-hall-en/stomps.mp3": {
+      "bytes": 205244,
+      "sha256": "b7e12c8e1b2b3baf40fd3f1c2a5a31758719bbb7e2dfd1b9198fb6877678db96"
+    },
+    "assets/audio/ending-hall-en/thanks.mp3": {
+      "bytes": 120764,
+      "sha256": "9d25e172bb5351f21d2a34cffffa3e7215027c82fb0f499e849ffc494e2dcb1e"
+    },
+    "assets/audio/farewell-en/door.mp3": {
+      "bytes": 217676,
+      "sha256": "9d4ac8cd52c2ceeed2e89633d0ceee89385f8f0365f58811bd4f305dfbc67dd2"
+    },
+    "assets/audio/farewell-en/home.mp3": {
+      "bytes": 273380,
+      "sha256": "742849b426e00488c450ef0ee39bcd3865e1f703d856c117631ada7cfdd03d9a"
+    },
+    "assets/audio/farewell-en/love.mp3": {
+      "bytes": 215108,
+      "sha256": "0e526ab55f53d3a46665ac5018335f460c8c80b779f063ab68f57f9588a58e71"
+    },
+    "assets/audio/farewell-en/promise.mp3": {
+      "bytes": 117740,
+      "sha256": "b78f713a09e07a7e683ef11027b0537906e2740c8f6ac8bf39b5a24aab26a31b"
+    },
     "assets/audio/fire-arrow-flight.mp3": {
       "bytes": 41293,
       "sha256": "92a9177974e502a7854be1d7b81ddff34d4d4855affea3f0843ad68122a45c26"
@@ -639,6 +723,10 @@
     "assets/audio/fireplace.mp3": {
       "bytes": 573260,
       "sha256": "5daf6736202e059a9c48d2e0d88b29667f2bd9c8fe4f37a32d8dfdcaeb68d1cb"
+    },
+    "assets/audio/flaky-feed-en.mp3": {
+      "bytes": 72336,
+      "sha256": "9ace16f9c70c50a922c626c40199e028a2d1c78c922c4576845e2c4fe215d6ed"
     },
     "assets/audio/flaky-talk.mp3": {
       "bytes": 53171,
@@ -676,9 +764,161 @@
       "bytes": 537836,
       "sha256": "2ea24813fae8fdae19bdb2cbad919f96d7e2444ba65b413c356a845c3dd97f96"
     },
+    "assets/audio/granny-en/after.mp3": {
+      "bytes": 221684,
+      "sha256": "d1ccd727ca0976100f4c2912feb3f7ba0bdd5855ec4d3310b4dca7790fda740b"
+    },
+    "assets/audio/granny-en/ask-flask.mp3": {
+      "bytes": 102524,
+      "sha256": "d249c0c3c71e9d1be8c4b78e0fc63bc03896ac7392357ccac15fda44e66e7e4f"
+    },
+    "assets/audio/granny-en/barn.mp3": {
+      "bytes": 481508,
+      "sha256": "1ffced6412076e9f205d3b2bc4795c02029d96d4204212b4f489f6f3a20eedec"
+    },
+    "assets/audio/granny-en/cap.mp3": {
+      "bytes": 218804,
+      "sha256": "72434944e7ea01cfd323afbfce6a9e543eadac24a778a7fe38b04a9f7985fefd"
+    },
+    "assets/audio/granny-en/deal.mp3": {
+      "bytes": 357212,
+      "sha256": "52680f81d2aad3645d1a6ed7dc1ecef3a19134f8232384c6f4ec4a04a1a8cfe8"
+    },
+    "assets/audio/granny-en/earth.mp3": {
+      "bytes": 209300,
+      "sha256": "8ef39866bc72c7961e54fb5cc5a88b692e761fb6d64ab96413675e8e64564af2"
+    },
+    "assets/audio/granny-en/egg.mp3": {
+      "bytes": 216236,
+      "sha256": "eff232527ffed83e8972d82a6ebe6f0ad0dda84036777c67ea302d63bfcdb4c0"
+    },
+    "assets/audio/granny-en/encounter.mp3": {
+      "bytes": 420140,
+      "sha256": "887b7df65bf398b792c6f662c61fe82d392778e32db05fae54cbe1f30b919126"
+    },
+    "assets/audio/granny-en/fire.mp3": {
+      "bytes": 241388,
+      "sha256": "384cd934ef1e3a69be1194bb0c529ded8c5dad622f88d90980ec55243012c19b"
+    },
+    "assets/audio/granny-en/first.mp3": {
+      "bytes": 291476,
+      "sha256": "9aa6fa50a50bba2cec4eeaf608a0954537a06ecc5ad7f51896da75377683ab06"
+    },
+    "assets/audio/granny-en/found.mp3": {
+      "bytes": 66668,
+      "sha256": "59f8fe35acd50045920e5dfe2aa704d1fd4e5ecf7dbadfb1413c43752d3f3191"
+    },
+    "assets/audio/granny-en/greeting.mp3": {
+      "bytes": 105092,
+      "sha256": "a34d3a3805bc6a138bc4d1a8e58b214335fe0431f5b02981c3ac0dfe02bd1a46"
+    },
+    "assets/audio/granny-en/hush.mp3": {
+      "bytes": 208436,
+      "sha256": "4112707a82540a68c8be6e40ca60aecb8a6f7a5c740f79141a070d48b8723207"
+    },
+    "assets/audio/granny-en/memory.mp3": {
+      "bytes": 247388,
+      "sha256": "ea6b2555e3df9b1b8e3b65854677e93f4cecc9149e2d5e3d925045238d8c3a88"
+    },
+    "assets/audio/granny-en/night.mp3": {
+      "bytes": 215996,
+      "sha256": "190903b962a6e0135fd69dd2eb0358aae59ebb466e2b6bd726053f9a8121ddad"
+    },
+    "assets/audio/granny-en/nut.mp3": {
+      "bytes": 233660,
+      "sha256": "dd61acf2f74b2f5ce34bdf847cf26c51597577ade9e6c5990ca163fe66d69fff"
+    },
+    "assets/audio/granny-en/reminder.mp3": {
+      "bytes": 230924,
+      "sha256": "462ec7c9082c216f94acd0397d22b40dee198083c865c332da7cd98657a856bd"
+    },
+    "assets/audio/granny-en/reward.mp3": {
+      "bytes": 480404,
+      "sha256": "5e2dfe0f5bcc2b3696c863ac66da5fd34b0494c5a6e0fb97f35e9f78ef04c343"
+    },
+    "assets/audio/granny-en/river.mp3": {
+      "bytes": 205316,
+      "sha256": "3584a593af301ef6dbc21697ed5f4d420665db609ae06ccdef3bd18070194d81"
+    },
+    "assets/audio/granny-en/second.mp3": {
+      "bytes": 252332,
+      "sha256": "e4b637befa9cf4a91dd4c40a66a3e2378ed49eb19087d478f1be7891d984dbde"
+    },
+    "assets/audio/granny-en/skull.mp3": {
+      "bytes": 199388,
+      "sha256": "27ec5114d79e5a13c8b366c5c58c28a16524649f13c0b4fa1de3baa87daea084"
+    },
+    "assets/audio/granny-en/smoke.mp3": {
+      "bytes": 239156,
+      "sha256": "3534c10af788c22b0dcdfcd716742644f011c72e1a513a63cac2c0fccefac508"
+    },
+    "assets/audio/granny-en/stone.mp3": {
+      "bytes": 174188,
+      "sha256": "688faeb5be841d9d6e2ec0946c013915a2e5fcb34a684a580a7a466f51f159c7"
+    },
+    "assets/audio/granny-en/third.mp3": {
+      "bytes": 286316,
+      "sha256": "8850351f1164a7b38f4209b7ce71da1f32ca2dedd35bb6bacfcbcd4edd9e2875"
+    },
+    "assets/audio/granny-en/time.mp3": {
+      "bytes": 190628,
+      "sha256": "c5a2b6008ee91972a17b947dc9a259a18c3656c4cccacb2270183f53e5d3b4ed"
+    },
+    "assets/audio/granny-en/want.mp3": {
+      "bytes": 38108,
+      "sha256": "29ad63a481d8517d4ea0a155e2f00e1b70f7b0d95c16a2353ac340ad7aaf259a"
+    },
+    "assets/audio/granny-en/web.mp3": {
+      "bytes": 229124,
+      "sha256": "61c19460ed33c87eaca86407adc90e531a14a00dcd0e155f03208c51a2891867"
+    },
+    "assets/audio/granny-en/wolf.mp3": {
+      "bytes": 218012,
+      "sha256": "6c89d46be6dd733ae1a277b2b306ad2b298779456586d057dd593b5c9d3fbaf8"
+    },
     "assets/audio/guard-greeting-en.mp3": {
       "bytes": 26468,
       "sha256": "393980061b0a03da0e9ac54dcc36af1273b50a4ac66ddf4a8da4c9209a87d96a"
+    },
+    "assets/audio/hall-en/anchors.mp3": {
+      "bytes": 108524,
+      "sha256": "ddfbf003d1b150cfcceacccdcb59a79d28531451a344240618cfc40239c0a1ad"
+    },
+    "assets/audio/hall-en/arrival.mp3": {
+      "bytes": 182972,
+      "sha256": "6f25475f63cfd6493f3aeaf7d089c5d0353e5919804c2847c1e8481503762973"
+    },
+    "assets/audio/hall-en/battle.mp3": {
+      "bytes": 98708,
+      "sha256": "1a9438da23ecb9bd9f9bb34e223fcd40b888c4d1f40e682ffc0f7a5aeddb9b55"
+    },
+    "assets/audio/hall-en/enough.mp3": {
+      "bytes": 65180,
+      "sha256": "91a5b2f533e7d29517d67bee93a633598b382361a1f2cfbbb63374066d217042"
+    },
+    "assets/audio/hall-en/greeting.mp3": {
+      "bytes": 150428,
+      "sha256": "278842d566da1233e4ee80c18abbcd46868f2c468387de653621c2c6cc2d6252"
+    },
+    "assets/audio/hall-en/lotanari.mp3": {
+      "bytes": 28988,
+      "sha256": "f1f529b12ac5e4932bb0d559df678d68ab7172126a9dde51fddd5c35fdfc288a"
+    },
+    "assets/audio/hall-en/oath.mp3": {
+      "bytes": 175412,
+      "sha256": "0ad5656bafadbee2e068ef2e6cd464dba2f620c23929c0275a7a5cf2064a7cb2"
+    },
+    "assets/audio/hall-en/refusal.mp3": {
+      "bytes": 63356,
+      "sha256": "0754528e8ed2c93088787d7bd41e4e5e0b65cd2b75b366568ed7f8f0d29687bb"
+    },
+    "assets/audio/hall-en/vow.mp3": {
+      "bytes": 89684,
+      "sha256": "b5b708d05dd903cb05027dcf0970cde7041899a719bdafe0a81d4b7493f2c7a7"
+    },
+    "assets/audio/hall-en/warning.mp3": {
+      "bytes": 112964,
+      "sha256": "6682a786d4aca4ffcde5b211c52b5065e96e29291b3663c299790128cd4062ad"
     },
     "assets/audio/headman/VOXEfrt_ActionGrunt_HoveAud_SwordCombat_01.ogg": {
       "bytes": 16748,
@@ -707,6 +947,22 @@
     "assets/audio/intro-annuminas-en.ogg": {
       "bytes": 157779,
       "sha256": "c35da3023efd5ae69e2bb5d062a6ec066d363ca369c9885ebea00613766c230d"
+    },
+    "assets/audio/kitchen-en/answer1.mp3": {
+      "bytes": 186668,
+      "sha256": "1e5cfb22ed523babdaf67a0daa21cb8d580e662c8186597eb701617f27e13c5e"
+    },
+    "assets/audio/kitchen-en/answer2.mp3": {
+      "bytes": 203156,
+      "sha256": "31252009c8c9956525659c61ad1c8ecf2144870cafda10a70e23710053cecfb8"
+    },
+    "assets/audio/kitchen-en/answer3.mp3": {
+      "bytes": 123836,
+      "sha256": "05984fedd42d8070f8ec3be2952753fd76c93629e73ccbcd857ce5a35c8167c0"
+    },
+    "assets/audio/kitchen-en/request.mp3": {
+      "bytes": 81212,
+      "sha256": "8a448da57e18e5fc8634ebe2f2b1919a9576e7e8d1c66ae637a6fc1462b52e78"
     },
     "assets/audio/main-menu.mp3": {
       "bytes": 1457429,
@@ -752,6 +1008,50 @@
       "bytes": 17746,
       "sha256": "4b8f5416da7ca9201e227230f0d7f6a3dc738cf7ddbf3e804b8a42af7933c5bb"
     },
+    "assets/audio/morning-en/embrace.mp3": {
+      "bytes": 274508,
+      "sha256": "2948570879771eef10ffdbc97b41b1b01420e3fb4c2b4c547523c625c76a3049"
+    },
+    "assets/audio/morning-en/embraceEnd.mp3": {
+      "bytes": 156860,
+      "sha256": "fdb3dd6f0f637d2d32660975547eff3078e488796eaee172e565f72b73adad69"
+    },
+    "assets/audio/morning-en/final.mp3": {
+      "bytes": 223172,
+      "sha256": "b947c5d7bf1403074ed8f99a2f03937a47ac8cd729c0b52212a2f82e97c897f1"
+    },
+    "assets/audio/morning-en/pretend.mp3": {
+      "bytes": 235004,
+      "sha256": "cb3556e9d8154826e6305a58a4bc805c807e14c97c7775948f97cfa6fc7332b4"
+    },
+    "assets/audio/morning-en/pretendEnd.mp3": {
+      "bytes": 149948,
+      "sha256": "8014499c6c4e56cd57aac3a13abe5ffc71a3d4dab614c07bf7150e81bff6f356"
+    },
+    "assets/audio/morning-en/wake.mp3": {
+      "bytes": 181652,
+      "sha256": "279e7acc2d4cad1df953999e4e6fc52764b3bfe9cfe484abcce0378c088d9afa"
+    },
+    "assets/audio/morning-en/whisper.mp3": {
+      "bytes": 238028,
+      "sha256": "8d02c12762aebe7838f35a61280ec0bce79da4a0252fa4d75f15570ffa471c2b"
+    },
+    "assets/audio/morning-en/whisperEnd.mp3": {
+      "bytes": 140732,
+      "sha256": "405fbf51e823923c58a883c676c560e225dbd49d9f8f06d94ffe3ddf06368fc9"
+    },
+    "assets/audio/peasant-en/details.mp3": {
+      "bytes": 290780,
+      "sha256": "f0417721fa12119f3bd338fb7c332edf70f5fa14ecd6b973ad45294dbcb57097"
+    },
+    "assets/audio/peasant-en/intro.mp3": {
+      "bytes": 250580,
+      "sha256": "640f547d719616c663e8196735c832dbb34606444829649e251ecc2ec81dcca2"
+    },
+    "assets/audio/peasant-en/reminder.mp3": {
+      "bytes": 111980,
+      "sha256": "e99bb32b3e8e859791a77a2d39dc0504863cf538605e9987dd64530814174934"
+    },
     "assets/audio/pitchfork/VOXEfrt_ActionGrunt_HoveAud_SwordCombat_07.ogg": {
       "bytes": 12343,
       "sha256": "7095163d300171ea01118388a34e07b96fda9656e9fc5bedfbe3219c420b2882"
@@ -791,6 +1091,62 @@
     "assets/audio/pitchfork/WEAPSwrd_WoodwWhoosh_HoveAud_SwordCombat_06.ogg": {
       "bytes": 17772,
       "sha256": "d4c48266fe846613f9cb75acff24ad6d4601a499a951648a560135b53a73bbb9"
+    },
+    "assets/audio/threshold-en/ashes.mp3": {
+      "bytes": 146780,
+      "sha256": "2d8825ac4b20fb7c18f5eafe1ba4d6fa48241d40d942d44b34c7921735364955"
+    },
+    "assets/audio/threshold-en/betrayal.mp3": {
+      "bytes": 202220,
+      "sha256": "5936399f1003768d23b5e873c339caa5d4e14ea1aed706fb743330d7c23c5fbb"
+    },
+    "assets/audio/threshold-en/captive.mp3": {
+      "bytes": 149060,
+      "sha256": "90777066db33d8d79552f4f151705b4b52392d70fdba05b48468809b83ea6010"
+    },
+    "assets/audio/threshold-en/challenge.mp3": {
+      "bytes": 112268,
+      "sha256": "1d15bba555f70ea7452ed04b4b1dd6aa731e34ad2904022d03daa8a1d2259d0e"
+    },
+    "assets/audio/threshold-en/contract.mp3": {
+      "bytes": 263204,
+      "sha256": "df6e3e9bf5fbe1d252b3531007a3d595c5476c0975ff3095b417ca4e609c7d40"
+    },
+    "assets/audio/threshold-en/daggers.mp3": {
+      "bytes": 165356,
+      "sha256": "d5e3fbc906009abc60e9fb8ec5813864f5dfef45de571dd0906520b587bae20a"
+    },
+    "assets/audio/threshold-en/daskwood.mp3": {
+      "bytes": 124364,
+      "sha256": "30829abc77386ff269691109ee402eab47ee51303d8a8f2296e1b6ac51965ca6"
+    },
+    "assets/audio/threshold-en/debt.mp3": {
+      "bytes": 188228,
+      "sha256": "667f0d1652a408df637a861d40b700bb996c551d661eed8ea59afbfc54a88500"
+    },
+    "assets/audio/threshold-en/demand.mp3": {
+      "bytes": 106388,
+      "sha256": "7bea52eb362874e477ae30df18d6f08bf4748cf7ba8ebe5e967d7f8235d65115"
+    },
+    "assets/audio/threshold-en/doors.mp3": {
+      "bytes": 168284,
+      "sha256": "5fd68bdd67ec095736da5469324442006971cabe060a166a38dd4f68cc251ace"
+    },
+    "assets/audio/threshold-en/greeting.mp3": {
+      "bytes": 131852,
+      "sha256": "b982f0d4ec02df4df3992ccf3ad8c2981cd8b0f93df57d885e1f47995a582cb1"
+    },
+    "assets/audio/threshold-en/recognition.mp3": {
+      "bytes": 80804,
+      "sha256": "546ff3a382c56810592d49eae8da92f3b3893ad2954d457c2f2a7bc1b986565c"
+    },
+    "assets/audio/threshold-en/release.mp3": {
+      "bytes": 51068,
+      "sha256": "b5b43ce40f44a210990dfc98524e5a70f978058ff46a99721e40afed757c61d8"
+    },
+    "assets/audio/threshold-en/where.mp3": {
+      "bytes": 30620,
+      "sha256": "a843c460aeb100c03f61baae3fa8807fab4ae1dfd0bf7efcfe657a232e8cd62b"
     },
     "assets/audio/twilight-pixel-grove.mp3": {
       "bytes": 4701805,
@@ -4602,7 +4958,7 @@
     },
     "index.html": {
       "bytes": 3346,
-      "sha256": "86f8812ecf4061f85ea343c4d3cc630ce366e9c7d6b9bd105ff1eaee647a4710"
+      "sha256": "06fb8a3ad6865afa3222e12ba621ab41cabd86e4a7446af5c1f10942507016c0"
     },
     "src/achievementList.js": {
       "bytes": 11116,
@@ -4681,8 +5037,8 @@
       "sha256": "5ad0f416664fd72cf74b7fe233ab4bf3948dbc631272453ca016a0d1fed3e7b3"
     },
     "src/game.js": {
-      "bytes": 743750,
-      "sha256": "827aabe98e5659fce90efa6a5f8d5ca3fdd9b6dd667d995e8103ba7628d5e829"
+      "bytes": 756762,
+      "sha256": "3c615a19a5cb9a9507e369714aeefe1a4803676710d9b8e14d015586fd3e0f8d"
     },
     "src/gameFeel.js": {
       "bytes": 4859,
@@ -4725,8 +5081,8 @@
       "sha256": "4026f49231626d385cf9334a2c744347db58a4c21e2c5039a795178241f75c99"
     },
     "src/i18n.js": {
-      "bytes": 168183,
-      "sha256": "ce9498a397eb6551d7b0f2b9cb10b8b277b32b400871ee264a07f2cedc20812b"
+      "bytes": 168194,
+      "sha256": "69e3e6c556369f350c96ecc13780126a54ed7380001e9dc959858a16f6ef8872"
     },
     "src/katarinaHome34Meta.js": {
       "bytes": 4267,

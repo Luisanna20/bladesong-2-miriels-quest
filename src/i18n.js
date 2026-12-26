@@ -617,7 +617,7 @@
   Again? He ate like a small dragon yesterday.
 
   KATARINA:
-  And today he is a small dragon with whiskers. Take him to the pool, please.`,
+  And today he is a small dragon with whiskers. Please take the fish to him at the pool.`,
       katarinaFlakyAnswer3: `MIRIEL:
   Only if he promises not to splash me.
 

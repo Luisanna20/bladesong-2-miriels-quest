@@ -720,51 +720,52 @@ const trapCinematicKeys = ["trapCinematic1", "trapCinematic2", "trapCinematic3"]
 const headmanNoteCinematicKeys = ["headmanNote1", "headmanNote2", "headmanNote3", "headmanNote4"];
 const cryptNoteCinematicKeys = ["cryptNote1", "cryptNote2", "cryptNote3"];
 const castleThresholdCinematicSteps = [
-  { key: "thresholdClue", camera: CASTLE_THRESHOLD_DAGGERS },
-  { key: "thresholdMirielRecognizes", camera: CASTLE_THRESHOLD_DAGGERS },
-  { key: "thresholdDoorCloses", camera: { x: 260, y: 510 } },
-  { key: "thresholdNecroGreeting", camera: CASTLE_THRESHOLD_PROJECTION },
-  { key: "thresholdMirielWhere", camera: CASTLE_THRESHOLD_DAGGERS },
-  { key: "thresholdNecroContract1", camera: CASTLE_THRESHOLD_PROJECTION },
-  { key: "thresholdNecroContract2", camera: CASTLE_THRESHOLD_PROJECTION },
-  { key: "thresholdMirielDaskwood", camera: CASTLE_THRESHOLD_DAGGERS },
-  { key: "thresholdNecroDebt", camera: CASTLE_THRESHOLD_PROJECTION },
-  { key: "thresholdMirielRelease", camera: CASTLE_THRESHOLD_DAGGERS },
-  { key: "thresholdNecroCaptive", camera: CASTLE_THRESHOLD_PROJECTION },
-  { key: "thresholdMirielDemand", camera: CASTLE_THRESHOLD_DAGGERS },
-  { key: "thresholdNecroChallenge", camera: CASTLE_THRESHOLD_PROJECTION },
-  { key: "thresholdProjectionEnds", camera: CASTLE_THRESHOLD_PROJECTION },
+  { key: "thresholdClue", voice: "./assets/audio/threshold-en/daggers.mp3", camera: CASTLE_THRESHOLD_DAGGERS },
+  { key: "thresholdMirielRecognizes", voice: "./assets/audio/threshold-en/recognition.mp3", camera: CASTLE_THRESHOLD_DAGGERS },
+  { key: "thresholdDoorCloses", voice: "./assets/audio/threshold-en/doors.mp3", camera: { x: 260, y: 510 } },
+  { key: "thresholdNecroGreeting", voice: "./assets/audio/threshold-en/greeting.mp3", camera: CASTLE_THRESHOLD_PROJECTION },
+  { key: "thresholdMirielWhere", voice: "./assets/audio/threshold-en/where.mp3", camera: CASTLE_THRESHOLD_DAGGERS },
+  { key: "thresholdNecroContract1", voice: "./assets/audio/threshold-en/contract.mp3", camera: CASTLE_THRESHOLD_PROJECTION },
+  { key: "thresholdNecroContract2", voice: "./assets/audio/threshold-en/betrayal.mp3", camera: CASTLE_THRESHOLD_PROJECTION },
+  { key: "thresholdMirielDaskwood", voice: "./assets/audio/threshold-en/daskwood.mp3", camera: CASTLE_THRESHOLD_DAGGERS },
+  { key: "thresholdNecroDebt", voice: "./assets/audio/threshold-en/debt.mp3", camera: CASTLE_THRESHOLD_PROJECTION },
+  { key: "thresholdMirielRelease", voice: "./assets/audio/threshold-en/release.mp3", camera: CASTLE_THRESHOLD_DAGGERS },
+  { key: "thresholdNecroCaptive", voice: "./assets/audio/threshold-en/captive.mp3", camera: CASTLE_THRESHOLD_PROJECTION },
+  { key: "thresholdMirielDemand", voice: "./assets/audio/threshold-en/demand.mp3", camera: CASTLE_THRESHOLD_DAGGERS },
+  { key: "thresholdNecroChallenge", voice: "./assets/audio/threshold-en/challenge.mp3", camera: CASTLE_THRESHOLD_PROJECTION },
+  { key: "thresholdProjectionEnds", voice: "./assets/audio/threshold-en/ashes.mp3", camera: CASTLE_THRESHOLD_PROJECTION },
 ];
 const hallDebtCinematicSteps = [
-  { key: "hallIntroArrival", camera: { x: 260, y: 525 } },
-  { key: "hallIntroMirielSees", camera: LOTANARI_CAGE_POSITION },
-  { key: "hallIntroLotanariWarns", camera: LOTANARI_CAGE_POSITION },
-  { key: "hallIntroNecroGreets", camera: NECROMANCER_THRONE },
-  { key: "hallIntroMirielRefuses", camera: { x: 260, y: 525 } },
-  { key: "hallIntroNecroClaims", camera: NECROMANCER_THRONE },
-  { key: "hallIntroLotanariAnchors", camera: LOTANARI_CAGE_POSITION },
-  { key: "hallIntroNecroSilences", camera: NECROMANCER_THRONE },
-  { key: "hallIntroMirielVow", camera: { x: 260, y: 525 } },
-  { key: "hallIntroBattle", camera: NECROMANCER_THRONE },
+  { key: "hallIntroArrival", voice: "./assets/audio/hall-en/arrival.mp3", camera: { x: 260, y: 525 } },
+  { key: "hallIntroMirielSees", voice: "./assets/audio/hall-en/lotanari.mp3", camera: LOTANARI_CAGE_POSITION },
+  { key: "hallIntroLotanariWarns", voice: "./assets/audio/hall-en/warning.mp3", camera: LOTANARI_CAGE_POSITION },
+  { key: "hallIntroNecroGreets", voice: "./assets/audio/hall-en/greeting.mp3", camera: NECROMANCER_THRONE },
+  { key: "hallIntroMirielRefuses", voice: "./assets/audio/hall-en/refusal.mp3", camera: { x: 260, y: 525 } },
+  { key: "hallIntroNecroClaims", voice: "./assets/audio/hall-en/oath.mp3", camera: NECROMANCER_THRONE },
+  { key: "hallIntroLotanariAnchors", voice: "./assets/audio/hall-en/anchors.mp3", camera: LOTANARI_CAGE_POSITION },
+  { key: "hallIntroNecroSilences", voice: "./assets/audio/hall-en/enough.mp3", camera: NECROMANCER_THRONE },
+  { key: "hallIntroMirielVow", voice: "./assets/audio/hall-en/vow.mp3", camera: { x: 260, y: 525 } },
+  { key: "hallIntroBattle", voice: "./assets/audio/hall-en/battle.mp3", camera: NECROMANCER_THRONE },
 ];
 const endingHallCinematicSteps = [
-  { key: "endingHallLotanariThanks", camera: LOTANARI_CAGE_POSITION },
-  { key: "endingHallMirielReply", camera: "player" },
-  { key: "endingHallLotanariBusiness", camera: LOTANARI_CAGE_POSITION },
+  { key: "endingHallLotanariThanks", voice: "./assets/audio/ending-hall-en/thanks.mp3", camera: LOTANARI_CAGE_POSITION },
+  { key: "endingHallMirielReply", voice: "./assets/audio/ending-hall-en/promise.mp3", camera: "player" },
+  { key: "endingHallLotanariBusiness", voice: "./assets/audio/ending-hall-en/goodbye.mp3", camera: LOTANARI_CAGE_POSITION },
 ];
-const endingGardenCinematicKeys = [
-  "endingGardenGrimgold",
-  "endingGardenLotanariSorry",
-  "endingGardenLotanariPast",
-  "endingGardenKatarinaHome",
-  "endingGardenFlakyFish",
-  "endingGardenLaughter",
+const endingGardenCinematicSteps = [
+  { key: "endingGardenGrimgold", voice: "./assets/audio/ending-garden-en/grey-hairs.mp3" },
+  { key: "endingGardenLotanariSorry", voice: "./assets/audio/ending-garden-en/sorry.mp3" },
+  { key: "endingGardenLotanariPast", voice: "./assets/audio/ending-garden-en/past.mp3" },
+  { key: "endingGardenKatarinaHome", voice: "./assets/audio/ending-garden-en/home.mp3" },
+  { key: "endingGardenFlakyFish", voice: "./assets/audio/ending-garden-en/fish.mp3" },
+  { key: "endingGardenLaughter", voice: "./assets/audio/ending-garden-en/laughter.mp3" },
 ];
 const ENDING_GARDEN_CAMERA = { x: HOME_MAP_W - VIEW_W, y: 0 };
 const ENDING_CREDITS_SPEED = 52;
 const ENDING_CREDITS_FINISH_OFFSET = 1500;
 const endingRuntime = {
-  laughterPlayed: false,
+  waitingForVoicePreview: false,
+  laughterStartedAt: null,
   corpse: null,
   lotanariX: LOTANARI_CAGE_POSITION.x,
   lotanariY: LOTANARI_CAGE_POSITION.y,
@@ -782,13 +783,13 @@ const endingGardenCast = {
 };
 const ENDING_GARDEN_LOTANARI_SCALE = 1.8;
 const barnEncounterCinematicSteps = [
-  { key: "barnCinematicDoor", camera: { x: 330, y: 720 } },
-  { key: "barnCinematicPale", camera: { x: 1207, y: 350 } },
-  { key: "barnCinematicAsk", camera: { x: 1207, y: 350 } },
-  { key: "barnCinematicBrains", camera: { x: 330, y: 720 } },
-  { key: "barnCinematicDoubt", camera: { x: 1207, y: 350 } },
-  { key: "barnCinematicKill", camera: { x: 330, y: 720 } },
-  { key: "barnCinematicFormation", camera: { x: 420, y: 690 }, buildFormation: true },
+  { key: "barnCinematicDoor", voice: "./assets/audio/barn-en/door.mp3", camera: { x: 330, y: 720 } },
+  { key: "barnCinematicPale", voice: "./assets/audio/barn-en/pale.mp3", camera: { x: 1207, y: 350 } },
+  { key: "barnCinematicAsk", voice: "./assets/audio/barn-en/ask.mp3", camera: { x: 1207, y: 350 } },
+  { key: "barnCinematicBrains", voice: "./assets/audio/barn-en/brains.mp3", camera: { x: 330, y: 720 } },
+  { key: "barnCinematicDoubt", voice: "./assets/audio/barn-en/doubt.mp3", camera: { x: 1207, y: 350 } },
+  { key: "barnCinematicKill", voice: "./assets/audio/barn-en/kill.mp3", camera: { x: 330, y: 720 } },
+  { key: "barnCinematicFormation", voice: "./assets/audio/barn-en/formation.mp3", camera: { x: 420, y: 690 }, buildFormation: true },
 ];
 
 const pauseItems = ["resume", "options", "title"];
@@ -889,6 +890,7 @@ const controls = {
 const dialogueNodes = {
   wake: {
     textKey: "dialogueWakeText",
+    voice: "./assets/audio/morning-en/wake.mp3",
     promptKey: "dialogueWhatDo",
     choices: [
       { labelKey: "dialogueWakeChoiceEmbrace", next: "embrace" },
@@ -898,6 +900,7 @@ const dialogueNodes = {
   },
   embrace: {
     textKey: "dialogueEmbraceText",
+    voice: "./assets/audio/morning-en/embrace.mp3",
     promptKey: "dialogueWhatAnswer",
     choices: [
       { labelKey: "dialogueEmbraceChoiceKiss", next: "embraceEnd" },
@@ -906,12 +909,14 @@ const dialogueNodes = {
   },
   embraceEnd: {
     textKey: "dialogueEmbraceEndText",
+    voice: "./assets/audio/morning-en/embraceEnd.mp3",
     choices: [
       { labelKey: "dialogueContinue", next: "final" },
     ],
   },
   whisper: {
     textKey: "dialogueWhisperText",
+    voice: "./assets/audio/morning-en/whisper.mp3",
     promptKey: "dialogueWhatDo",
     choices: [
       { labelKey: "dialogueWhisperChoiceKiss", next: "whisperEnd" },
@@ -920,12 +925,14 @@ const dialogueNodes = {
   },
   whisperEnd: {
     textKey: "dialogueWhisperEndText",
+    voice: "./assets/audio/morning-en/whisperEnd.mp3",
     choices: [
       { labelKey: "dialogueContinue", next: "final" },
     ],
   },
   pretend: {
     textKey: "dialoguePretendText",
+    voice: "./assets/audio/morning-en/pretend.mp3?v=2",
     promptKey: "dialogueWhatDo",
     choices: [
       { labelKey: "dialoguePretendChoiceLaugh", next: "pretendEnd" },
@@ -934,12 +941,14 @@ const dialogueNodes = {
   },
   pretendEnd: {
     textKey: "dialoguePretendEndText",
+    voice: "./assets/audio/morning-en/pretendEnd.mp3",
     choices: [
       { labelKey: "dialogueContinue", next: "final" },
     ],
   },
   final: {
     textKey: "dialogueFinalText",
+    voice: "./assets/audio/morning-en/final.mp3",
     choices: [
       { labelKey: "dialogueStartMorning", action: "startHome" },
     ],
@@ -947,10 +956,10 @@ const dialogueNodes = {
 };
 
 const homeDialogueNodes = {
-  katarinaFarewell1: { textKey: "katarinaFarewell1", choices: [{ labelKey: "homeContinue", next: "katarinaFarewell2" }] },
-  katarinaFarewell2: { textKey: "katarinaFarewell2", choices: [{ labelKey: "homeContinue", next: "katarinaFarewell3" }] },
-  katarinaFarewell3: { textKey: "katarinaFarewell3", choices: [{ labelKey: "homeContinue", next: "katarinaFarewell4" }] },
-  katarinaFarewell4: { textKey: "katarinaFarewell4", choices: [{ labelKey: "homeContinue", action: "finishKatarinaFarewell" }] },
+  katarinaFarewell1: { textKey: "katarinaFarewell1", voice: "./assets/audio/farewell-en/door.mp3", choices: [{ labelKey: "homeContinue", next: "katarinaFarewell2" }] },
+  katarinaFarewell2: { textKey: "katarinaFarewell2", voice: "./assets/audio/farewell-en/promise.mp3", choices: [{ labelKey: "homeContinue", next: "katarinaFarewell3" }] },
+  katarinaFarewell3: { textKey: "katarinaFarewell3", voice: "./assets/audio/farewell-en/home.mp3", choices: [{ labelKey: "homeContinue", next: "katarinaFarewell4" }] },
+  katarinaFarewell4: { textKey: "katarinaFarewell4", voice: "./assets/audio/farewell-en/love.mp3", choices: [{ labelKey: "homeContinue", action: "finishKatarinaFarewell" }] },
   torenPondIntro: {
     textKey: "torenPondIntro",
     choices: [
@@ -971,6 +980,7 @@ const homeDialogueNodes = {
   },
   katarinaFlaky: {
     textKey: "katarinaFlakyRequest",
+    voice: "./assets/audio/kitchen-en/request.mp3",
     choices: [
       { labelKey: "katarinaFlakyChoice1", next: "katarinaFlakyAnswer1" },
       { labelKey: "katarinaFlakyChoice2", next: "katarinaFlakyAnswer2" },
@@ -979,24 +989,28 @@ const homeDialogueNodes = {
   },
   katarinaFlakyAnswer1: {
     textKey: "katarinaFlakyAnswer1",
+    voice: "./assets/audio/kitchen-en/answer1.mp3",
     choices: [
       { labelKey: "homeContinue", action: "startFlakyQuest" },
     ],
   },
   katarinaFlakyAnswer2: {
     textKey: "katarinaFlakyAnswer2",
+    voice: "./assets/audio/kitchen-en/answer2.mp3",
     choices: [
       { labelKey: "homeContinue", action: "startFlakyQuest" },
     ],
   },
   katarinaFlakyAnswer3: {
     textKey: "katarinaFlakyAnswer3",
+    voice: "./assets/audio/kitchen-en/answer3.mp3",
     choices: [
       { labelKey: "homeContinue", action: "startFlakyQuest" },
     ],
   },
   flakyFeed: {
     textKey: "flakyFeedDialogue",
+    voice: "./assets/audio/flaky-feed-en.mp3",
     choices: [
       { labelKey: "homeContinue", action: "completeFlakyQuest" },
     ],
@@ -1036,18 +1050,21 @@ const homeDialogueNodes = {
   },
   strangePeasantIntro: {
     textKey: "strangePeasantIntro",
+    voice: "./assets/audio/peasant-en/intro.mp3",
     choices: [
       { labelKey: "strangePeasantAsk", next: "strangePeasantDetails" },
     ],
   },
   strangePeasantDetails: {
     textKey: "strangePeasantDetails",
+    voice: "./assets/audio/peasant-en/details.mp3",
     choices: [
       { labelKey: "strangePeasantAccept", action: "startMagicFlaskQuest" },
     ],
   },
   strangePeasantReminder: {
     textKey: "strangePeasantReminder",
+    voice: "./assets/audio/peasant-en/reminder.mp3",
     choices: [
       { labelKey: "homeContinue", action: "closeHomeDialogue" },
     ],
@@ -1060,72 +1077,84 @@ const homeDialogueNodes = {
   },
   grannyIntroWithCap: {
     textKey: "grannyIntroWithCap1",
+    voice: "./assets/audio/granny-en/hush.mp3",
     choices: [
       { labelKey: "homeContinue", next: "grannyIntroWithCap2" },
     ],
   },
   grannyIntroWithCap2: {
     textKey: "grannyIntroWithCap2",
+    voice: "./assets/audio/granny-en/found.mp3",
     choices: [
       { labelKey: "homeContinue", next: "grannyIntroWithCap3" },
     ],
   },
   grannyIntroWithCap3: {
     textKey: "grannyIntroWithCap3",
+    voice: "./assets/audio/granny-en/cap.mp3",
     choices: [
       { labelKey: "homeContinue", next: "grannyIntroWithCap4" },
     ],
   },
   grannyIntroWithCap4: {
     textKey: "grannyIntroWithCap4",
+    voice: "./assets/audio/granny-en/want.mp3",
     choices: [
       { labelKey: "homeContinue", next: "grannyIntroWithCap5" },
     ],
   },
   grannyIntroWithCap5: {
     textKey: "grannyIntroWithCap5",
+    voice: "./assets/audio/granny-en/deal.mp3",
     choices: [
       { labelKey: "grannyBeginRiddles", next: "grannyRiddle1" },
     ],
   },
   grannyIntroNoCap: {
     textKey: "grannyIntroNoCap1",
+    voice: "./assets/audio/granny-en/encounter.mp3",
     choices: [
       { labelKey: "homeContinue", next: "grannyIntroNoCap2" },
     ],
   },
   grannyIntroNoCap2: {
     textKey: "grannyIntroNoCap2",
+    voice: "./assets/audio/granny-en/greeting.mp3",
     choices: [
       { labelKey: "homeContinue", next: "grannyIntroNoCap3" },
     ],
   },
   grannyIntroNoCap3: {
     textKey: "grannyIntroNoCap3",
+    voice: "./assets/audio/granny-en/memory.mp3",
     choices: [
       { labelKey: "homeContinue", next: "grannyIntroNoCap4" },
     ],
   },
   grannyIntroNoCap4: {
     textKey: "grannyIntroNoCap4",
+    voice: "./assets/audio/granny-en/ask-flask.mp3",
     choices: [
       { labelKey: "homeContinue", next: "grannyIntroNoCap5" },
     ],
   },
   grannyIntroNoCap5: {
     textKey: "grannyIntroNoCap5",
+    voice: "./assets/audio/granny-en/barn.mp3",
     choices: [
       { labelKey: "homeContinue", action: "finishGrannyFirstTalk" },
     ],
   },
   grannyBarnReminder: {
     textKey: "grannyBarnReminder",
+    voice: "./assets/audio/granny-en/reminder.mp3",
     choices: [
       { labelKey: "homeContinue", action: "closeHomeDialogue" },
     ],
   },
   grannyRiddle1: {
     textKey: "grannyRiddle1",
+    voice: "./assets/audio/granny-en/first.mp3",
     choices: [
       { labelKey: "grannyAnswerFire", next: "grannyRiddle1WrongFire" },
       { labelKey: "grannyAnswerTime", next: "grannyRiddle1Correct" },
@@ -1135,30 +1164,35 @@ const homeDialogueNodes = {
   },
   grannyRiddle1Correct: {
     textKey: "grannyRiddle1Correct",
+    voice: "./assets/audio/granny-en/time.mp3",
     choices: [
       { labelKey: "homeContinue", next: "grannyRiddle2" },
     ],
   },
   grannyRiddle1WrongFire: {
     textKey: "grannyRiddle1WrongFire",
+    voice: "./assets/audio/granny-en/fire.mp3",
     choices: [
       { labelKey: "homeContinue", action: "failGrannyRiddles" },
     ],
   },
   grannyRiddle1WrongWolf: {
     textKey: "grannyRiddle1WrongWolf",
+    voice: "./assets/audio/granny-en/wolf.mp3",
     choices: [
       { labelKey: "homeContinue", action: "failGrannyRiddles" },
     ],
   },
   grannyRiddle1WrongRiver: {
     textKey: "grannyRiddle1WrongRiver",
+    voice: "./assets/audio/granny-en/river.mp3",
     choices: [
       { labelKey: "homeContinue", action: "failGrannyRiddles" },
     ],
   },
   grannyRiddle2: {
     textKey: "grannyRiddle2",
+    voice: "./assets/audio/granny-en/second.mp3",
     choices: [
       { labelKey: "grannyAnswerNight", next: "grannyRiddle2Correct" },
       { labelKey: "grannyAnswerSmoke", next: "grannyRiddle2WrongSmoke" },
@@ -1168,30 +1202,35 @@ const homeDialogueNodes = {
   },
   grannyRiddle2Correct: {
     textKey: "grannyRiddle2Correct",
+    voice: "./assets/audio/granny-en/night.mp3",
     choices: [
       { labelKey: "homeContinue", next: "grannyRiddle3" },
     ],
   },
   grannyRiddle2WrongSmoke: {
     textKey: "grannyRiddle2WrongSmoke",
+    voice: "./assets/audio/granny-en/smoke.mp3",
     choices: [
       { labelKey: "homeContinue", action: "failGrannyRiddles" },
     ],
   },
   grannyRiddle2WrongEarth: {
     textKey: "grannyRiddle2WrongEarth",
+    voice: "./assets/audio/granny-en/earth.mp3",
     choices: [
       { labelKey: "homeContinue", action: "failGrannyRiddles" },
     ],
   },
   grannyRiddle2WrongWeb: {
     textKey: "grannyRiddle2WrongWeb",
+    voice: "./assets/audio/granny-en/web.mp3",
     choices: [
       { labelKey: "homeContinue", action: "failGrannyRiddles" },
     ],
   },
   grannyRiddle3: {
     textKey: "grannyRiddle3",
+    voice: "./assets/audio/granny-en/third.mp3",
     choices: [
       { labelKey: "grannyAnswerStone", next: "grannyRiddle3WrongStone" },
       { labelKey: "grannyAnswerEgg", next: "grannyRiddle3Correct" },
@@ -1201,30 +1240,35 @@ const homeDialogueNodes = {
   },
   grannyRiddle3Correct: {
     textKey: "grannyRiddle3Correct",
+    voice: "./assets/audio/granny-en/egg.mp3",
     choices: [
       { labelKey: "homeContinue", action: "finishGrannyRiddles" },
     ],
   },
   grannyRiddle3WrongStone: {
     textKey: "grannyRiddle3WrongStone",
+    voice: "./assets/audio/granny-en/stone.mp3",
     choices: [
       { labelKey: "homeContinue", action: "failGrannyRiddles" },
     ],
   },
   grannyRiddle3WrongNut: {
     textKey: "grannyRiddle3WrongNut",
+    voice: "./assets/audio/granny-en/nut.mp3",
     choices: [
       { labelKey: "homeContinue", action: "failGrannyRiddles" },
     ],
   },
   grannyRiddle3WrongSkull: {
     textKey: "grannyRiddle3WrongSkull",
+    voice: "./assets/audio/granny-en/skull.mp3",
     choices: [
       { labelKey: "homeContinue", action: "failGrannyRiddles" },
     ],
   },
   grannyRewardWithCap: {
     textKey: "grannyRewardWithCap",
+    voice: "./assets/audio/granny-en/reward.mp3",
     choices: [
       { labelKey: "homeContinue", action: "unlockMagicFlaskHeal" },
     ],
@@ -1237,6 +1281,7 @@ const homeDialogueNodes = {
   },
   grannyAfterComplete: {
     textKey: "grannyAfterComplete",
+    voice: "./assets/audio/granny-en/after.mp3",
     choices: [
       { labelKey: "homeContinue", action: "closeHomeDialogue" },
     ],
@@ -2000,6 +2045,8 @@ for (const track of homeMusicTracks) {
 
 const guardGreetingSound = new Audio("./assets/audio/guard-greeting-en.mp3");
 guardGreetingSound.preload = "auto";
+const morningVoice = new Audio();
+morningVoice.preload = "none";
 const introVoiceSound = new Audio("./assets/audio/intro-annuminas-en.ogg");
 introVoiceSound.preload = "auto";
 introVoiceSound.volume = state.sfxVolume;
@@ -2700,7 +2747,14 @@ if (developerScene || titleArt.complete) {
   titleArt.addEventListener("error", startGameAssetPreload, { once: true });
   setTimeout(startGameAssetPreload, 1500);
 }
-if (developerScene === "bathToys") {
+if (developerScene === "morningVoices") {
+  // Wait for a user gesture on the final intro page so browsers allow playback.
+  state.lang = "ru";
+  pauseTitleMusic();
+  state.screen = "story";
+  state.storyTextIndex = currentIntroText().length;
+  state.storyTypingDone = true;
+} else if (developerScene === "bathToys") {
   setTimeout(() => {
     state.lang = "ru";
     state.gameCompleted = state.freeRoam = true;
@@ -2758,10 +2812,8 @@ if (developerScene === "bathToys") {
 } else if (developerScene === "endingGarden") {
   setTimeout(() => {
     startEndingDeveloperScene();
-    state.endingStage = "gardenDialogue";
-    state.endingDialogueIndex = 0;
-    state.endingTimer = 0;
-    state.endingFade = 0;
+    state.lang = "ru";
+    enterEndingGarden(true);
     camera.x = ENDING_GARDEN_CAMERA.x;
     camera.y = ENDING_GARDEN_CAMERA.y;
   }, 0);
@@ -2810,7 +2862,26 @@ if (developerScene === "bathToys") {
   setTimeout(() => {
     state.lang = "ru";
     prepareDaskwoodProgress();
+    pauseTitleMusic();
+    if (new URLSearchParams(location.search).has("voice")) strangePeasantHome.wait = Infinity;
     startHomeMode("daskwood", { x: 1220, y: 284, dir: "up" });
+  }, 0);
+} else if (developerScene === "barnVoices") {
+  setTimeout(() => {
+    state.lang = "ru";
+    state.magicFlaskQuestStatus = "villageEntered";
+    state.magicFlaskGrannyAsked = true;
+    startDaskwoodBarn({ x: DASKWOOD_BARN_FLASK_CAP.interactX, y: DASKWOOD_BARN_FLASK_CAP.interactY });
+  }, 0);
+} else if (developerScene === "grannyFirst" || developerScene === "grannyReturn") {
+  setTimeout(() => {
+    state.lang = "ru";
+    prepareDaskwoodProgress();
+    pauseTitleMusic();
+    state.magicFlaskQuestStatus = "villageEntered";
+    state.magicFlaskGrannyAsked = state.magicFlaskBottleCollected = developerScene === "grannyReturn";
+    startHomeMode("daskwoodHouse", { x: 1220, y: 625, dir: "up" });
+    zombieGrannyHome.wait = Infinity;
   }, 0);
 } else if (developerScene === "grannyWalk") {
   setTimeout(() => {
@@ -2871,6 +2942,27 @@ if (developerScene === "bathToys") {
     const bench = GARDEN_BENCHES.find((candidate) => candidate.id === (developerScene === "gardenBenchEast" ? "east" : "north"));
     startHomeMode("garden", { x: bench.interactX, y: bench.interactY, dir: "up" });
     sitOnGardenBench(bench);
+  }, 0);
+} else if (developerScene === "flakyFeedVoice") {
+  setTimeout(() => {
+    state.lang = "ru";
+    pauseTitleMusic();
+    state.flakyQuestStatus = "hasFish";
+    const { interactX, interactY } = homeQuestPoints.flaky;
+    startHomeMode("garden", { x: interactX, y: interactY, dir: "up" });
+  }, 0);
+} else if (developerScene === "kitchenVoices" || developerScene === "farewellVoices") {
+  setTimeout(() => {
+    state.lang = "ru";
+    pauseTitleMusic();
+    if (developerScene === "farewellVoices") {
+      state.flakyQuestStatus = "complete";
+      state.katarinaFarewellPending = true;
+      state.doorQuestStatus = "armed";
+      state.homeMirielOutfit = "combat";
+    }
+    startHomeMode("kitchen", { x: 1148, y: 570, dir: "left" });
+    katarinaHome.wait = Infinity;
   }, 0);
 } else if (developerScene === "kitchenCauldron") {
   setTimeout(() => {
@@ -3032,11 +3124,17 @@ async function loadFrame(frame) {
   };
 }
 
-function loadImage(src) {
+// One lost picture would hide the whole character until a reload, so try it again first.
+const IMAGE_RETRY_DELAYS = [250, 700, 1500, 3000];
+
+function loadImage(src, attempt = 0) {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error(`Could not load ${src}`));
+    image.onerror = () => {
+      if (attempt >= IMAGE_RETRY_DELAYS.length) return reject(new Error(`Could not load ${src}`));
+      setTimeout(() => loadImage(src, attempt + 1).then(resolve, reject), IMAGE_RETRY_DELAYS[attempt]);
+    };
     image.src = src;
   });
 }
@@ -7520,6 +7618,8 @@ function updateCastleThresholdEncounter() {
   skeletonArrows.length = 0;
   spiritOrbs.length = 0;
   startCombatCinematic("castleThreshold");
+  if (castleMusic.paused) tryPlayCastleMusic();
+  enterVoicedCinematicStep();
   return true;
 }
 
@@ -7816,18 +7916,37 @@ function advanceCombatCinematic() {
 
   if (state.combatCinematic === "hallDebt" && state.combatCinematicIndex >= hallDebtCinematicSteps.length) return true;
   state.combatCinematicIndex += 1;
-  if (state.combatCinematic === "hallDebt" && state.combatCinematicIndex === hallDebtCinematicSteps.length) return true;
-  syncDaskwoodBarnCinematicFormation();
+  if (state.combatCinematic === "hallDebt" && state.combatCinematicIndex === hallDebtCinematicSteps.length) {
+    // The final advance starts the descent from the throne, without another text page.
+    morningVoice.pause();
+    return true;
+  }
   if (state.combatCinematicIndex >= currentCombatCinematicKeys().length) {
     finishCombatCinematic();
+  } else {
+    enterVoicedCinematicStep();
   }
   return true;
 }
 
-function syncDaskwoodBarnCinematicFormation() {
+function isVoicedCombatCinematic() {
+  return state.combatCinematic === "hallDebt" || state.combatCinematic === "castleThreshold" || state.combatCinematic === "barnEncounter";
+}
+
+function enterVoicedCinematicStep() {
+  if (state.combatCinematic === "hallDebt") {
+    playMorningVoice(hallDebtCinematicSteps[state.combatCinematicIndex].voice);
+    return;
+  }
+  if (state.combatCinematic === "castleThreshold") {
+    playMorningVoice(castleThresholdCinematicSteps[state.combatCinematicIndex].voice);
+    return;
+  }
   if (state.combatCinematic !== "barnEncounter") return;
 
   const step = barnEncounterCinematicSteps[state.combatCinematicIndex];
+  if (!step) return;
+  playMorningVoice(step.voice);
   state.barnCinematicBuildTimer = 0;
   if (step?.buildFormation) {
     state.barnCinematicBuildCount = Math.max(state.barnCinematicBuildCount, 1);
@@ -7847,7 +7966,10 @@ function finishCombatCinematic() {
   state.combatCinematicIndex = 0;
   state.sceneFade = 0;
   if (cinematic === "trap") startTrapWave();
-  if (cinematic === "barnEncounter") startDaskwoodBarnAmbush();
+  if (cinematic === "barnEncounter") {
+    morningVoice.pause();
+    startDaskwoodBarnAmbush();
+  }
   if (cinematic === "headmanNote") {
     state.headmanNoteDropped = false;
     state.headmanNoteRead = true;
@@ -7862,6 +7984,7 @@ function finishCombatCinematic() {
     autosaveGame("light_arrow_unlocked");
   }
   if (cinematic === "castleThreshold") {
+    morningVoice.pause();
     state.castleThresholdStatus = "complete";
     autosaveGame("castle_threshold_cinematic_complete", {
       screen: "game",
@@ -7886,8 +8009,8 @@ function finishCombatCinematic() {
   }
 }
 
-function startEndingSequence(corpse) {
-  endingRuntime.laughterPlayed = false;
+function startEndingSequence(corpse, playDialogue = true) {
+  endingRuntime.laughterStartedAt = null;
   pauseFinalBossMusic();
   state.screen = "ending";
   state.paused = false;
@@ -7917,6 +8040,13 @@ function startEndingSequence(corpse) {
   endingRuntime.kicksPlayed = 0;
   // Let the last combat clicks settle before accepting deliberate dialogue input.
   endingRuntime.inputCooldown = 1.5;
+  endingRuntime.waitingForVoicePreview = developerScene === "ending" && new URLSearchParams(location.search).has("voice");
+  if (endingRuntime.waitingForVoicePreview) {
+    state.lang = "ru";
+    endingRuntime.inputCooldown = 0;
+  } else if (playDialogue) {
+    playMorningVoice(endingHallCinematicSteps[0].voice);
+  }
 
   arrows.length = 0;
   skeletonArrows.length = 0;
@@ -7987,6 +8117,7 @@ function updateEndingSequence(dt) {
     }
     if (state.endingTimer >= LOTANARI_STOMP_END) {
       state.endingStage = "hallAfterKick";
+      playMorningVoice("./assets/audio/ending-hall-en/stomps.mp3");
       endingRuntime.inputCooldown = 0.65;
       state.endingTimer = 0;
     }
@@ -8009,17 +8140,13 @@ function updateEndingSequence(dt) {
     gardenFlakySwimmer.update(dt);
     state.endingFade = 1 - clamp(state.endingTimer / 1.15, 0, 1);
     if (state.endingTimer >= 1.15) {
-      state.endingStage = "gardenDialogue";
-      endingRuntime.inputCooldown = 0.65;
-      state.endingDialogueIndex = 0;
-      state.endingTimer = 0;
-      state.endingFade = 0;
+      enterEndingGarden();
     }
     return;
   }
 
   if (state.endingStage === "gardenDialogue") {
-    const line = endingGardenCinematicKeys[state.endingDialogueIndex];
+    const line = endingGardenCinematicSteps[state.endingDialogueIndex].key;
     gardenFlakySwimmer.update(dt);
     if (line === "endingGardenFlakyFish" || line === "endingGardenLaughter") {
       const seal = gardenFlakySwimmer.flaky;
@@ -8030,8 +8157,9 @@ function updateEndingSequence(dt) {
       seal.targetY = 256;
       seal.pauseTime = Math.hypot(seal.x-1140, seal.y-256) < 18 ? .5 : 0;
     }
-    if (line === "endingGardenLaughter" && state.endingTimer >= 1.4 && !endingRuntime.laughterPlayed) {
-      endingRuntime.laughterPlayed = true;
+    if (line === "endingGardenLaughter" && endingRuntime.laughterStartedAt === null && gardenLaughReady()) {
+      endingRuntime.laughterStartedAt = state.endingTimer;
+      endingRuntime.inputCooldown = 2.2;
       playSfx(gardenLaughter, .46);
     }
     state.endingFade = 0;
@@ -8057,11 +8185,28 @@ function updateEndingHallCamera(focus) {
   camera.y = lerp(camera.y, targetY, 0.10);
 }
 
+function enterEndingGarden(preview = false) {
+  state.endingStage = "gardenDialogue";
+  state.endingDialogueIndex = 0;
+  state.endingTimer = 0;
+  state.endingFade = 0;
+  endingRuntime.waitingForVoicePreview = preview;
+  endingRuntime.inputCooldown = preview ? 0 : 0.65;
+  if (!preview) playMorningVoice(endingGardenCinematicSteps[0].voice);
+}
+
+function gardenLaughReady() {
+  // Follow the narrator's last word, with a timer fallback for unavailable audio.
+  if (morningVoice.paused || !morningVoice.volume) return state.endingTimer >= 1.4;
+  return morningVoice.currentTime >= 6.9 || state.endingTimer >= 8;
+}
+
 function advanceEndingSequence() {
   if (state.screen !== "ending") return false;
   if (endingRuntime.inputCooldown > 0) return false;
 
   if (state.endingStage === "hallAfterKick") {
+    morningVoice.pause();
     state.endingStage = "fadeToGarden";
     state.endingTimer = 0;
     return true;
@@ -8069,9 +8214,14 @@ function advanceEndingSequence() {
 
   if (state.endingStage === "hallDialogue") {
     endingRuntime.inputCooldown = 0.65;
-    if (state.endingDialogueIndex < endingHallCinematicSteps.length - 1) {
+    if (endingRuntime.waitingForVoicePreview) {
+      endingRuntime.waitingForVoicePreview = false;
+      playMorningVoice(endingHallCinematicSteps[0].voice);
+    } else if (state.endingDialogueIndex < endingHallCinematicSteps.length - 1) {
       state.endingDialogueIndex += 1;
+      playMorningVoice(endingHallCinematicSteps[state.endingDialogueIndex].voice);
     } else {
+      morningVoice.pause();
       state.endingStage = "hallWalk";
       state.endingTimer = 0;
     }
@@ -8080,13 +8230,15 @@ function advanceEndingSequence() {
 
   if (state.endingStage === "gardenDialogue") {
     endingRuntime.inputCooldown = 0.65;
-    if (state.endingDialogueIndex < endingGardenCinematicKeys.length - 1) {
-      state.endingDialogueIndex += 1;
+    if (endingRuntime.waitingForVoicePreview || state.endingDialogueIndex < endingGardenCinematicSteps.length - 1) {
+      if (!endingRuntime.waitingForVoicePreview) state.endingDialogueIndex += 1;
+      endingRuntime.waitingForVoicePreview = false;
       state.endingTimer = 0;
-      if (endingGardenCinematicKeys[state.endingDialogueIndex] === "endingGardenLaughter") {
-        endingRuntime.inputCooldown = 3.6;
-      }
+      const step = endingGardenCinematicSteps[state.endingDialogueIndex];
+      playMorningVoice(step.voice);
+      if (step.key === "endingGardenLaughter") endingRuntime.inputCooldown = Infinity;
     } else {
+      morningVoice.pause();
       state.endingStage = "flakyCloseup";
       state.endingTimer = 0;
       state.endingFade = 0;
@@ -8222,7 +8374,8 @@ function drawEndingHall(time) {
 
   if (state.endingStage === "hallDialogue") {
     const step = endingHallCinematicSteps[state.endingDialogueIndex];
-    if (step) drawEndingDialogue(t(step.key));
+    if (endingRuntime.waitingForVoicePreview) drawEndingDialogue("Послушать разговор после победы");
+    else if (step) drawEndingDialogue(t(step.key));
   }
   if (state.endingStage === "hallAfterKick") {
     drawEndingDialogue(t("endingHallKickDescription"), true);
@@ -8328,14 +8481,14 @@ const gardenTurns = {
 
 function drawGardenReaction(type) {
   const image = arenaImages.gardenLaughter;
-  if (!imageReady(image) || endingGardenCinematicKeys[state.endingDialogueIndex] !== "endingGardenLaughter") return false;
+  if (!imageReady(image) || endingGardenCinematicSteps[state.endingDialogueIndex]?.key !== "endingGardenLaughter") return false;
   const [row, height, delay] = gardenTurns[type];
   const t = state.endingTimer - delay;
   if (t < 0 || (type === "miriel" && t < .12)) return false;
   const actor = endingGardenCast[type];
   const x = actor.x - camera.x;
   const y = actor.y - camera.y - (type === "lotanari" ? LOTANARI_GARDEN_FOOT_OFFSET : 0);
-  const laugh = t - 1.4;
+  const laugh = endingRuntime.laughterStartedAt === null ? -1 : t - endingRuntime.laughterStartedAt;
   const beat = Math.sin(laugh * (13 + row * .7));
   const laughing = laugh > 0 && laugh < 3.85;
   const frame = laughing ? (beat > 0 ? 3 : 2) : t < .2 && type !== "miriel" ? 0 : 1;
@@ -8389,8 +8542,9 @@ function drawEndingGarden(time) {
   drawEndingEveningTint(time);
 
   if (state.endingStage === "gardenDialogue") {
-    const key = endingGardenCinematicKeys[state.endingDialogueIndex];
-    if (key) drawEndingDialogue(t(key));
+    const step = endingGardenCinematicSteps[state.endingDialogueIndex];
+    if (endingRuntime.waitingForVoicePreview) drawEndingDialogue("Послушать разговор в саду");
+    else if (step) drawEndingDialogue(t(step.key));
   }
 }
 
@@ -8555,7 +8709,8 @@ function startDaskwoodBarnCinematic() {
   player.shootDuration = 0.4;
   player.shootFromCharge = false;
   startCombatCinematic("barnEncounter");
-  syncDaskwoodBarnCinematicFormation();
+  if (daskwoodMusic.paused) tryPlayDaskwoodMusic(false);
+  enterVoicedCinematicStep();
 }
 
 function startDaskwoodBarnAmbush() {
@@ -16506,7 +16661,24 @@ function startStory() {
   playIntroVoice();
 }
 
+function playMorningNode(key) {
+  state.dialogueNode = key;
+  playMorningVoice(dialogueNodes[key].voice);
+}
+
+function playMorningVoice(src) {
+  morningVoice.pause();
+  if (!src) return;
+  morningVoice.src = src;
+  morningVoice.volume = state.sfxVolume;
+  morningVoice.play().catch(error => {
+    // A quick choice can interrupt a pending load. Text remains playable on errors.
+    if (error.name !== "AbortError") console.warn("Morning voice unavailable", src, error);
+  });
+}
+
 function playIntroVoice() {
+  morningVoice.pause();
   state.storyVoiceEnded = false;
   state.storyVoiceFailed = false;
   introVoiceSound.pause();
@@ -16536,6 +16708,7 @@ function isDaskwoodMusicLocation(locationId = state.homeLocation) {
 }
 
 function startHomeMode(locationId = "bedroom", spawn = null) {
+  morningVoice.pause();
   streetGuardGreeting.visibleTime = 0;
   streetGuardGreeting.armed = true;
   const location = homeLocations[locationId] || homeLocations.bedroom;
@@ -16705,6 +16878,7 @@ function resetDeadBarracksRuntime() {
 }
 
 function returnToTitle() {
+  morningVoice.pause();
   bath.reset();
   resetPlayerDeathState();
   state.screen = "title";
@@ -16726,9 +16900,18 @@ function returnToTitle() {
   tryPlayTitleMusic();
 }
 
+let voiceHeldByPause = false;
+
 function togglePause() {
   if (state.screen !== "game" && state.screen !== "home") return;
   state.paused = !state.paused;
+  if (state.paused) {
+    voiceHeldByPause = !morningVoice.paused && !morningVoice.ended;
+    morningVoice.pause();
+  } else if (voiceHeldByPause) {
+    voiceHeldByPause = false;
+    morningVoice.play().catch(() => {});
+  }
   state.pauseIndex = 0;
   state.pausePanel = "menu";
   controls.left = false;
@@ -16767,7 +16950,8 @@ function advanceStory(skipVoice = false) {
 
   stopIntroVoice();
   state.screen = "dialogue";
-  state.dialogueNode = "wake";
+  if (developerScene === "morningVoices") tryPlayHomeMusic();
+  playMorningNode("wake");
 }
 
 function chooseDialogue(index) {
@@ -16776,12 +16960,13 @@ function chooseDialogue(index) {
   if (!choice) return;
 
   if (choice.action === "startHome") {
+    morningVoice.pause();
     startHomeMode("bedroom");
     autosaveGame("morning_started");
     return;
   }
 
-  state.dialogueNode = choice.next || "wake";
+  playMorningNode(choice.next || "wake");
 }
 
 function chooseHomeDialogue(index) {
@@ -16793,6 +16978,7 @@ function chooseHomeDialogue(index) {
   if (!choice) return;
 
   if (choice.action === "startFlakyQuest") {
+    morningVoice.pause();
     state.flakyQuestStatus = "needFish";
     state.homeDialogueNode = null;
     showHomeMessage("homeQuestStartedFlaky", 2.8);
@@ -16802,7 +16988,7 @@ function chooseHomeDialogue(index) {
   if (choice.action === "completeFlakyQuest") {
     state.flakyQuestStatus = "complete";
     state.homeDialogueNode = null;
-    playFlakyTalkSound();
+    morningVoice.pause();
     showHomeMessage("homeQuestCompleteFlaky", 3.2);
     autosaveGame("flaky_quest_complete");
     return;
@@ -16816,6 +17002,7 @@ function chooseHomeDialogue(index) {
   }
 
   if (choice.action === "finishKatarinaFarewell") {
+    morningVoice.pause();
     state.katarinaFarewellPending = false;
     state.homeDialogueNode = null;
     autosaveGame("katarina_farewell_complete");
@@ -17005,6 +17192,7 @@ function chooseHomeDialogue(index) {
   }
 
   if (choice.action === "startMagicFlaskQuest") {
+    morningVoice.pause();
     state.magicFlaskQuestStatus = "started";
     state.magicFlaskGrannyAsked = false;
     state.magicFlaskCapCollected = false;
@@ -17017,6 +17205,7 @@ function chooseHomeDialogue(index) {
   }
 
   if (choice.action === "finishGrannyFirstTalk") {
+    morningVoice.pause();
     state.magicFlaskGrannyAsked = true;
     state.homeDialogueNode = null;
     showHomeMessage("magicFlaskBarnUnlocked", 2.6);
@@ -17025,6 +17214,7 @@ function chooseHomeDialogue(index) {
   }
 
   if (choice.action === "failGrannyRiddles") {
+    morningVoice.pause();
     achievements.collect("pocket", state.homeDialogueNode);
     state.magicFlaskRiddleStep = 0;
     state.homeDialogueNode = null;
@@ -17034,6 +17224,7 @@ function chooseHomeDialogue(index) {
   if (choice.action === "finishGrannyRiddles") {
     state.magicFlaskRiddleStep = 3;
     state.homeDialogueNode = "grannyRewardWithCap";
+    playMorningVoice(homeDialogueNodes.grannyRewardWithCap.voice);
     return;
   }
 
@@ -17046,6 +17237,7 @@ function chooseHomeDialogue(index) {
   }
 
   if (choice.action === "unlockMagicFlaskHeal") {
+    morningVoice.pause();
     state.magicFlaskGrannyAsked = true;
     state.magicFlaskCapCollected = true;
     state.flaskHealSkillUnlocked = true;
@@ -17065,6 +17257,7 @@ function chooseHomeDialogue(index) {
   }
 
   if (choice.action === "closeHomeDialogue") {
+    if (node.voice) morningVoice.pause();
     if (state.homeDialogueNode === "torenPondKindness") {
       achievements.unlock("torenMet");
       autosaveGame("toren_met");
@@ -17074,6 +17267,7 @@ function chooseHomeDialogue(index) {
   }
 
   state.homeDialogueNode = choice.next || null;
+  if (node.voice) playMorningVoice(homeDialogueNodes[choice.next]?.voice);
 }
 
 function startCryptLocation(locationId, spawn) {
@@ -17165,7 +17359,10 @@ function startCryptLocation(locationId, spawn) {
     state.lotanariFailTime = 0;
     spawnNecromancerAnchors();
     zombies = [createMainNecromancer(NECROMANCER_LANDING.x, NECROMANCER_LANDING.y)];
-    if (!state.hallIntroSeen && (!developerScene || developerScene === "cryptThrone")) startCombatCinematic("hallDebt");
+    if (!state.hallIntroSeen && (!developerScene || developerScene === "cryptThrone")) {
+      startCombatCinematic("hallDebt");
+      enterVoicedCinematicStep();
+    }
   }
   controls.left = false;
   controls.right = false;
@@ -17484,7 +17681,14 @@ function startCryptDeveloperScene(sceneId) {
   } else if (sceneId === "cryptThrone") {
     state.lightArrowSkillUnlocked = true;
     state.hallIntroSeen = false;
-    startCryptLocation(COMBAT_LOCATION_NECROMANCER_HALL, NECROMANCER_HALL_FROM_BARRACKS_SPAWN);
+    if (new URLSearchParams(location.search).has("voice")) {
+      state.lang = "ru";
+      state.castleThresholdStatus = "complete";
+      state.deadBarracksStatus = "cleared";
+      startCryptLocation(COMBAT_LOCATION_DEAD_BARRACKS, { x: DEAD_BARRACKS_GATE_ZONE.x1 - 48, y: 510, dir: "right" });
+    } else {
+      startCryptLocation(COMBAT_LOCATION_NECROMANCER_HALL, NECROMANCER_HALL_FROM_BARRACKS_SPAWN);
+    }
   } else if (sceneId === "finalNecromancer") {
     state.lightArrowSkillUnlocked = true;
     startCryptLocation(COMBAT_LOCATION_NECROMANCER_HALL, { x: 430, y: 560, dir: "right" });
@@ -17500,11 +17704,14 @@ function startCryptDeveloperScene(sceneId) {
       state.castleThresholdStatus = "complete";
       state.castleThresholdDoorClosed = true;
     }
+    // Start outside the trigger so the first movement unlocks browser audio.
+    const voicePreview = sceneId === "cryptThresholdScene" && new URLSearchParams(location.search).has("voice");
     const spawn = sceneId === "cryptThresholdScene"
-      ? { x: 640, y: 515, dir: "right" }
+      ? { x: voicePreview ? CASTLE_THRESHOLD_DAGGERS.x - CASTLE_THRESHOLD_DAGGERS.radius - 32 : 640, y: 515, dir: "right" }
       : sceneId === "cryptThresholdComplete"
         ? { x: 1500, y: 515, dir: "right" }
         : CASTLE_THRESHOLD_SPAWN;
+    if (voicePreview) state.lang = "ru";
     startCryptLocation(COMBAT_LOCATION_CASTLE_THRESHOLD, spawn);
   } else {
     startCryptLocation(COMBAT_LOCATION_CRYPT_APPROACH, CRYPT_APPROACH_SPAWN);
@@ -17560,7 +17767,7 @@ function startEndingDeveloperScene() {
   pauseHomeMusic();
   pauseLevelMusic();
   tryPlayDaskwoodMusic(true);
-  startEndingSequence(corpse);
+  startEndingSequence(corpse, developerScene === "ending");
 }
 
 function startClearingTrapDeveloperScene(sceneId) {
@@ -18536,13 +18743,16 @@ function activateHomeInteraction() {
     activateHomeExit(interaction.exit);
   } else if (interaction.kind === "katarina") {
     state.homeDialogueNode = state.katarinaFarewellPending && !state.freeRoam ? "katarinaFarewell1" : "katarinaFlaky";
+    if (developerScene === "kitchenVoices" || developerScene === "farewellVoices") katarinaHome.wait = 0.8;
+    playMorningVoice(homeDialogueNodes[state.homeDialogueNode].voice);
   } else if (interaction.kind === "diceTable") {
     startDiceMinigame();
   } else if (interaction.kind === "fish") {
     takeFlakyFish();
   } else if (interaction.kind === "flaky") {
     state.homeDialogueNode = "flakyFeed";
-    playFlakyTalkSound();
+    // The clip already includes Flaky's call before Miriel answers.
+    playMorningVoice(homeDialogueNodes.flakyFeed.voice);
   } else if (interaction.kind === "flakyTouch") {
     touchFlaky();
   } else if (interaction.kind === "gardenBench") {
@@ -18565,6 +18775,9 @@ function activateHomeInteraction() {
     state.homeDialogueNode = state.magicFlaskQuestStatus === "notStarted"
       ? "strangePeasantIntro"
       : "strangePeasantReminder";
+    if (strangePeasantHome.wait === Infinity) strangePeasantHome.wait = 3;
+    if (daskwoodMusic.paused) tryPlayDaskwoodMusic(false);
+    playMorningVoice(homeDialogueNodes[state.homeDialogueNode].voice);
   } else if (interaction.kind === "torenPond") {
     state.homeDialogueNode = "torenPondIntro";
     state.torenMeeting = "met";
@@ -18572,6 +18785,8 @@ function activateHomeInteraction() {
     state.homeDialogueNode = "peasantSkeletonInspect";
   } else if (interaction.kind === "zombieGranny") {
     state.homeDialogueNode = zombieGrannyDialogueNode();
+    if (daskwoodMusic.paused) tryPlayDaskwoodMusic(false);
+    playMorningVoice(homeDialogueNodes[state.homeDialogueNode].voice);
   } else if (interaction.kind === "magicFlaskBottle") {
     collectMagicFlaskBottle();
   }
@@ -19660,6 +19875,7 @@ function applyAudioVolumes() {
   castleMusic.volume = state.musicVolume * (state.paused ? 0.38 : 1);
   finalBossMusic.volume = state.musicVolume * (state.paused ? 0.38 : 1);
   introVoiceSound.volume = state.sfxVolume;
+  morningVoice.volume = state.sfxVolume;
   doorKnockSound.volume = state.sfxVolume * DOOR_KNOCK_VOLUME;
   for (const [sound, multiplier] of activeSfx) sound.volume = clamp(state.sfxVolume * multiplier, 0, 1);
   flakyPoolSound.volume = clamp(homePoolAmbienceTarget() * (state.paused ? 0.38 : 1), 0, 1);
@@ -19672,6 +19888,17 @@ function applyAudioVolumes() {
 
 function updateHomeAmbience(dt) {
   const pauseMultiplier = state.paused ? 0.38 : 1;
+  const inBarn = state.screen === "game" && isDaskwoodBarnCombat();
+  const inThreshold = state.screen === "game" && isCastleThresholdCombat();
+  const inHall = state.screen === "game" && isNecromancerHallCombat();
+  if (inHall || inThreshold || inBarn || (state.screen === "home" && (state.homeLocation === "daskwood" || state.homeLocation === "daskwoodHouse"))) {
+    // Keep music low while the player reads or considers a reply between clips.
+    const music = inHall ? finalBossMusic : inThreshold ? castleMusic : daskwoodMusic;
+    const inDialogue = state.screen === "home" ? !!homeDialogueNodes[state.homeDialogueNode]?.voice
+      : isVoicedCombatCinematic();
+    const target = state.musicVolume * (inDialogue ? 0.22 : pauseMultiplier);
+    music.volume = moveToward(music.volume, target, (inDialogue ? 6 : 1.25) * dt);
+  }
   updateLoopingAmbience(flakyPoolSound, homePoolAmbienceTarget() * pauseMultiplier, dt);
   updateLoopingAmbience(fireplaceSound, homeFireplaceTarget() * pauseMultiplier, dt);
   updateLoopingAmbience(streetFountainSound, homeFountainAmbienceTarget() * pauseMultiplier, dt);
@@ -20457,6 +20684,7 @@ window.addEventListener("keydown", (event) => {
   }
 
   if (state.screen === "story") {
+    if (event.repeat) return;
     if (event.code === "Enter" || event.code === "Space") advanceStory();
     return;
   }
@@ -20481,6 +20709,7 @@ window.addEventListener("keydown", (event) => {
   }
 
   if (state.screen === "dialogue") {
+    if (event.repeat) return;
     if (event.code === "Digit1" || event.code === "Numpad1") chooseDialogue(0);
     else if (event.code === "Digit2" || event.code === "Numpad2") chooseDialogue(1);
     else if (event.code === "Digit3" || event.code === "Numpad3") chooseDialogue(2);
@@ -20490,6 +20719,7 @@ window.addEventListener("keydown", (event) => {
 
   if (state.screen === "home") {
     if (state.homeDialogueNode) {
+      if (event.repeat && homeDialogueNodes[state.homeDialogueNode]?.voice) return;
       const digit = /^(?:Digit|Numpad)(\d)$/.exec(event.code)?.[1];
       // 1-9 pick the matching line, 0 picks the tenth.
       if (digit) chooseHomeDialogue((Number(digit) + 9) % 10);
@@ -20564,7 +20794,9 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
-  if (state.combatCinematic) {
+  // The pause menu can open over a scene when the window loses focus; it takes the keys then.
+  if (state.combatCinematic && !state.paused) {
+    if (event.repeat && isVoicedCombatCinematic()) return;
     if (event.code === "Enter" || event.code === "Space") advanceCombatCinematic();
     return;
   }
