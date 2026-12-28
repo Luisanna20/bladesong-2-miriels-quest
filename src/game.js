@@ -247,6 +247,7 @@ const SKELETON_ARCHER_SPEED = 46;
 const SKELETON_ARCHER_MIN_RANGE = 270;
 const SKELETON_ARCHER_MAX_RANGE = 430;
 const SKELETON_ARCHER_SHOT_COOLDOWN = 2.8;
+const SKELETON_ARCHER_DRAW_TIME = 1;
 const SKELETON_ARROW_SPEED = 430;
 const SKELETON_FORMATION_SHIELD_OFFSET = 100;
 const SKELETON_FORMATION_ARCHER_OFFSET = 100;
@@ -330,6 +331,8 @@ const WEB_TRAP_RADIUS = 52;
 const TREE_SCALE = 0.34;
 const TREE_X = 76;
 const TREE_Y = 452;
+const TREE_BURN_SECONDS = 2.5;
+const TREE_EMBER_PAUSE = 0.9;
 const TREE_HITBOX = { x1: 0, y1: 395, x2: 220, y2: 525 };
 const EXIT_BLOCKERS = [
   { id: "west", x: TREE_X, y: TREE_Y, angle: 0, scale: TREE_SCALE, hitbox: TREE_HITBOX },
@@ -680,7 +683,7 @@ const state = {
   cryptBrazierLit: [false, false, false],
   cryptBrazierProgress: 0,
   cryptBrazierFailureTime: 0,
-  cryptBrazierVisited: false,
+  cryptBrazierThoughtHeard: false,
   cryptAmbushStatus: "locked",
   cryptRustyKeyCollected: false,
   cryptClueFound: false,
@@ -769,6 +772,7 @@ const ENDING_GARDEN_CAMERA = { x: HOME_MAP_W - VIEW_W, y: 0 };
 const ENDING_CREDITS_SPEED = 52;
 const ENDING_CREDITS_FINISH_OFFSET = 1500;
 const endingRuntime = {
+  creditsPreroll: 0,
   waitingForVoicePreview: false,
   laughterStartedAt: null,
   corpse: null,
@@ -825,7 +829,7 @@ const SAVE_PROGRESS_KEYS = [
   "headmanNoteY",
   "cryptBrazierLit",
   "cryptBrazierProgress",
-  "cryptBrazierVisited",
+  "cryptBrazierThoughtHeard",
   "cryptAmbushStatus",
   "cryptRustyKeyCollected",
   "cryptClueFound",
@@ -1891,6 +1895,14 @@ const gardenButterflies = window.createGardenButterflies({
 const streetBirds = window.createStreetBirds({
   seed: (Date.now() ^ 0x53545242) >>> 0,
 });
+// Row order in street-birds-v2: sparrow, white dove, swallow.
+const birdCalls = [
+  { gain: 0.27, clips: [new Audio("./assets/audio/street-birds/sparrow0.ogg"), new Audio("./assets/audio/street-birds/sparrow1.ogg")] },
+  { gain: 0.43, clips: [new Audio("./assets/audio/street-birds/dove0.ogg"), new Audio("./assets/audio/street-birds/dove1.ogg")] },
+  { gain: 0.22, clips: [new Audio("./assets/audio/street-birds/swallow0.ogg")] },
+];
+let streetBirdVoice = null;
+let nextPreviewBird = 0;
 const gardenFlakySwimmer = window.createGardenFlakySwimmer();
 const volleyHits = [
   new Audio("./assets/audio/flaky-volley/palm.ogg"),
@@ -2006,6 +2018,7 @@ const levelState = {
   trapApproachPending: false,
   treeSpawned: false,
   treeHp: 3,
+  treeBurnLeft: 0,
   phase: 0,
   waveSpawningActive: false,
   bossSpawned: false,
@@ -2026,10 +2039,17 @@ titleMusic.volume = state.musicVolume;
 const levelMusic = new Audio("./assets/audio/forest-ambush.mp3");
 levelMusic.loop = true;
 levelMusic.volume = state.musicVolume * FOREST_BATTLE_MUSIC_VOLUME;
-const daskwoodMusic = new Audio("./assets/audio/twilight-pixel-grove.mp3");
-daskwoodMusic.preload = "auto";
-daskwoodMusic.loop = true;
-daskwoodMusic.volume = state.musicVolume;
+const forestMusic = new Audio("./assets/audio/twilight-pixel-grove.mp3");
+const outskirtsMusic = new Audio("./assets/audio/at-the-old-gate.ogg");
+const villageMusic = new Audio("./assets/audio/empty-windows.ogg");
+const explorationTracks = [forestMusic, outskirtsMusic, villageMusic];
+for (const track of explorationTracks) {
+  track.loop = true;
+  track.volume = state.musicVolume;
+}
+let daskwoodMusic = forestMusic;
+let outgoingExplorationMusic = null;
+let explorationFade = 1;
 const cryptMusic = new Audio("./assets/audio/where-the-pillars-sleep.mp3");
 cryptMusic.preload = "auto";
 cryptMusic.loop = true;
@@ -2042,6 +2062,9 @@ const finalBossMusic = new Audio("./assets/audio/crown-of-obsidian.mp3");
 finalBossMusic.preload = "auto";
 finalBossMusic.loop = true;
 finalBossMusic.volume = state.musicVolume;
+const creditsMusic = new Audio("./assets/audio/homeward.mp3");
+creditsMusic.preload = "auto";
+creditsMusic.volume = state.musicVolume;
 const homeMusicTracks = [
   new Audio("./assets/audio/home-music-01.mp3"),
   new Audio("./assets/audio/home-music-02.mp3"),
@@ -2057,6 +2080,8 @@ for (const track of homeMusicTracks) {
 const guardGreetingSound = new Audio("./assets/audio/guard-greeting-en.mp3");
 guardGreetingSound.preload = "auto";
 const morningVoice = new Audio();
+const brazierThoughtSrc = "./assets/audio/crypt-en/strange-place.mp3";
+let brazierThoughtTime = 0;
 morningVoice.preload = "none";
 const introVoiceSound = new Audio("./assets/audio/intro-annuminas-en.ogg");
 introVoiceSound.preload = "auto";
@@ -2097,6 +2122,16 @@ const doorKnockSound = new Audio("./assets/audio/door-knock.mp3");
 doorKnockSound.preload = "auto";
 doorKnockSound.loop = true;
 doorKnockSound.volume = state.sfxVolume * DOOR_KNOCK_VOLUME;
+// Each short clip contains the latch releasing and the wood settling behind the visitor.
+const homeDoors = [
+  { from: "hall", to: "bathroom", clip: new Audio("./assets/audio/doors/bathroom.ogg") },
+  { from: "bathroom", to: "privy", clip: new Audio("./assets/audio/doors/privy.ogg") },
+  { from: "kitchen", to: "garden", clip: new Audio("./assets/audio/doors/garden.ogg") },
+  { from: "hall", to: "street", clip: new Audio("./assets/audio/doors/front.ogg") },
+];
+let lastDoorSound = null;
+const lockedGateSound = new Audio("./assets/audio/doors/iron-gate.mp3");
+let gateRattle = null;
 // Small Group Laughter by mrmunk, CC0, trimmed and faded.
 // https://freesound.org/people/mrmunk/sounds/337795/
 const gardenLaughter = new Audio("./assets/audio/garden-laughter.mp3");
@@ -2120,6 +2155,30 @@ const streetFountainSound = new Audio(flowingWaterTrack);
 streetFountainSound.preload = "auto";
 streetFountainSound.loop = true;
 streetFountainSound.volume = 0;
+const woodlandSound = new Audio("./assets/audio/ambience/woodland.ogg");
+const gardenBirdSound = new Audio("./assets/audio/ambience/garden.ogg");
+for (const sound of [woodlandSound, gardenBirdSound]) {
+  sound.loop = true;
+  sound.volume = 0;
+}
+const owlCalls = [
+  new Audio("./assets/audio/ambience/owl-1.ogg"),
+  new Audio("./assets/audio/ambience/owl-2.ogg"),
+];
+const nightBird = { delay: null, next: 0, voice: null };
+const houseCreaks = {
+  shutter: new Audio("./assets/audio/ambience/creak-shutter.mp3"),
+  board: new Audio("./assets/audio/ambience/creak-board.mp3"),
+  beam: new Audio("./assets/audio/ambience/creak-beam.mp3"),
+};
+const creakRooms = {
+  outskirts: { sounds: ["shutter", "beam"], gain: 0.39 },
+  village: { sounds: ["shutter", "beam", "board"], gain: 0.52 },
+  cottage: { sounds: ["board", "shutter"], gain: 0.68 },
+  barn: { sounds: ["beam", "board"], gain: 0.68 },
+  council: { sounds: ["board", "beam"], gain: 0.61 },
+};
+const houseCreak = { room: null, delay: 0, last: null, voice: null };
 const metalBlockSound = new Audio("./assets/audio/arrow-metal-block.mp3");
 metalBlockSound.preload = "auto";
 const impactBanks = {
@@ -2231,7 +2290,7 @@ for (const sound of [
   ...magicShieldSounds,
 ]) sound.preload = "none";
 
-for (const track of [levelMusic, daskwoodMusic, cryptMusic, castleMusic, finalBossMusic, ...homeMusicTracks]) {
+for (const track of [levelMusic, ...explorationTracks, cryptMusic, castleMusic, finalBossMusic, ...homeMusicTracks]) {
   track.preload = "none";
 }
 
@@ -2493,7 +2552,7 @@ homeImages.hallArmchair.src = "./assets/locations/overlays/hall-armchair.webp";
 homeImages.kitchenTable.src = "./assets/locations/overlays/kitchen-table.webp";
 homeImages.streetLanternUpper.src = "./assets/locations/overlays/street-lantern-upper.webp";
 homeImages.streetLanternLower.src = "./assets/locations/overlays/street-lantern-lower.webp";
-homeImages.streetBirds.src = "./assets/characters/ambient/street-birds-v1.webp?v=20260910-1";
+homeImages.streetBirds.src = "./assets/characters/ambient/street-birds-v2.webp";
 homeImages.streetForeground.src = "./assets/locations/overlays/street-foreground-v1.webp";
 homeImages.streetGuardPost.src = "./assets/characters/city-npcs/arnor-guard-idle-v5.webp?v=20261124-1";
 homeImages.gardenPoolWater[0].src = "./assets/locations/overlays/garden-pool-water-anim-v1-frame-0.webp";
@@ -2847,6 +2906,12 @@ if (developerScene === "morningVoices") {
     state.endingTimer = 0;
     state.endingFade = 0;
   }, 0);
+} else if (developerScene === "endingCredits") {
+  pauseTitleMusic();
+  state.lang = "ru";
+  state.screen = "ending";
+  state.gameCompleted = true;
+  state.endingStage = "creditsPreview";
 } else if (developerScene === "endingChoice") {
   setTimeout(() => {
     state.lang = "ru";
@@ -2926,6 +2991,26 @@ if (developerScene === "morningVoices") {
     state.lang = "ru";
     startHomeMode("daskwoodHouse", { x: 1010, y: 670, dir: "up" });
   });
+} else if (developerScene === "daskwoodScore") {
+  setTimeout(() => showScorePreview(1), 0);
+} else if (developerScene === "natureSounds") {
+  setTimeout(() => showNaturePreview(1), 0);
+} else if (developerScene === "homeDoors") {
+  setTimeout(() => {
+    state.lang = "ru";
+    state.gameCompleted = state.freeRoam = true;
+    state.flakyQuestStatus = "complete";
+    state.doorQuestStatus = "armed";
+    startHomeMode("hall", { x: 1455, y: 626, dir: "right" });
+  }, 0);
+} else if (developerScene === "streetBirds") {
+  setTimeout(() => {
+    state.lang = "ru";
+    state.homeMirielOutfit = "combat";
+    state.flakyQuestStatus = "complete";
+    state.doorQuestStatus = "armed";
+    startHomeMode("street", { x: 790, y: 690, dir: "left" });
+  }, 0);
 } else if (developerScene === "streetCanal") {
   setTimeout(() => {
     state.homeMirielOutfit = "combat";
@@ -3375,7 +3460,11 @@ function updateHome(dt, idleDt = dt) {
     gardenFlakySwimmer.update(dt);
   }
   if (state.homeLocation === "street") {
-    streetBirds.update(dt);
+    streetBirds.update(dt, developerScene !== "streetBirds");
+    if (developerScene === "streetBirds" && !streetBirds.flights.length && imageReady(homeImages.streetBirds)) {
+      previewStreetBird(nextPreviewBird, false);
+    }
+    updateStreetBirdCall();
   }
   if (homeSunlight) {
     const sunActors = state.homeLocation === "kitchen" ? [player, katarinaHome] : [player];
@@ -4026,6 +4115,7 @@ function openFrontDoor() {
   state.doorQuestStatus = "entering";
   resetGrimgoldHome();
   stopDoorKnockLoop();
+  playHomeDoor("street", "hall");
 }
 
 function updateGrimgoldHome(dt) {
@@ -4048,6 +4138,7 @@ function updateGrimgoldHome(dt) {
     const reached = moveGrimgoldToward(homeQuestPoints.grimgold.startX, homeQuestPoints.grimgold.startY, dt);
     if (reached) {
       state.doorQuestStatus = "travelPrep";
+      playHomeDoor("hall", "street");
       resetGrimgoldHome();
       showHomeMessage("homeQuestStartedTravel", 3.0);
       autosaveGame("grimgold_request_accepted");
@@ -5921,7 +6012,8 @@ function activeAmbushShield(preferredId = null) {
     && enemy.kind === "skeletonShield"
     && enemy.state !== "dying"
   ));
-  if (preferred) return preferred;
+  // A paired archer does not cross the room to hide behind somebody else's shield.
+  if (preferred || preferredId !== null) return preferred || null;
   return zombies.find((enemy) => enemy.kind === "skeletonShield" && enemy.state !== "dying") || null;
 }
 
@@ -5932,6 +6024,23 @@ function moveEnemyTowardPoint(enemy, targetX, targetY, speed, dt) {
   if (distance <= 7) return distance;
   moveZombie(enemy, dx / distance * speed * dt, dy / distance * speed * dt);
   return distance;
+}
+
+function startSkeletonShieldAttack(shield) {
+  const dx = player.x - shield.x;
+  const dy = player.y - shield.y;
+  const distance = Math.hypot(dx, dy) || 1;
+  if (distance > SKELETON_SHIELD_MELEE_RANGE || shield.attackCooldown > 0) return false;
+  shield.guardDirX = shield.dirX = dx / distance;
+  shield.guardDirY = shield.dirY = dy / distance;
+  setZombieDirection(shield, shield.dirX, shield.dirY);
+  shield.state = "shieldAttackWindup";
+  shield.stateTime = 0;
+  shield.actionTime = SKELETON_SHIELD_ATTACK_WINDUP;
+  shield.actionTriggered = false;
+  shield.attackCooldown = 1.35;
+  playRandomSfx(greatswordWhooshSounds, 0.46);
+  return true;
 }
 
 function updateSkeletonShield(shield, dt) {
@@ -5950,28 +6059,6 @@ function updateSkeletonShield(shield, dt) {
     shield.attackCooldown = Math.max(shield.attackCooldown, 0.85);
   }
 
-  const protectedArcher = activeAmbushArcher(shield.linkedArcherId);
-  if (protectedArcher) {
-    shield.assaultMode = false;
-    const dx = player.x - protectedArcher.x;
-    const dy = player.y - protectedArcher.y;
-    const distance = Math.hypot(dx, dy) || 1;
-    const nx = dx / distance;
-    const ny = dy / distance;
-    shield.guardDirX = nx;
-    shield.guardDirY = ny;
-    shield.dirX = nx;
-    shield.dirY = ny;
-    setZombieDirection(shield, nx, ny);
-    const desiredX = protectedArcher.x + nx * SKELETON_FORMATION_SHIELD_OFFSET;
-    const desiredY = protectedArcher.y + ny * SKELETON_FORMATION_SHIELD_OFFSET;
-    const formationDistance = moveEnemyTowardPoint(shield, desiredX, desiredY, SKELETON_FORMATION_MOVE_SPEED, dt);
-    shield.state = formationDistance > 16 ? "walk" : "guard";
-    shield.blockFlash = Math.max(shield.blockFlash || 0, 0.055);
-    return;
-  }
-
-  shield.assaultMode = true;
   if (shield.state === "shieldAttackWindup") {
     shield.actionTime = Math.max(0, shield.actionTime - dt);
     if (!shield.actionTriggered && shield.actionTime <= 0.22) {
@@ -5999,6 +6086,30 @@ function updateSkeletonShield(shield, dt) {
     return;
   }
 
+  const protectedArcher = activeAmbushArcher(shield.linkedArcherId);
+  if (protectedArcher) {
+    shield.assaultMode = false;
+    // The guard holds its post, but nobody gets to stand next to it for free.
+    if (startSkeletonShieldAttack(shield)) return;
+    const dx = player.x - protectedArcher.x;
+    const dy = player.y - protectedArcher.y;
+    const distance = Math.hypot(dx, dy) || 1;
+    const nx = dx / distance;
+    const ny = dy / distance;
+    shield.guardDirX = nx;
+    shield.guardDirY = ny;
+    shield.dirX = nx;
+    shield.dirY = ny;
+    setZombieDirection(shield, nx, ny);
+    const desiredX = protectedArcher.x + nx * SKELETON_FORMATION_SHIELD_OFFSET;
+    const desiredY = protectedArcher.y + ny * SKELETON_FORMATION_SHIELD_OFFSET;
+    const formationDistance = moveEnemyTowardPoint(shield, desiredX, desiredY, SKELETON_FORMATION_MOVE_SPEED, dt);
+    shield.state = formationDistance > 16 ? "walk" : "guard";
+    shield.blockFlash = Math.max(shield.blockFlash || 0, 0.055);
+    return;
+  }
+
+  shield.assaultMode = true;
   const dx = player.x - shield.x;
   const dy = player.y - shield.y;
   const distance = Math.hypot(dx, dy) || 1;
@@ -6009,15 +6120,7 @@ function updateSkeletonShield(shield, dt) {
   shield.dirX = nx;
   shield.dirY = ny;
   setZombieDirection(shield, nx, ny);
-  if (distance <= SKELETON_SHIELD_MELEE_RANGE && shield.attackCooldown <= 0) {
-    shield.state = "shieldAttackWindup";
-    shield.stateTime = 0;
-    shield.actionTime = SKELETON_SHIELD_ATTACK_WINDUP;
-    shield.actionTriggered = false;
-    shield.attackCooldown = 1.35;
-    playRandomSfx(greatswordWhooshSounds, 0.46);
-    return;
-  }
+  if (startSkeletonShieldAttack(shield)) return;
   shield.state = "walk";
   const assaultShields = zombies.filter((enemy) => (
     enemy.kind === "skeletonShield"
@@ -6078,13 +6181,16 @@ function updateSkeletonArcher(archer, dt) {
     return;
   }
 
-  if (distance < SKELETON_ARCHER_MIN_RANGE) {
-    archer.state = "walk";
-    moveZombie(archer, -nx * archer.walkSpeed * dt, -ny * archer.walkSpeed * dt);
+  // Without its shield a paired archer stands and shoots, stepping back only between shots.
+  const paired = archer.linkedShieldId !== null;
+  const drawing = paired && archer.shotCooldown <= SKELETON_ARCHER_DRAW_TIME;
+  if (distance < SKELETON_ARCHER_MIN_RANGE && !drawing) {
+    const moved = moveZombie(archer, -nx * archer.walkSpeed * dt, -ny * archer.walkSpeed * dt);
+    archer.state = moved || !paired ? "walk" : "attack";
     return;
   }
 
-  if (distance > SKELETON_ARCHER_MAX_RANGE) {
+  if (distance > SKELETON_ARCHER_MAX_RANGE && !paired) {
     archer.state = "walk";
     moveZombie(archer, nx * archer.walkSpeed * dt, ny * archer.walkSpeed * dt);
     return;
@@ -6517,6 +6623,17 @@ function impactClearingBossSlam(boss) {
 }
 
 function updateBossZombie(boss, dt) {
+  if (boss.entryLeft > 0) {
+    boss.entryLeft = Math.max(0, boss.entryLeft - dt);
+    boss.state = "walk";
+    boss.dirX = 1;
+    boss.dirY = 0;
+    setZombieDirection(boss, 1, 0);
+    const x = boss.x;
+    moveZombie(boss, boss.walkSpeed * dt, 0);
+    boss.walkDistance += boss.x - x;
+    return;
+  }
   if (boss.state === "bossExhausted") {
     boss.actionTime = Math.max(0, boss.actionTime - dt);
     if (boss.actionTime <= 0) {
@@ -7532,6 +7649,7 @@ function damagePlayerFromEnemy(amount, invulnerabilityTime, effectKind = "physic
 
 function startPlayerDeath() {
   if (playerDeath.active || state.screen !== "game") return;
+  stopBrazierThought();
   feel("death");
   achievements.unlock("fallen");
   player.hp = 0;
@@ -7620,6 +7738,14 @@ function updateLevel(dt) {
     }
   }
 
+  if (levelState.treeBurnLeft > 0) {
+    const before = levelState.treeBurnLeft;
+    levelState.treeBurnLeft = Math.max(0, before - dt);
+    if (before > TREE_EMBER_PAUSE && levelState.treeBurnLeft <= TREE_EMBER_PAUSE) {
+      showLevelMessage(t("pathOpen"), 2);
+    }
+    return;
+  }
   if (levelState.phase === 3 && !levelState.bossSpawned && activeNonBossEnemyCount() === 0) {
     spawnBossFromLeftExit();
   }
@@ -7835,7 +7961,10 @@ function spawnWave({ normalZombies = 0, shieldFatZombies = 0, maxFatZombies = MA
 function spawnBossFromLeftExit() {
   levelState.bossSpawned = true;
   showLevelMessage(t("bossIncoming"), 2.3);
-  zombies.push(createBossZombie(92, 452));
+  const boss = createBossZombie(24, TREE_Y);
+  setZombieDirection(boss, 1, 0);
+  boss.entryLeft = (92 - boss.x) / boss.walkSpeed;
+  zombies.push(boss);
 }
 
 function treeCanBeHit() {
@@ -7854,7 +7983,9 @@ function damageTree() {
   if (levelState.treeHp <= 0) {
     levelState.waveSpawningActive = false;
     levelState.phase = 3;
-    showLevelMessage(t("pathOpen"), 2.0);
+    levelState.treeBurnLeft = TREE_BURN_SECONDS + TREE_EMBER_PAUSE;
+    showLevelMessage(t("treeBurning"), TREE_BURN_SECONDS);
+    feel("medium");
     return;
   }
   levelState.waveSpawningActive = true;
@@ -8126,6 +8257,15 @@ const LOTANARI_STOMPS = [.94, 2.18, 4.02];
 const LOTANARI_STOMP_END = 5.6;
 
 function updateEndingSequence(dt) {
+  if (state.endingStage === "credits" && document.hidden) return;
+  if (state.endingStage === "credits" && endingRuntime.creditsPreroll > 0) {
+    // Allow the audio device to start before scrolling. Never wait on a failed load.
+    if (!creditsMusic.currentTime && !creditsMusic.error) {
+      endingRuntime.creditsPreroll -= dt;
+      return;
+    }
+    endingRuntime.creditsPreroll = 0;
+  }
   state.lotanariFreedTime += dt;
   // Hold the remains in place for Lotanari after the collapse.
   if (endingRuntime.corpse) endingRuntime.corpse.stateTime = Math.min(1, endingRuntime.corpse.stateTime + dt);
@@ -8228,7 +8368,9 @@ function updateEndingSequence(dt) {
   }
 
   if (state.endingStage === "credits") {
-    state.endingCreditsOffset += dt * ENDING_CREDITS_SPEED;
+    // Catch up after slow frames, retaining the normal clock if audio is unavailable.
+    state.endingTimer = Math.max(state.endingTimer, creditsMusic.currentTime || 0);
+    state.endingCreditsOffset = state.endingTimer * ENDING_CREDITS_SPEED;
     if (state.endingCreditsOffset >= ENDING_CREDITS_FINISH_OFFSET) showEndingChoice();
   }
 }
@@ -8259,6 +8401,10 @@ function gardenLaughReady() {
 function advanceEndingSequence() {
   if (state.screen !== "ending") return false;
   if (endingRuntime.inputCooldown > 0) return false;
+  if (state.endingStage === "creditsPreview") {
+    beginEndingCredits();
+    return true;
+  }
 
   if (state.endingStage === "hallAfterKick") {
     morningVoice.pause();
@@ -8311,6 +8457,10 @@ function advanceEndingSequence() {
 
 function beginEndingCredits() {
   state.endingStage = "credits";
+  endingRuntime.creditsPreroll = state.musicVolume > 0 ? 0.25 : 0;
+  creditsMusic.currentTime = 0;
+  creditsMusic.volume = state.musicVolume;
+  if (!document.hidden) playCreditsMusic();
   state.endingTimer = 0;
   state.endingFade = 0;
   state.endingCreditsOffset = 0;
@@ -8324,7 +8474,12 @@ function beginEndingCredits() {
   });
 }
 
+function playCreditsMusic() {
+  creditsMusic.play().catch(() => { /* Credits can still run without audio. */ });
+}
+
 function showEndingChoice() {
+  creditsMusic.pause();
   state.endingStage = "postCredits";
   achievements.unlock("finale");
   if (state.torenMeeting === "notMet") achievements.unlock("torenMissed");
@@ -8380,6 +8535,13 @@ function drawEndingSequence(time) {
     drawEndingGarden(time);
   } else if (state.endingStage === "flakyCloseup") {
     drawEndingFlakyCloseup(time);
+  } else if (state.endingStage === "creditsPreview") {
+    drawEndingCredits();
+    drawPixelText(t("endingCreditsHome"), VIEW_W / 2, 311, 36, "#f1c75f", "center");
+    const button = {type: "endingContinue", x: VIEW_W / 2 - 160, y: 370, w: 320, h: 52};
+    drawGlassPanel(button.x, button.y, button.w, button.h, 0.88);
+    drawPixelText(t("endingContinueHint"), VIEW_W / 2, 403, 18, "#c9f3a4", "center");
+    uiRects.push(button);
   } else if (state.endingStage === "credits") {
     drawEndingCredits();
   } else if (state.endingStage === "postCredits") {
@@ -9101,6 +9263,12 @@ function draw(time) {
   }
 
   if (state.screen === "game" && playerDeath.active) drawPlayerDeathOverlay();
+  if (developerScene === "daskwoodScore" && !state.paused && !state.homeDialogueNode &&
+      ((state.screen === "home" && state.homeLocation === "daskwood") || (state.screen === "game" && isDaskwoodVillageCombat()))) {
+    drawGlassPanel(420, 14, 440, 42, 0.87);
+    const hint = daskwoodMusic.paused ? "Нажми 1 или 2, чтобы включить музыку" : "1 · Окраина      2 · Заброшенное село";
+    drawPixelText(hint, VIEW_W / 2, 42, 17, "#fff0b8", "center");
+  }
 
   if (state.sceneFade > 0) {
     ctx.save();
@@ -9452,6 +9620,20 @@ function drawHome(time) {
   drawStreetGuardGreeting();
   if (developerScene === "gardenBenchTune") drawGardenBenchTuneStandingReference(time);
   drawHomeHud();
+  if (developerScene === "natureSounds" && !state.homeDialogueNode) {
+    drawGlassPanel(400, 16, 480, 40, 0.86);
+    const hint = homeMusicNeedsGesture ? "Нажми на игру, чтобы включить звук" : "1 · Сад     2 · Лес     3 · Дасквуд     4 · Сова";
+    drawPixelText(hint, VIEW_W / 2, 43, 17, "#fff0b8", "center");
+  }
+  if (developerScene === "homeDoors" && !state.homeDialogueNode) {
+    drawGlassPanel(360, 16, 560, 40, 0.86);
+    drawPixelText("1 · Ванная     2 · Уборная     3 · Сад     4 · Улица", VIEW_W / 2, 43, 17, "#fff0b8", "center");
+  }
+  if (developerScene === "streetBirds" && state.homeLocation === "street" && !state.homeDialogueNode) {
+    const hint = homeMusicNeedsGesture ? "Нажми на игру, чтобы включить звук" : "1 · Воробей     2 · Голубь     3 · Ласточка";
+    drawGlassPanel(410, 16, 460, 40, 0.86);
+    drawPixelText(hint, VIEW_W / 2, 43, 17, "#fff0b8", "center");
+  }
   if (developerScene === "gardenBenchTune") drawGardenBenchTuneHud();
   if (state.homeDialogueNode) drawHomeDialoguePanel();
 
@@ -11213,7 +11395,7 @@ function drawGame(time) {
   drawClearingShieldChargeTelegraphs(time);
   drawClearingBossGroundEffects(time);
   drawSpawnHoles();
-  drawFallenTree();
+  drawFallenTree(time);
   drawFirePartDrops(time);
   drawArrows();
   drawEntities(time);
@@ -11825,6 +12007,49 @@ function drawCryptAltarPassage(time) {
   drawQuestMarker(CRYPT_ALTAR_PASSAGE.x, CRYPT_ALTAR_PASSAGE.y - 58, time);
 }
 
+// The same soft falloff lights the recess, the paving and the coals at different scales.
+let brazierGlow;
+function drawCryptBrazierLight(x, y, time, index, scale) {
+  if (!brazierGlow) {
+    brazierGlow = document.createElement("canvas");
+    brazierGlow.width = brazierGlow.height = 256;
+    const light = brazierGlow.getContext("2d");
+    const glow = light.createRadialGradient(128, 128, 0, 128, 128, 128);
+    glow.addColorStop(0, "rgba(255,184,70,1)");
+    glow.addColorStop(.28, "rgba(255,127,31,.68)");
+    glow.addColorStop(.62, "rgba(245,88,14,.24)");
+    glow.addColorStop(1, "rgba(211,62,6,0)");
+    light.fillStyle = glow;
+    light.fillRect(0, 0, 256, 256);
+  }
+  const t = time * (2.6 + index * .27) + index * 2.37;
+  const settings = globalThis.gameFeel?.settings;
+  const calm = settings?.reduceMotion || settings?.reduceFlash;
+  const pulse = calm ? 1 : 1 + .085 * Math.sin(t) + .05 * Math.sin(t * 2.7) + .03 * Math.sin(t * 5.1);
+  ctx.save();
+  ctx.translate(x, y - 20);
+  ctx.globalCompositeOperation = "screen";
+  ctx.globalAlpha = .49 * pulse;
+  ctx.drawImage(brazierGlow, -187, -203, 374, 346);
+  ctx.globalAlpha = .31 * pulse;
+  ctx.drawImage(brazierGlow, -183, 5, 366, 201);
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = .68 * pulse;
+  ctx.drawImage(brazierGlow, -60, -26, 120, 53);
+  ctx.globalAlpha = .36 * pulse;
+  ctx.drawImage(brazierGlow, -70, -103 * scale, 140, 125 * scale);
+  if (!settings?.reduceMotion) {
+    for (let i = 0; i < 12; i++) {
+      const age = (time * (.49 + (i % 4) * .09) + i * .618 + index * .31) % 1;
+      const dx = Math.sin(i * 17 + index) * 30 + Math.sin(t + i) * age * 14;
+      ctx.globalAlpha = (1 - age) * .92;
+      ctx.fillStyle = i % 2 ? "#ff952f" : "#ffdb71";
+      ctx.fillRect(Math.round(dx), -Math.round(age * (96 + i % 5 * 12) * scale), 2, 3);
+    }
+  }
+  ctx.restore();
+}
+
 function drawCryptBraziers(time) {
   for (let index = 0; index < CRYPT_BRAZIERS.length; index += 1) {
     if (!state.cryptBrazierLit[index]) continue;
@@ -11839,6 +12064,7 @@ function drawCryptBraziers(time) {
     const flame = arenaImages.cryptBrazierFlame[frameIndex];
 
     if (flame.complete && flame.naturalWidth > 0) {
+      drawCryptBrazierLight(x, y, time, index, cryptBrazierFlameTuneScale / 1.5);
       const drawW = Math.round(62 * cryptBrazierFlameTuneScale);
       const drawH = Math.round(69 * cryptBrazierFlameTuneScale);
       ctx.save();
@@ -12088,6 +12314,9 @@ function drawCryptHud() {
     drawControlsHintPill(currentGameControlsHint(), "left");
   }
   if (state.levelMessageTime > 0) drawLevelMessage();
+  if (brazierThoughtTime > 0 && isCryptBrazierCombat()) {
+    drawHudNotice(t("cryptBrazierFirstThought"), brazierThoughtTime, VIEW_H - 151, 850, VIEW_W / 2, "#fff0d3");
+  }
   if (developerScene?.startsWith("cryptBarracksTest")) drawDeadBarracksDebugHud();
   if (developerScene === "cryptAmbush") drawCryptFormationDebugHud();
   if (developerScene?.startsWith("cryptTunnelDuel")) drawGuardianHitboxDebugHud();
@@ -13609,15 +13838,24 @@ function drawSpawnHoles() {
   }
 }
 
-function drawFallenTree() {
+function drawFallenTree(time) {
   if (!levelState.treeSpawned) return;
   for (const blocker of EXIT_BLOCKERS) {
-    const image = blocker.id === "west" && levelState.treeHp <= 0 ? arenaImages.fallenTreeBurned : arenaImages.fallenTree;
+    const west = blocker.id === "west";
+    const elapsed = TREE_BURN_SECONDS + TREE_EMBER_PAUSE - levelState.treeBurnLeft;
+    const char = west && levelState.treeHp === 0 ? clamp((elapsed - 0.3) / 1.65, 0, 1) : 0;
     const x = Math.round(blocker.x - camera.x);
     const y = Math.round(blocker.y - camera.y);
 
-    if (image.complete && image.naturalWidth > 0) {
+    if (!arenaImages.fallenTree.naturalWidth && !char) {
+      block(x - 110, y - 34, 220, 48, "#5a341c");
+      block(x - 100, y - 22, 200, 22, "#8b5a2b");
+    }
+    for (const image of [arenaImages.fallenTree, arenaImages.fallenTreeBurned]) {
+      const opacity = image === arenaImages.fallenTree ? 1 - char : char;
+      if (!opacity || !image.complete || !image.naturalWidth) continue;
       ctx.save();
+      ctx.globalAlpha = opacity;
       ctx.translate(x, y);
       ctx.rotate(blocker.angle);
       ctx.drawImage(
@@ -13628,12 +13866,59 @@ function drawFallenTree() {
         Math.round(image.height * blocker.scale)
       );
       ctx.restore();
-    } else {
-      block(x - 110, y - 34, 220, 48, "#5a341c");
-      block(x - 100, y - 22, 200, 22, "#8b5a2b");
+    }
+    if (west && levelState.treeHp < 3 && (levelState.treeHp || levelState.treeBurnLeft > 0)) {
+      drawTreeFire(x, y, time, elapsed);
     }
   }
+}
 
+// Offsets follow the rising trunk from the cut end towards the broken branches.
+const treeFlames = [[55,-32,65], [75,-37,48], [22,-24,89], [-10,-14,66],
+  [95,-42,74], [47,-29,110], [-42,-8,54], [-64,-5,76], [4,-18,108], [68,-35,123]];
+
+function drawTreeFire(x, y, time, elapsed) {
+  const hp = levelState.treeHp;
+  const count = hp === 2 ? 2 : hp === 1 ? 8 : treeFlames.length;
+  const fade = hp ? 1 : clamp((TREE_BURN_SECONDS - elapsed) / 1.45, 0, 1);
+  const settings = globalThis.gameFeel?.settings;
+  const flash = hp || settings?.reduceFlash || settings?.enabled === false ? 0 : Math.max(0, 1 - elapsed / 0.48) ** 2;
+  const intensity = hp === 2 ? 0.52 : hp === 1 ? 0.83 : fade + flash;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalCompositeOperation = "lighter";
+  const radius = 75 + 76 * intensity;
+  const cx = hp === 2 ? 62 : 24;
+  const light = ctx.createRadialGradient(cx,-46,0,cx,-46,radius);
+  light.addColorStop(0, "rgba(255,130,28,0.68)");
+  light.addColorStop(1, "rgba(240,55,0,0)");
+  ctx.globalAlpha = Math.min(1, intensity);
+  ctx.fillStyle = light;
+  ctx.fillRect(cx-radius, -46-radius, radius*2, radius*2);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = fade;
+  for (let i = 0; i < count && fade > 0; i++) {
+    const [fx, fy, size] = treeFlames[i];
+    const tick = Math.floor(time * (7 + i * 0.4) + i * 3);
+    const flame = arenaImages.cryptBrazierFlame[CRYPT_BRAZIER_FLAME_SEQUENCE[tick % CRYPT_BRAZIER_FLAME_SEQUENCE.length]];
+    if (!flame.naturalWidth) continue;
+    const h = Math.round(size * (1 + flash * 0.65) * fade);
+    ctx.drawImage(flame, Math.round(fx * fade - h * 0.43), fy - h, Math.round(h * 0.86), h);
+  }
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = flash * 0.9;
+  ctx.fillStyle = light;
+  ctx.fillRect(cx-radius, -46-radius, radius*2, radius*2);
+  if (!settings?.reduceMotion) {
+    for (let i = 0; i < count * 3; i++) {
+      const age = (time * (0.56 + i%5 * 0.09) + i * 0.618) % 1;
+      const [sx, sy] = treeFlames[i % count];
+      ctx.globalAlpha = (1-age) * (hp ? 1 : Math.min(1, levelState.treeBurnLeft));
+      ctx.fillStyle = i%2 ? "#ff9428" : "#ffdc76";
+      ctx.fillRect(Math.round(sx + Math.sin(time*3+i)*10 + age*21), Math.round(sy-age*(95+i%6*13)), 2, 3);
+    }
+  }
+  ctx.restore();
 }
 
 function drawFirePartDrops(time) {
@@ -15356,6 +15641,7 @@ function playRandomSfx(sources, multiplier = 1) {
 }
 
 function maybePlayMirielAttackVoice() {
+  if (brazierThoughtTime > 0) return;
   player.attackVoiceShotCount += 1;
   if (player.attackVoiceShotCount < player.nextAttackVoiceShot) return;
   playRandomSfx(mirielAttackVoiceSounds, 0.88);
@@ -15364,11 +15650,12 @@ function maybePlayMirielAttackVoice() {
 }
 
 function playMirielFireVoice() {
-  if (Math.random() < 0.5) playSfx(mirielFireVoiceSound, 0.90);
+  if (!brazierThoughtTime && Math.random() < 0.5) playSfx(mirielFireVoiceSound, 0.90);
   else playSfx(fireArrowFlightSound, 0.88);
 }
 
 function playMirielDamageVoice() {
+  if (brazierThoughtTime > 0) return;
   playRandomSfx(mirielDamageVoiceSounds, 0.86);
 }
 
@@ -15940,6 +16227,8 @@ function currentObjectiveText() {
   if (levelState.trapApproachPending && !levelState.trapTriggered) return t("objectiveCrossClearing");
   if (!clearingTrapIsArmed() && levelState.exitUnlocked) return t("objectiveGoDaskwood");
   if (levelState.bossSpawned) return t("objectiveBoss");
+  if (levelState.treeBurnLeft > TREE_EMBER_PAUSE) return t("treeBurning");
+  if (levelState.trapTriggered && levelState.treeHp === 0) return t("objectiveHoldClearing");
   if (levelState.trapTriggered) return t("objectiveFire");
   return t("objectiveStart");
 }
@@ -16937,9 +17226,11 @@ function startCombatGame() {
 }
 
 function resetLevelState() {
+  stopBrazierThought();
   levelState.trapTriggered = false;
   levelState.trapApproachPending = false;
   levelState.treeSpawned = false;
+  levelState.treeBurnLeft = 0;
   levelState.treeHp = 3;
   levelState.phase = 0;
   levelState.waveSpawningActive = false;
@@ -16972,7 +17263,7 @@ function resetCryptChapterState() {
   state.cryptBrazierLit = [false, false, false];
   state.cryptBrazierProgress = 0;
   state.cryptBrazierFailureTime = 0;
-  state.cryptBrazierVisited = false;
+  state.cryptBrazierThoughtHeard = false;
   state.cryptAmbushStatus = "locked";
   state.cryptRustyKeyCollected = false;
   state.cryptClueFound = false;
@@ -16997,6 +17288,7 @@ function resetDeadBarracksRuntime() {
 }
 
 function returnToTitle() {
+  stopBrazierThought();
   morningVoice.pause();
   bath.reset();
   resetPlayerDeathState();
@@ -17438,11 +17730,6 @@ function startCryptLocation(locationId, spawn) {
   zombies = [];
   state.levelMessage = "";
   state.levelMessageTime = 0;
-
-  if (locationId === COMBAT_LOCATION_CRYPT_BRAZIER && !state.cryptBrazierVisited) {
-    state.cryptBrazierVisited = true;
-    showLevelMessage(t("cryptBrazierFirstThought"), 3.2);
-  }
 
   if (
     locationId === COMBAT_LOCATION_CRYPT_AMBUSH
@@ -18091,7 +18378,32 @@ function createCryptAmbushEnemies() {
   return [leftShield, rightShield, upperArcher, lowerArcher];
 }
 
+function stopBrazierThought() {
+  if (!brazierThoughtTime) return;
+  brazierThoughtTime = 0;
+  morningVoice.pause();
+  voiceHeldByPause = false;
+  cryptMusic.volume = state.musicVolume;
+}
+
+function updateBrazierThought(dt) {
+  if (brazierThoughtTime > 0) {
+    // Keep the subtitle independent of puzzle notices, even with speech muted.
+    if (brazierThoughtTime <= dt) stopBrazierThought();
+    else brazierThoughtTime -= dt;
+    return;
+  }
+  if (state.cryptBrazierThoughtHeard || state.cryptAmbushStatus !== "locked"
+      || state.cryptBrazierLit.some(Boolean) || activeZombieCount() > 0) return;
+  const middle = CRYPT_BRAZIERS[1];
+  if (Math.abs(player.x - middle.x) > 165 || player.y > middle.y + 295) return;
+  state.cryptBrazierThoughtHeard = true;
+  brazierThoughtTime = 6.4;
+  playMorningVoice(brazierThoughtSrc);
+}
+
 function updateCryptEncounter(dt) {
+  if (isCryptBrazierCombat()) updateBrazierThought(dt);
   if (state.cryptBrazierFailureTime > 0) {
     state.cryptBrazierFailureTime = Math.max(0, state.cryptBrazierFailureTime - dt);
     if (state.cryptBrazierFailureTime === 0) {
@@ -18151,6 +18463,13 @@ function tryCryptExitTransition() {
     }
     if (exit.id === "hubTop") {
       if (!state.cryptRustyKeyCollected) {
+        if (state.sfxVolume && (!gateRattle || gateRattle.paused || gateRattle.currentTime >= 0.55)) {
+          if (gateRattle) {
+            gateRattle.pause();
+            activeSfx.delete(gateRattle);
+          }
+          gateRattle = playSfx(lockedGateSound, 0.68);
+        }
         showLevelMessage(t("cryptCenterDoorLocked"), 2.0);
         return false;
       }
@@ -18467,6 +18786,7 @@ function startClearingAfterMagicFlaskQuest() {
 function continueNormalDoorRoute() {
   if (state.doorQuestStatus === "armed") {
     startHomeMode("street", STREET_FROM_HOME_SPAWN);
+    playHomeDoor("hall", "street");
     return;
   }
 
@@ -18961,6 +19281,20 @@ function standFromGardenBench(bench) {
   updateHomeCamera();
 }
 
+function homeDoorBetween(from, to) {
+  return homeDoors.find(d => (d.from === from && d.to === to) || (d.to === from && d.from === to));
+}
+
+function playHomeDoor(from, to) {
+  const door = homeDoorBetween(from, to);
+  if (!door || !state.sfxVolume) return;
+  if (lastDoorSound && !lastDoorSound.paused) {
+    lastDoorSound.pause();
+    activeSfx.delete(lastDoorSound);
+  }
+  lastDoorSound = playSfx(door.clip, 0.40);
+}
+
 function activateHomeExit(exit) {
   if (state.homeLocation === "bathroom" && !bath.allowExit(exit)) return;
   if (exit.id === "frontDoor" && state.katarinaFarewellPending && !state.freeRoam) {
@@ -18974,7 +19308,11 @@ function activateHomeExit(exit) {
   if (exit.targetScreen === "combat") startCombatGame();
   else if (exit.targetScreen === "clearing") startClearingAfterMagicFlaskQuest();
   else if (exit.targetScreen === "daskwoodVillage") startDaskwoodVillageCombat(exit.spawn || DASKWOOD_VILLAGE_SPAWN, state.villageReturnTarget || "daskwood");
-  else startHomeMode(exit.target, exit.spawn);
+  else {
+    const from = state.homeLocation;
+    startHomeMode(exit.target, exit.spawn);
+    playHomeDoor(from, state.homeLocation);
+  }
 }
 
 let archeryView = null;
@@ -19870,6 +20208,17 @@ function pauseLevelMusic() {
   levelMusic.currentTime = 0;
 }
 
+function explorationMusicForLocation() {
+  if (state.screen === "home") {
+    if (state.homeLocation === "daskwoodHouse") return villageMusic;
+    if (state.homeLocation === "daskwood") return outskirtsMusic;
+  } else if (state.screen === "game") {
+    if (isDaskwoodExplorationCombat()) return villageMusic;
+    if (isCryptApproachCombat()) return outskirtsMusic;
+  }
+  return forestMusic;
+}
+
 function tryPlayDaskwoodMusic(reset = true) {
   if (state.screen === "game" && isFinalBossMusicLocation()) {
     tryPlayFinalBossMusic();
@@ -19889,7 +20238,14 @@ function tryPlayDaskwoodMusic(reset = true) {
   pauseCryptMusic();
   pauseLevelMusic();
   pauseHomeMusic();
-  daskwoodMusic.volume = state.musicVolume * (state.paused ? 0.38 : 1);
+  const next = explorationMusicForLocation();
+  if (next !== daskwoodMusic) {
+    if (outgoingExplorationMusic && outgoingExplorationMusic !== next) outgoingExplorationMusic.pause();
+    outgoingExplorationMusic = daskwoodMusic.paused ? null : daskwoodMusic;
+    explorationFade = outgoingExplorationMusic ? (next.paused ? 0 : 1 - explorationFade) : 1;
+    daskwoodMusic = next;
+  }
+  setExplorationVolume(state.musicVolume * (state.paused ? 0.38 : 1));
   if (reset) daskwoodMusic.currentTime = 0;
   const play = daskwoodMusic.play();
   if (play && typeof play.catch === "function") {
@@ -19899,9 +20255,18 @@ function tryPlayDaskwoodMusic(reset = true) {
   }
 }
 
+function setExplorationVolume(volume) {
+  daskwoodMusic.volume = volume * explorationFade;
+  if (outgoingExplorationMusic) outgoingExplorationMusic.volume = volume * (1 - explorationFade);
+}
+
 function pauseDaskwoodMusic() {
-  daskwoodMusic.pause();
-  daskwoodMusic.currentTime = 0;
+  outgoingExplorationMusic = null;
+  explorationFade = 1;
+  for (const track of explorationTracks) {
+    track.pause();
+    track.currentTime = 0;
+  }
 }
 
 function isCastleMusicLocation() {
@@ -20003,9 +20368,10 @@ function setAudioVolume(channel, value) {
 }
 
 function applyAudioVolumes() {
+  creditsMusic.volume = state.musicVolume;
   titleMusic.volume = state.musicVolume;
   levelMusic.volume = state.musicVolume * FOREST_BATTLE_MUSIC_VOLUME * (state.paused ? 0.38 : 1);
-  daskwoodMusic.volume = state.musicVolume * (state.paused ? 0.38 : 1);
+  setExplorationVolume(state.musicVolume * (state.paused ? 0.38 : 1));
   cryptMusic.volume = state.musicVolume * (state.paused ? 0.38 : 1);
   castleMusic.volume = state.musicVolume * (state.paused ? 0.38 : 1);
   finalBossMusic.volume = state.musicVolume * (state.paused ? 0.38 : 1);
@@ -20016,13 +20382,178 @@ function applyAudioVolumes() {
   flakyPoolSound.volume = clamp(homePoolAmbienceTarget() * (state.paused ? 0.38 : 1), 0, 1);
   fireplaceSound.volume = clamp(homeFireplaceTarget() * (state.paused ? 0.38 : 1), 0, 1);
   streetFountainSound.volume = clamp(homeFountainAmbienceTarget() * (state.paused ? 0.38 : 1), 0, 1);
+  woodlandSound.volume = natureVolume(woodlandSound);
+  gardenBirdSound.volume = natureVolume(gardenBirdSound);
   for (const track of homeMusicTracks) {
     track.volume = state.musicVolume * (state.paused ? 0.16 : 0.34);
   }
 }
 
+function stopStreetBirdCall() {
+  if (!streetBirdVoice) return;
+  streetBirdVoice.pause();
+  activeSfx.delete(streetBirdVoice);
+  streetBirdVoice = null;
+}
+
+function previewStreetBird(species, manual) {
+  nextPreviewBird = (species + 1) % birdCalls.length;
+  streetBirds.spawn({
+    species, x: camera.x + (manual ? 370 : -36), y: camera.y + 450,
+    endX: camera.x + VIEW_W + 24, speed: [194, 158, 223][species],
+  });
+}
+
+function updateStreetBirdCall() {
+  const bird = streetBirds.flights[0];
+  if (!bird || bird.called || !imageReady(homeImages.streetBirds)) return;
+  const x = bird.x - camera.x, y = bird.y - camera.y;
+  if (x < 72 || x > VIEW_W - 72 || y < 48 || y > VIEW_H - 48) return;
+  if (state.homeDialogueNode || streetGuardGreeting.visibleTime > 0 || document.hidden) return;
+  if (developerScene === "streetBirds" && homeMusicNeedsGesture) return;
+  bird.called = true;
+  if (!state.sfxVolume) return;
+  stopStreetBirdCall();
+  const bank = birdCalls[bird.species];
+  const index = bank.next || 0;
+  bank.next = (index + 1) % bank.clips.length;
+  const proximity = 1 - Math.min(1, Math.hypot(bird.x - player.x, bird.y - player.y) / 850);
+  streetBirdVoice = playSfx(bank.clips[index], bank.gain * (0.73 + 0.27 * proximity));
+  streetBirdVoice.playbackRate = 0.96 + Math.random() * 0.08;
+}
+
+function natureVolume(sound) {
+  // The standalone listening page already mixes its own adjustable track.
+  if (developerScene === "forestListen" || document.hidden) return 0;
+  if (developerScene === "natureSounds" && homeMusicNeedsGesture) return 0;
+  const volume = state.sfxVolume * (state.paused ? 0.38 : 1);
+  if (sound === woodlandSound) {
+    return state.screen === "home" && isForestHomeLocation()
+      ? volume * 0.45 * (state.homeDialogueNode ? 0.45 : 1) : 0;
+  }
+  if (state.screen === "home" && state.homeLocation === "garden") {
+    return volume * (state.homeDialogueNode ? 0.10 : 0.24);
+  }
+  if (state.screen === "ending" && ["gardenFadeIn","gardenDialogue","flakyCloseup"].includes(state.endingStage)) {
+    return volume * 0.09;
+  }
+  return 0;
+}
+
+function stopNightBird() {
+  if (!nightBird.voice) return;
+  nightBird.voice.pause();
+  activeSfx.delete(nightBird.voice);
+  nightBird.voice = null;
+}
+
+function updateNightBird(dt) {
+  const outdoors = (state.screen === "home" && state.homeLocation === "daskwood")
+    || (state.screen === "game" && isDaskwoodVillageCombat());
+  if (!outdoors || state.paused || document.hidden || !state.sfxVolume ||
+      state.homeDialogueNode || state.combatCinematic || playerDeath.active) {
+    if (!outdoors) nightBird.delay = null;
+    stopNightBird();
+    return;
+  }
+  if (nightBird.delay === null) nightBird.delay = 6 + Math.random() * 6;
+  nightBird.delay -= dt;
+  if (nightBird.delay > 0) return;
+  stopNightBird();
+  nightBird.voice = playSfx(owlCalls[nightBird.next], 0.48);
+  nightBird.next = (nightBird.next + 1) % owlCalls.length;
+  nightBird.delay = 24 + Math.random() * 22;
+}
+
+function showNaturePreview(number) {
+  state.lang = "ru";
+  state.flakyQuestStatus = "complete";
+  state.doorQuestStatus = "armed";
+  state.homeMirielOutfit = number === 1 ? "home" : "combat";
+  pauseTitleMusic();
+  if (number === 1) startHomeMode("garden", {x:820,y:570,dir:"down"});
+  else if (number === 2) startHomeMode("forest1", {x:530,y:535,dir:"down"});
+  else {
+    if (number === 3 || state.homeLocation !== "daskwood") startHomeMode("daskwood");
+    nightBird.delay = number === 3 ? 1.5 : 0;
+  }
+}
+
+function showScorePreview(number) {
+  state.lang = "ru";
+  prepareDaskwoodProgress();
+  state.magicFlaskQuestStatus = "started";
+  pauseTitleMusic();
+  if (number === 1) startHomeMode("daskwood", { x: 1220, y: 284, dir: "up" });
+  else startDaskwoodVillageCombat();
+}
+
+function currentCreakRoom() {
+  if (state.screen === "home") {
+    if (state.homeLocation === "daskwood") return creakRooms.outskirts;
+    if (state.homeLocation === "daskwoodHouse") return creakRooms.cottage;
+  } else if (state.screen === "game") {
+    if (isDaskwoodVillageCombat()) return creakRooms.village;
+    if (isDaskwoodBarnCombat()) return creakRooms.barn;
+    if (isDaskwoodTownHallCombat() && state.townHallBossDefeated) return creakRooms.council;
+  }
+  return null;
+}
+
+function stopHouseCreak() {
+  if (!houseCreak.voice) return;
+  houseCreak.voice.pause();
+  activeSfx.delete(houseCreak.voice);
+  houseCreak.voice = null;
+}
+
+function updateHouseCreak(dt) {
+  const room = currentCreakRoom();
+  if (room !== houseCreak.room) {
+    stopHouseCreak();
+    houseCreak.room = room;
+    houseCreak.delay = 2 + Math.random() * 3;
+  }
+  if (!room) return;
+  if (state.paused || document.hidden || !state.sfxVolume || state.homeDialogueNode ||
+      state.combatCinematic || playerDeath.active) {
+    stopHouseCreak();
+    return;
+  }
+  houseCreak.delay -= dt;
+  if (houseCreak.delay > 0) return;
+  stopHouseCreak();
+  const choices = room.sounds.filter(name => name !== houseCreak.last);
+  const name = choices[Math.floor(Math.random() * choices.length)];
+  const gain = name === "beam" ? 0.58 : name === "board" ? 0.8 : 1;
+  houseCreak.voice = playSfx(houseCreaks[name], room.gain * gain);
+  houseCreak.voice.preservesPitch = false;
+  houseCreak.voice.playbackRate = 0.91 + Math.random() * 0.16;
+  houseCreak.last = name;
+  houseCreak.delay = 13 + Math.random() * 16;
+}
+
 function updateHomeAmbience(dt) {
+  if (isCryptBrazierCombat() && state.screen === "game") {
+    const duck = brazierThoughtTime > 0 && !morningVoice.paused && state.sfxVolume > 0;
+    const target = state.musicVolume * (duck ? .22 : state.paused ? .38 : 1);
+    cryptMusic.volume = moveToward(cryptMusic.volume, target, dt * (duck ? 5 : 1.2));
+  }
+  updateHouseCreak(dt);
+  updateNightBird(dt);
+  updateLoopingAmbience(woodlandSound, natureVolume(woodlandSound), dt);
+  updateLoopingAmbience(gardenBirdSound, natureVolume(gardenBirdSound), dt);
+  if (streetBirdVoice && (state.screen !== "home" || state.homeLocation !== "street" || state.paused)) stopStreetBirdCall();
   const pauseMultiplier = state.paused ? 0.38 : 1;
+  if (outgoingExplorationMusic) {
+    explorationFade = Math.min(1, explorationFade + dt / 1.4);
+    const speaking = state.screen === "home" ? homeDialogueNodes[state.homeDialogueNode]?.voice : isVoicedCombatCinematic();
+    setExplorationVolume(state.musicVolume * (speaking ? 0.22 : pauseMultiplier));
+    if (explorationFade === 1) {
+      outgoingExplorationMusic.pause();
+      outgoingExplorationMusic = null;
+    }
+  }
   if (state.screen === "game" && state.combatLocation === COMBAT_LOCATION_CLEARING) {
     const ambush = state.combatCinematic === "trap";
     const target = state.musicVolume * FOREST_BATTLE_MUSIC_VOLUME * (ambush ? 0.22 : pauseMultiplier);
@@ -20031,13 +20562,15 @@ function updateHomeAmbience(dt) {
   const inBarn = state.screen === "game" && isDaskwoodBarnCombat();
   const inThreshold = state.screen === "game" && isCastleThresholdCombat();
   const inHall = state.screen === "game" && isNecromancerHallCombat();
-  if (inHall || inThreshold || inBarn || (state.screen === "home" && (state.homeLocation === "daskwood" || state.homeLocation === "daskwoodHouse" || state.homeLocation === "forest1"))) {
+  if (inHall || inThreshold || inBarn || (state.screen === "home" && isDaskwoodMusicLocation())) {
     // Keep music low while the player reads or considers a reply between clips.
     const music = inHall ? finalBossMusic : inThreshold ? castleMusic : daskwoodMusic;
     const inDialogue = state.screen === "home" ? !!homeDialogueNodes[state.homeDialogueNode]?.voice
       : isVoicedCombatCinematic();
     const target = state.musicVolume * (inDialogue ? 0.22 : pauseMultiplier);
-    music.volume = moveToward(music.volume, target, (inDialogue ? 6 : 1.25) * dt);
+    if (!outgoingExplorationMusic) {
+      music.volume = moveToward(music.volume, target, (inDialogue ? 6 : 1.25) * dt);
+    }
   }
   updateLoopingAmbience(flakyPoolSound, homePoolAmbienceTarget() * pauseMultiplier, dt);
   updateLoopingAmbience(fireplaceSound, homeFireplaceTarget() * pauseMultiplier, dt);
@@ -20100,7 +20633,9 @@ function updateLoopingAmbience(sound, targetVolume, dt) {
 }
 
 function stopHomeAmbience() {
-  for (const sound of [flakyPoolSound, streetFountainSound, fireplaceSound]) {
+  stopHouseCreak();
+  stopNightBird();
+  for (const sound of [flakyPoolSound, streetFountainSound, fireplaceSound, woodlandSound, gardenBirdSound]) {
     sound.pause();
     sound.currentTime = 0;
     sound.volume = 0;
@@ -20123,6 +20658,10 @@ function stopDoorKnockLoop() {
 }
 
 function resumeBlockedHomeMusic() {
+  if (developerScene && daskwoodMusic.paused && ((state.screen === "home" && isDaskwoodMusicLocation())
+      || (state.screen === "game" && isDaskwoodExplorationCombat()))) {
+    tryPlayDaskwoodMusic(false);
+  }
   if (homeMusicNeedsGesture && state.screen === "home" && !isDaskwoodMusicLocation()) {
     tryPlayHomeMusic();
   }
@@ -20754,7 +21293,7 @@ function pointInRect(x, y, rect) {
 function exitBlockerAt(x, y) {
   if (!levelState.treeSpawned) return null;
   return EXIT_BLOCKERS.find((blocker) => {
-    if (blocker.id === "west") return levelState.treeHp > 0 && pointInRect(x, y, blocker.hitbox);
+    if (blocker.id === "west") return (levelState.treeHp > 0 || levelState.treeBurnLeft > TREE_EMBER_PAUSE) && pointInRect(x, y, blocker.hitbox);
     return pointInRect(x, y, blocker.hitbox);
   }) || null;
 }
@@ -20797,6 +21336,37 @@ window.addEventListener("keydown", (event) => {
   tryPlayTitleMusic();
 
   if (handleGardenBenchTuneKey(event)) return;
+  if (developerScene === "daskwoodScore" && ["home","game"].includes(state.screen) && !state.paused && !state.homeDialogueNode &&
+      !state.combatCinematic && /^(Digit|Numpad)[12]$/.test(event.code)) {
+    event.preventDefault();
+    if (!event.repeat) showScorePreview(Number(event.code.slice(-1)));
+    return;
+  }
+  if (developerScene === "natureSounds" && state.screen === "home" && !state.paused &&
+      !state.homeDialogueNode && /^(Digit|Numpad)[1-4]$/.test(event.code)) {
+    event.preventDefault();
+    if (!event.repeat) showNaturePreview(Number(event.code.slice(-1)));
+    return;
+  }
+  if (developerScene === "homeDoors" && state.screen === "home" && !state.paused &&
+      !state.homeDialogueNode && !bath.seated && /^(Digit|Numpad)[1-4]$/.test(event.code)) {
+    event.preventDefault();
+    if (event.repeat) return;
+    const { from, to } = homeDoors[Number(event.code.slice(-1)) - 1];
+    if (state.homeLocation !== from && state.homeLocation !== to) startHomeMode(from);
+    const target = state.homeLocation === from ? to : from;
+    activateHomeExit(homeLocations[state.homeLocation].exits.find(exit => exit.target === target));
+    return;
+  }
+  if (developerScene === "streetBirds" && state.screen === "home" && state.homeLocation === "street"
+      && !state.paused && !state.homeDialogueNode && /^(Digit|Numpad)[123]$/.test(event.code)) {
+    if (!event.repeat) {
+      previewStreetBird(Number(event.code.slice(-1)) - 1, true);
+      updateStreetBirdCall();
+    }
+    event.preventDefault();
+    return;
+  }
   if (state.screen === "bathToys") {
     event.preventDefault();
     if (!event.repeat) bathToys.key(event.code);
@@ -20894,6 +21464,7 @@ window.addEventListener("keydown", (event) => {
 
     if (bath.inside(state.homeLocation) && bath.handleKey(event)) return;
     if (event.code === "KeyF") {
+      if (event.repeat && homeDoorBetween(state.homeLocation, nearestHomeInteraction()?.exit?.target)) return;
       activateHomeInteraction();
       return;
     }
@@ -20985,6 +21556,7 @@ window.addEventListener("keydown", (event) => {
   }
 
   if (event.code === "KeyF" && isCryptCombat()) {
+    if (event.repeat && isCryptHubCombat() && currentExitZone()?.id === "hubTop") return;
     activateCryptInteraction();
     return;
   }
@@ -21351,5 +21923,11 @@ function releaseControlsOnFocusLoss() {
   if (state.screen === "game" && !state.paused && !playerDeath.active) togglePause();
 }
 window.addEventListener("blur", releaseControlsOnFocusLoss);
-document.addEventListener("visibilitychange", () => { if (document.hidden) releaseControlsOnFocusLoss(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopHouseCreak();
+  if (document.hidden) releaseControlsOnFocusLoss();
+  if (state.screen !== "ending" || state.endingStage !== "credits") return;
+  if (document.hidden) creditsMusic.pause();
+  else if (!creditsMusic.ended) playCreditsMusic();
+});
 window.addEventListener("pointercancel", () => { if (state.screen === "archery") archeryView.cancel(); });

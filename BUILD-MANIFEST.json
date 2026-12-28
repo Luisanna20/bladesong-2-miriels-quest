@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "build_date": "2026-12-27",
+  "build_date": "2026-12-28",
   "developer_mode": false,
   "optimized": true,
   "files": {
@@ -10,7 +10,7 @@
     },
     "README.txt": {
       "bytes": 2365,
-      "sha256": "6f351d85b26099ab50f519cda0813f8f0f4b01f4fcb2422ebdc631bfd3f629bd"
+      "sha256": "6e3bf92c471ec394343f7a754687d467d0b7bd88cf6dd1ed60ca6cd8d5afe5f5"
     },
     "assets/arcane_knight_34/attackDown/frame-0.webp": {
       "bytes": 77296,
@@ -348,6 +348,34 @@
       "bytes": 1610,
       "sha256": "20e460a594123c2658b6de4aa742aa7754b15b2887325b2b1fd62edf5b5115d5"
     },
+    "assets/audio/ambience/creak-beam.mp3": {
+      "bytes": 143372,
+      "sha256": "50fee0e017fe04509d53cf420f534975fbcb36987973d5353e3d9847b4b7efb4"
+    },
+    "assets/audio/ambience/creak-board.mp3": {
+      "bytes": 61964,
+      "sha256": "5f2153ec43ae33986b0eecf03193e0d12af59c2629392e533e4c5bc7d6184666"
+    },
+    "assets/audio/ambience/creak-shutter.mp3": {
+      "bytes": 52988,
+      "sha256": "6e6bac922a840cab4b0d4067d8573ddddf7ac81c8b05de48a830776e99924144"
+    },
+    "assets/audio/ambience/garden.ogg": {
+      "bytes": 768632,
+      "sha256": "350fae4b917e8157f285aac24f2b0d0560f093604f225bd1c712e732f0b47408"
+    },
+    "assets/audio/ambience/owl-1.ogg": {
+      "bytes": 50625,
+      "sha256": "37d6060d4d8d5c414f2545fba77cd9b245eb59b213683835d942e29a23c99ff3"
+    },
+    "assets/audio/ambience/owl-2.ogg": {
+      "bytes": 55702,
+      "sha256": "a97ad1a8a7475c2ba30be49fb560d7050ebbd699b92db490ecea5aea9c82501d"
+    },
+    "assets/audio/ambience/woodland.ogg": {
+      "bytes": 799087,
+      "sha256": "231905c748d754e967e7615d577a78f4fd3a4d2a4c6508f459695d9b1e60efcc"
+    },
     "assets/audio/arrow-impacts/armor0.ogg": {
       "bytes": 8483,
       "sha256": "f82e0ea05c223a5283256a803bfda0da961faf641e62faa7223aade34d7e6cf2"
@@ -395,6 +423,10 @@
     "assets/audio/arrow-metal-block.mp3": {
       "bytes": 56319,
       "sha256": "3dd0e7c23b76ed830316b6f15959c21bc3b9a8ca733def1d711865f57bd08d96"
+    },
+    "assets/audio/at-the-old-gate.ogg": {
+      "bytes": 1881479,
+      "sha256": "484bfe6885e95ffa208f9cd32fba4b3ed01c42c38d61dfcda070bde2848858d1"
     },
     "assets/audio/barn-en/ask.mp3": {
       "bytes": 114572,
@@ -684,6 +716,10 @@
       "bytes": 4306876,
       "sha256": "b902c0f7af1f5d96dbb33c76245a45209bdfeb37b3ccfb5a4f87a2ebdc426b89"
     },
+    "assets/audio/crypt-en/strange-place.mp3": {
+      "bytes": 126812,
+      "sha256": "2c83ad980e0e7bac9d4b6edc6d0dffa22a72e011ad495e5d0994f3c94f125862"
+    },
     "assets/audio/dice/LICENSE-KENNEY-CASINO-AUDIO.md": {
       "bytes": 611,
       "sha256": "4596b1a209117f9c37f0a0b576ccf782df2efdf889e50629fa36ef310be1d52c"
@@ -703,6 +739,30 @@
     "assets/audio/door-knock.mp3": {
       "bytes": 56188,
       "sha256": "35911b0baaa986428c1e1e89bd36d1030b18223ef740535217f3f542dd22f1a5"
+    },
+    "assets/audio/doors/bathroom.ogg": {
+      "bytes": 10303,
+      "sha256": "9be20b9b87f11f8447c39c1a508111aa5dfbc3754c28435cd72e0432f4fa27b1"
+    },
+    "assets/audio/doors/front.ogg": {
+      "bytes": 11062,
+      "sha256": "8573ec839110e9ee43c89e26a9f67896b295f6c1c1d7d8e40a3bd648aa0448ee"
+    },
+    "assets/audio/doors/garden.ogg": {
+      "bytes": 10472,
+      "sha256": "44ddb766eeefa2ab472086c09bae1a3f81ab051a6987b8c0009210b1cdea5b9c"
+    },
+    "assets/audio/doors/iron-gate.mp3": {
+      "bytes": 34364,
+      "sha256": "4d6d9531238ed84d5357f6b716fc0db3ba82590bd5e9dacf7f394f23756928fa"
+    },
+    "assets/audio/doors/privy.ogg": {
+      "bytes": 9655,
+      "sha256": "549834d219c8230f89df3989e8efab590252e3a53e9a6e3ac53da0d0e3453650"
+    },
+    "assets/audio/empty-windows.ogg": {
+      "bytes": 3865128,
+      "sha256": "0379b54b3f5b4b5a65c03c7860a0d6196d943ae918f65fad5646eed44e9420e8"
     },
     "assets/audio/ending-garden-en/fish.mp3": {
       "bytes": 35948,
@@ -1064,6 +1124,10 @@
       "bytes": 2387741,
       "sha256": "33d372d038335027e56d94daa8ed9da7fd769017c9f7258de05372a98643877a"
     },
+    "assets/audio/homeward.mp3": {
+      "bytes": 653032,
+      "sha256": "b3073ba0d973d25eada2c7452d1484a00128acb5c7b158494f086c0a6036f45a"
+    },
     "assets/audio/intro-annuminas-en.ogg": {
       "bytes": 157779,
       "sha256": "c35da3023efd5ae69e2bb5d062a6ec066d363ca369c9885ebea00613766c230d"
@@ -1215,6 +1279,26 @@
     "assets/audio/pitchfork/WEAPSwrd_WoodwWhoosh_HoveAud_SwordCombat_06.ogg": {
       "bytes": 17772,
       "sha256": "d4c48266fe846613f9cb75acff24ad6d4601a499a951648a560135b53a73bbb9"
+    },
+    "assets/audio/street-birds/dove0.ogg": {
+      "bytes": 14203,
+      "sha256": "f241b781215cf5e189f3b46bc56407a8bc9afe0637f1d7c2f533f84754ccca0b"
+    },
+    "assets/audio/street-birds/dove1.ogg": {
+      "bytes": 14430,
+      "sha256": "868ef4b014b4528769636f7242a05b275d96180f31c61b8c797fd481d9643384"
+    },
+    "assets/audio/street-birds/sparrow0.ogg": {
+      "bytes": 10469,
+      "sha256": "28fe56076016cb4898db7bd41a7418c78c6b8119c69cedb326a7eac5b303dcf2"
+    },
+    "assets/audio/street-birds/sparrow1.ogg": {
+      "bytes": 10447,
+      "sha256": "c6255214ff6cb265fa93684663dce4e6f99eb41d905ed03b89c5f7480f0849fb"
+    },
+    "assets/audio/street-birds/swallow0.ogg": {
+      "bytes": 17403,
+      "sha256": "21ac58efb7b1cca58a0341f09fb8eec10500b9ffba3d05ea30dd5ceccda02589"
     },
     "assets/audio/threshold-en/ashes.mp3": {
       "bytes": 146780,
@@ -1568,9 +1652,9 @@
       "bytes": 230884,
       "sha256": "4b20b2c63d6a5567a6b05556cc50de20969ce3ea651ca1871253ae02648ce401"
     },
-    "assets/characters/ambient/street-birds-v1.webp": {
-      "bytes": 220288,
-      "sha256": "dd46b461d7732553c2e90229dd1eca135614316bf3e1db7e19c945539f85bb12"
+    "assets/characters/ambient/street-birds-v2.webp": {
+      "bytes": 101434,
+      "sha256": "b0e920f945a4d63201fb8f6aceb8069cfc8db36d362964ffbf7c9412b6331fd0"
     },
     "assets/characters/city-npcs/arnor-guard-idle-v5.webp": {
       "bytes": 64740,
@@ -5106,7 +5190,7 @@
     },
     "index.html": {
       "bytes": 3346,
-      "sha256": "0f21e31d80aa800038e96c631edc3043ff8625f9f2fd421507610071481b76c1"
+      "sha256": "9e17b7ace8c41bd37a947194c3b6a0a977e549fb1c68c05274903404d91cc845"
     },
     "src/achievementList.js": {
       "bytes": 11116,
@@ -5185,8 +5269,8 @@
       "sha256": "5ad0f416664fd72cf74b7fe233ab4bf3948dbc631272453ca016a0d1fed3e7b3"
     },
     "src/game.js": {
-      "bytes": 763030,
-      "sha256": "014ec661ab9e71bbe244e87647bec0f7c5023cab27395095456060a0952dec1a"
+      "bytes": 788351,
+      "sha256": "7d84fda7de71648b06058b6ee9217ae563583e1cdecf068565ec72fd2dd8afdc"
     },
     "src/gameFeel.js": {
       "bytes": 4859,
@@ -5229,8 +5313,8 @@
       "sha256": "4026f49231626d385cf9334a2c744347db58a4c21e2c5039a795178241f75c99"
     },
     "src/i18n.js": {
-      "bytes": 168194,
-      "sha256": "69e3e6c556369f350c96ecc13780126a54ed7380001e9dc959858a16f6ef8872"
+      "bytes": 168599,
+      "sha256": "3db5b207c8370eaaf4456e1ae4abb62ed102fce13155d6bb2026414fba04db97"
     },
     "src/katarinaHome34Meta.js": {
       "bytes": 4267,
@@ -5281,8 +5365,8 @@
       "sha256": "c2a360caed2c956a4a774448bc3733012aa4fa6b48dd9548e09e33c1725804d9"
     },
     "src/streetBirds.js": {
-      "bytes": 4539,
-      "sha256": "356eebb975d5d2b687ab6d7042ea04cf6a3d59f016cd60e1e0de4094e43b4be0"
+      "bytes": 5823,
+      "sha256": "83f4b3ef8c18bfd1e15aa96e37461fcb7bbdfe47d5329201caf74bfcee072fcd"
     },
     "src/streetRiver.js": {
       "bytes": 1343,

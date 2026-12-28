@@ -8,7 +8,15 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 ## Update History
 
-### Latest Update — Footsteps and Combat Sounds
+### Latest Update — Living Places & Smarter Crypt Guards
+
+- **Sounds of the World:** birdsong in the garden and the forest, owls and creaking wood in Daskwood, calls from the birds over Annuminas, wooden doors around the house, and a locked iron gate that rattles in the crypt.
+- **New Music:** separate themes for the Daskwood outskirts and the village, and a song for the credits.
+- **Annuminas Birds:** redrawn flight with smoother wingbeats and glides.
+- **Crypt Guards:** shield skeletons now strike anyone who comes too close and stay beside the archer they protect. Archers hold their ground and keep shooting when their shield is stunned.
+- **Small Touches:** Miriel wonders aloud at the unlit braziers, and the fallen tree in the clearing burns down in front of you instead of vanishing.
+
+### Previous Update — Footsteps and Combat Sounds
 
 - Miriel's footsteps change as she crosses wooden floors, rugs, stone and grass. Listen for the softer steps when she walks onto the rug by the fireplace.
 - Arrows now sound different when they strike bone, bounce off a shield or hit a knight's armor. Each material has several variations. The effects slider controls both footsteps and impacts.
