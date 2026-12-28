@@ -8,7 +8,14 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 ## Update History
 
-### Latest Update — Living Places & Smarter Crypt Guards
+### Latest Update — The Commander Strikes the Ground
+
+- **New Attack Effects:** the zombie commander in the clearing now has a burning warning ring, glowing cracks, flying dust, and a fiery sword arc. They lie on the ground at the same angle as the clearing, and his hits land exactly where the marks are drawn.
+- **Fallen Enemies:** bodies rest on the ground with a shadow that follows their shape instead of seeming to float.
+- **Miriel's Bowstring:** her bow has its string back while she walks, waits, draws, and shoots.
+- **Cleaner Sprites:** removed leftover purple edges from the pitchfork zombie and the common zombie.
+
+### Previous Update — Living Places & Smarter Crypt Guards
 
 - **Sounds of the World:** birdsong in the garden and the forest, owls and creaking wood in Daskwood, calls from the birds over Annuminas, wooden doors around the house, and a locked iron gate that rattles in the crypt.
 - **New Music:** separate themes for the Daskwood outskirts and the village, and a song for the credits.

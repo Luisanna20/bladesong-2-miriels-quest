@@ -195,6 +195,8 @@ const BOSS_CLEAVE_LUNGE_SPEED = 480;
 const BOSS_CLEAVE_COOLDOWN = 2.4;
 const BOSS_SLAM_TRIGGER_RANGE = 170;
 const BOSS_SLAM_RADIUS = 165;
+// The clearing is seen at an angle: a circle on the ground is this much flatter than wide.
+const GROUND_TILT = 0.64;
 const BOSS_SLAM_WINDUP = 1.15;
 const BOSS_SLAM_RECOVERY = 1.35;
 const BOSS_SLAM_COOLDOWN = 7.5;
@@ -2415,6 +2417,8 @@ const arenaImages = {
   magicFlaskCap: new Image(),
 
   bruteChargeLane: new Image(),
+  commanderFx: new Image(),
+  commanderDust: new Image(),
   headmanAoe: new Image(),
   headmanCrystal: new Image(),
   headmanShield: new Image(),
@@ -2584,6 +2588,8 @@ diceImages.roll.forEach((image, index) => {
 arenaImages.magicFlaskCap.src = "./assets/items/magic-flask-cap.webp";
 
 arenaImages.bruteChargeLane.src = "./assets/effects/brute-charge-lane-v1.webp";
+arenaImages.commanderFx.src = "./assets/effects/clearing-boss-v1.webp";
+arenaImages.commanderDust.src = "./assets/effects/brute-charge-dust-v1.webp";
 arenaImages.headmanAoe.src = "./assets/effects/headman-aoe-sheet-alpha.webp";
 arenaImages.headmanCrystal.src = "./assets/effects/headman-crystal.webp";
 arenaImages.headmanShield.src = "./assets/effects/headman-shield.webp";
@@ -6595,12 +6601,21 @@ function beginClearingBossSlam(boss) {
   playBossVoice(boss, "action");
 }
 
+// Distances along the ground, so the hit matches the tilted marks drawn on it.
+function groundVector(dx, dy) {
+  const y = dy / GROUND_TILT;
+  const length = Math.hypot(dx, y) || 1;
+  return { x: dx / length, y: y / length, length };
+}
+
 function hitPlayerWithClearingBossCleave(boss) {
   const dx = player.x - boss.x;
   const dy = player.y - boss.y;
   const distance = Math.hypot(dx, dy) || 1;
-  const facing = dx / distance * boss.lungeDirX + dy / distance * boss.lungeDirY;
-  if (distance > BOSS_CLEAVE_DAMAGE_RANGE || facing < 0.15 || player.hurtClock > 0 || player.hp <= 0) return false;
+  const toPlayer = groundVector(dx, dy);
+  const lunge = groundVector(boss.lungeDirX, boss.lungeDirY);
+  const facing = toPlayer.x * lunge.x + toPlayer.y * lunge.y;
+  if (toPlayer.length > BOSS_CLEAVE_DAMAGE_RANGE || facing < 0.15 || player.hurtClock > 0 || player.hp <= 0) return false;
   damagePlayerFromEnemy(1, 0.95);
   boss.debugDamageHits = (boss.debugDamageHits || 0) + 1;
   if (boss.debugSingleCleave) boss.attackCooldown = 999;
@@ -6614,7 +6629,7 @@ function impactClearingBossSlam(boss) {
   const dx = player.x - boss.x;
   const dy = player.y - boss.y;
   const distance = Math.hypot(dx, dy) || 1;
-  if (distance <= BOSS_SLAM_RADIUS && player.hurtClock <= 0 && player.hp > 0) {
+  if (groundVector(dx, dy).length <= BOSS_SLAM_RADIUS && player.hurtClock <= 0 && player.hp > 0) {
     damagePlayerFromEnemy(1, 1.0);
     boss.debugDamageHits = (boss.debugDamageHits || 0) + 1;
     movePlayer(dx / distance * 105, dy / distance * 105);
@@ -6755,7 +6770,7 @@ function updateBossZombie(boss, dt) {
     return;
   }
 
-  if (boss.slamCooldown <= 0 && distance <= BOSS_SLAM_TRIGGER_RANGE) {
+  if (boss.slamCooldown <= 0 && groundVector(dx, dy).length <= BOSS_SLAM_TRIGGER_RANGE) {
     beginClearingBossSlam(boss);
     return;
   }
@@ -11393,7 +11408,7 @@ function drawGame(time) {
   }
 
   drawClearingShieldChargeTelegraphs(time);
-  drawClearingBossGroundEffects(time);
+  drawClearingBossGroundEffects();
   drawSpawnHoles();
   drawFallenTree(time);
   drawFirePartDrops(time);
@@ -11471,136 +11486,132 @@ function drawClearingShieldChargeTelegraphs(time) {
   }
 }
 
-function drawClearingBossGroundEffects(time) {
-  const boss = zombies.find((zombie) => zombie.kind === "boss" && zombie.state !== "dying");
+// Atlas pivots follow the bright rim, centre of the fracture and cutting edge.
+// The warning rim (radius 222 in the source) stays on the damage boundary.
+const commanderFx = {
+  rim: [0, 0, 602, 578, 300, 296],
+  cracks: [625, 0, 629, 566, 315, 305],
+  blade: [30, 581, 580, 665, 53, 332],
+  dust: [615, 581, 639, 664, 315, 329],
+};
+
+function drawCommanderFx(frame, scaleX, scaleY, opacity) {
+  const atlas = arenaImages.commanderFx;
+  if (!imageReady(atlas) || opacity <= 0) return;
+  const [sx, sy, w, h, px, py] = frame;
+  ctx.globalAlpha = clamp(opacity, 0, 1);
+  ctx.drawImage(atlas, sx, sy, w, h, -px * scaleX, -py * scaleY, w * scaleX, h * scaleY);
+}
+
+function drawCommanderSwing(boss, x, y) {
+  const p = 1 - boss.actionTime / BOSS_CLEAVE_DURATION;
+  const sweep = clamp((p - .06) / .94, 0, 1);
+  if (!sweep) return;
+  const lunge = groundVector(boss.lungeDirX, boss.lungeDirY);
+  const turn = globalThis.gameFeel?.settings.reduceMotion ? 0 : (sweep - .5) * .82 * boss.facing;
+  const reach = BOSS_CLEAVE_DAMAGE_RANGE * (.78 + .22 * Math.sin(sweep * Math.PI));
+  const fade = Math.min(1, sweep * 6, (1 - sweep) * 3);
+  // The blade cuts parallel to the ground; its shadow below shows how low it goes.
+  for (const [lift, filter, opacity] of [
+    [-ZOMBIE_DRAW_Y_OFFSET, "brightness(0) blur(2px)", fade * .30],
+    [16, boss.enraged ? "hue-rotate(-30deg) saturate(1.45)" : "none", fade],
+  ]) {
+    ctx.save();
+    ctx.translate(x, y - lift);
+    ctx.scale(1, GROUND_TILT);
+    ctx.rotate(Math.atan2(lunge.y, lunge.x) + turn);
+    ctx.filter = filter;
+    drawCommanderFx(commanderFx.blade, reach / 470, reach / 267, opacity);
+    ctx.restore();
+  }
+}
+
+function drawClearingBossGroundEffects() {
+  const boss = zombies.find(zombie => zombie.kind === "boss" && zombie.state !== "dying");
   if (!boss) return;
-  const bossX = Math.round(boss.x - camera.x);
-  const bossY = Math.round(boss.y - camera.y);
-  const slamX = Math.round((boss.slamX ?? boss.x) - camera.x);
-  const slamY = Math.round((boss.slamY ?? boss.y) - camera.y);
+  const x = Math.round(boss.x - camera.x);
+  const y = Math.round(boss.y - camera.y) + ZOMBIE_DRAW_Y_OFFSET;
   const lane = arenaImages.bruteChargeLane;
-
-
+  const lunge = groundVector(boss.lungeDirX, boss.lungeDirY);
+  const speed = BOSS_CLEAVE_LUNGE_SPEED * (boss.enraged ? 1.12 : 1);
+  const heat = boss.enraged ? "hue-rotate(-30deg) saturate(1.45)" : "none";
   if (boss.state === "bossCleaveWindup") {
-    const progress = 1 - clamp(boss.actionTime / (boss.actionDuration || BOSS_CLEAVE_WINDUP), 0, 1);
-    const angle = Math.atan2(boss.lungeDirY || 0, boss.lungeDirX || 1);
-    const lungeSpeed = boss.enraged ? BOSS_CLEAVE_LUNGE_SPEED * 1.12 : BOSS_CLEAVE_LUNGE_SPEED;
-    const length = lungeSpeed * BOSS_CLEAVE_DURATION + BOSS_CLEAVE_DAMAGE_RANGE;
-    const halfWidth = 72 + progress * 34;
+    const p = 1 - clamp(boss.actionTime / boss.actionDuration, 0, 1);
+    const reach = BOSS_CLEAVE_DAMAGE_RANGE;
+    // The boss covers screen pixels, the marks lie on the tilted ground.
+    const travel = speed * BOSS_CLEAVE_DURATION * lunge.length;
     ctx.save();
-    ctx.translate(bossX, bossY);
-    ctx.rotate(angle);
+    ctx.translate(x, y);
+    ctx.scale(1, GROUND_TILT);
+    ctx.rotate(Math.atan2(lunge.y, lunge.x));
     if (imageReady(lane)) {
-      ctx.globalAlpha = 0.25 + progress * 0.34 + Math.sin(time * 11) * 0.035;
-      if (boss.enraged) ctx.filter = "sepia(0.8) saturate(2.1) hue-rotate(326deg) brightness(1.1)";
-      ctx.drawImage(lane, 10, -halfWidth, length, halfWidth * 2);
-      ctx.filter = "none";
+      ctx.globalAlpha = .42 + .36 * p;
+      ctx.filter = boss.enraged ? "sepia(.8) saturate(3) hue-rotate(-35deg)" : "saturate(1.8) brightness(1.25)";
+      ctx.drawImage(lane, 0, -72, travel + reach - 15, 144);
     }
-    const warning = boss.enraged ? "#ef6848" : "#e1b06d";
-    ctx.strokeStyle = warning;
-    ctx.globalAlpha = 0.30 + progress * 0.42;
-    ctx.lineWidth = 2.5;
-    for (let index = -2; index <= 2; index += 1) {
-      const offset = index * halfWidth * 0.28;
-      ctx.beginPath();
-      ctx.moveTo(24, offset * 0.28);
-      ctx.quadraticCurveTo(length * 0.56, offset * 1.18 + Math.sin(time * 5 + index) * 4, length, offset);
-      ctx.stroke();
-    }
+    ctx.filter = heat;
+    ctx.translate(travel * .4, 0);
+    drawCommanderFx(commanderFx.blade, reach / 470, reach / 267, .12 + .19 * p);
+    ctx.translate(travel * .6, 0);
+    drawCommanderFx(commanderFx.blade, reach / 470, reach / 267, .31 + .43 * p);
     ctx.restore();
   }
 
-  if ((boss.cleaveTrailTime || 0) > 0 && boss.state !== "bossCleaveWindup") {
-    const fade = clamp(boss.cleaveTrailTime / 0.52, 0, 1);
-    const angle = Math.atan2(boss.lungeDirY || 0, boss.lungeDirX || 1);
+  if (boss.cleaveTrailTime > 0 && boss.state !== "bossCleaveWindup" && imageReady(arenaImages.commanderDust)) {
+    const elapsed = BOSS_CLEAVE_DURATION + .52 - boss.cleaveTrailTime;
+    const run = Math.min(elapsed, BOSS_CLEAVE_DURATION) * speed;
     ctx.save();
-    ctx.translate(bossX, bossY - 8);
-    ctx.rotate(angle + Math.PI);
-    if (imageReady(lane)) {
-      ctx.globalAlpha = 0.34 * fade;
-      ctx.drawImage(lane, 12, -42, 205, 84);
-    }
-    for (let i = 0; i < 4; i++) {
-      const age = (boss.state === "bossCleave" ? boss.stateTime : BOSS_CLEAVE_DURATION + boss.stateTime) - i * 0.11;
-      if (age < 0 || age > 0.46) continue;
-      const speed = BOSS_CLEAVE_LUNGE_SPEED * (boss.enraged ? 1.12 : 1);
-      const lag = Math.min(age, Math.max(0, BOSS_CLEAVE_DURATION - i * 0.11));
-      drawFootDust(12 + lag * speed, (i % 2 ? 9 : -9), age, 1.55, -1, 0, i);
-    }
-    ctx.restore();
-  }
-
-  if (boss.state === "bossSlamWindup") {
-    const progress = 1 - clamp(boss.actionTime / (boss.actionDuration || BOSS_SLAM_WINDUP), 0, 1);
-    const warning = boss.enraged ? "#dc563b" : "#d9a15d";
-    const radius = BOSS_SLAM_RADIUS;
-    ctx.save();
-    ctx.translate(slamX, slamY);
-    const ground = ctx.createRadialGradient(0, 0, 18, 0, 0, radius);
-    ground.addColorStop(0, `rgba(83, 44, 25, ${0.08 + progress * 0.12})`);
-    ground.addColorStop(0.62, `rgba(126, 69, 34, ${0.10 + progress * 0.12})`);
-    ground.addColorStop(1, "rgba(85, 43, 23, 0)");
-    ctx.fillStyle = ground;
-    ctx.beginPath();
-    ctx.arc(0, 0, radius, 0, Math.PI * 2);
-    ctx.fill();
-
-    for (let i = 0; i < 6; i++) {
-      const angle = i * Math.PI / 3;
-      drawFootDust(Math.cos(angle) * 42, Math.sin(angle) * 32, progress * 0.8 - i * 0.09,
-        0.76, -Math.cos(angle), -Math.sin(angle), i);
-    }
-
-    ctx.strokeStyle = warning;
-    ctx.globalAlpha = 0.36 + progress * 0.48;
-    ctx.lineWidth = 3;
-    for (let index = 0; index < 15; index += 1) {
-      const angle = index * Math.PI * 2 / 15 + 0.07;
-      const inner = 24 + (index % 4) * 7;
-      const outer = Math.min(radius - 7, 56 + progress * (82 + (index % 3) * 12));
-      const bend = (index % 2 ? 1 : -1) * 0.08;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
-      ctx.lineTo(Math.cos(angle + bend) * outer * 0.58, Math.sin(angle + bend) * outer * 0.58);
-      ctx.lineTo(Math.cos(angle - bend * 0.45) * outer, Math.sin(angle - bend * 0.45) * outer);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 0.48 + progress * 0.38;
-    ctx.lineWidth = 4;
-    for (let segment = 0; segment < 8; segment += 1) {
-      const start = segment * Math.PI / 4 + 0.08;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius - 4, start, start + 0.55);
-      ctx.stroke();
+    ctx.translate(x, y);
+    if (Math.abs(boss.lungeDirY) < .55) {
+      // The dust is painted from the side: lean it a little, never stand it on end.
+      if (boss.lungeDirX < 0) ctx.scale(-1, 1);
+      ctx.rotate(Math.atan2(boss.lungeDirY, Math.abs(boss.lungeDirX)));
+      const length = 42 + run;
+      const height = 48 + elapsed * 90;
+      ctx.globalAlpha = .85 * Math.min(1, boss.cleaveTrailTime / .52);
+      ctx.drawImage(arenaImages.commanderDust, -length * .82, -height * .86, length, height);
+    } else {
+      for (let i = 0; i < 6; i += 1) {
+        const born = i * BOSS_CLEAVE_DURATION / 6;
+        const back = run - born * speed;
+        drawFootDust(-boss.lungeDirX * back + (i % 2 ? 12 : -12), -boss.lungeDirY * back,
+          (elapsed - born) * .7, 1.7, boss.lungeDirX, boss.lungeDirY, i);
+      }
     }
     ctx.restore();
   }
 
-  if (boss.slamImpactTime > 0) {
-    const progress = 1 - clamp(boss.slamImpactTime / 0.68, 0, 1);
-    const fade = 1 - progress;
-    ctx.save();
-    ctx.translate(slamX, slamY);
-    for (let i = 0; i < 12; i++) {
-      const angle = i * Math.PI / 6;
-      const distance = 28 + progress * 110;
-      drawFootDust(Math.cos(angle) * distance, Math.sin(angle) * distance, progress * 0.46,
-        1.8, -Math.cos(angle), -Math.sin(angle), i);
-    }
-    ctx.fillStyle = boss.enraged ? "#df6845" : "#d1a064";
-    for (let index = 0; index < 18; index += 1) {
-      const angle = index * Math.PI * 2 / 18 + 0.09;
-      const distance = 35 + progress * (105 + index % 4 * 9);
-      const size = 2 + index % 4;
-      ctx.globalAlpha = fade * (0.34 + index % 3 * 0.1);
-      ctx.save();
-      ctx.translate(Math.cos(angle) * distance, Math.sin(angle) * distance - progress * 18);
-      ctx.rotate(angle + progress * 2);
-      ctx.fillRect(-size / 2, -size / 2, size, size);
-      ctx.restore();
-    }
-    ctx.restore();
+  const winding = boss.state === "bossSlamWindup";
+  if (!winding && !(boss.slamImpactTime > 0)) return;
+  ctx.save();
+  ctx.translate(Math.round(boss.slamX - camera.x), Math.round(boss.slamY - camera.y) + ZOMBIE_DRAW_Y_OFFSET);
+  ctx.scale(1, GROUND_TILT);
+  const radius = BOSS_SLAM_RADIUS;
+  // Scorched soil ties the bright marks to the grass.
+  const scorch = ctx.createRadialGradient(0, 0, radius * .1, 0, 0, radius);
+  const soot = winding ? .16 + .16 * (1 - clamp(boss.actionTime / boss.actionDuration, 0, 1)) : .46 * boss.slamImpactTime / .68;
+  scorch.addColorStop(0, `rgba(38, 20, 10, ${soot})`);
+  scorch.addColorStop(.7, `rgba(38, 20, 10, ${soot * .55})`);
+  scorch.addColorStop(1, "rgba(38, 20, 10, 0)");
+  ctx.fillStyle = scorch;
+  ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+  ctx.filter = heat;
+  if (winding) {
+    const p = 1 - clamp(boss.actionTime / boss.actionDuration, 0, 1);
+    const spread = radius * (.18 + .63 * p);
+    drawCommanderFx(commanderFx.cracks, spread / 310, spread / 275, .18 + .55 * p);
+    drawCommanderFx(commanderFx.rim, radius / 222, radius / 222, .56 + .39 * p);
+  } else {
+    const p = 1 - clamp(boss.slamImpactTime / .68, 0, 1);
+    const wave = 1 - (1 - p) ** 3;
+    const spread = radius * (.84 + .16 * Math.min(1, p * 9));
+    drawCommanderFx(commanderFx.cracks, spread / 310, spread / 275, Math.min(1, (1 - p) * 2));
+    drawCommanderFx(commanderFx.rim, radius / 222, radius / 222, .8 - p * 3.6);
+    ctx.filter = "none";
+    const dust = radius * (.28 + .94 * wave) / 315;
+    drawCommanderFx(commanderFx.dust, dust, dust, .93 * (1 - p) ** 1.3);
   }
+  ctx.restore();
 }
 
 function drawEntities(time) {
@@ -13946,6 +13957,42 @@ function drawFirePartDrops(time) {
   }
 }
 
+// Seconds until the falling body touches the ground, matched to the last death frame.
+const ZOMBIE_LIE_TIMES = { boss: 0.44, skeletonShield: 0.55, skeletonArcher: 0.55, deathKnight: 0.59, arcaneKnight: 0.59, headmanBoss: 0.65 };
+
+function isZombieLying(zombie) {
+  if (zombie.kind === "mainNecromancer") return false;
+  const down = zombie.stateTime >= (ZOMBIE_LIE_TIMES[zombie.kind] ?? 0.42);
+  // Only the barracks knights still show the fall itself in the "fallen" state.
+  if (zombie.state === "fallen") return down || (zombie.kind !== "deathKnight" && zombie.kind !== "arcaneKnight");
+  return zombie.state === "dying" && down;
+}
+
+const lyingShadows = new WeakMap();
+
+// The body's own outline, darkened and slipped under it, touches the ground along its whole length.
+function drawLyingShadow(frame, x, y, scale) {
+  const image = frame.image;
+  let shadow = lyingShadows.get(image);
+  if (!shadow) {
+    shadow = document.createElement("canvas");
+    shadow.width = image.width;
+    shadow.height = image.height;
+    const paint = shadow.getContext("2d");
+    paint.drawImage(image, 0, 0);
+    paint.globalCompositeOperation = "source-in";
+    paint.fillStyle = "#0a0f08";
+    paint.fillRect(0, 0, shadow.width, shadow.height);
+    lyingShadows.set(image, shadow);
+  }
+  const alpha = ctx.globalAlpha;
+  for (const [dx, dy, strength] of [[3, 6, 0.24], [1, 3, 0.42]]) {
+    ctx.globalAlpha = alpha * strength;
+    drawSpriteFrame({ ...frame, image: shadow }, x + dx, y + dy, scale, frame.flip);
+  }
+  ctx.globalAlpha = alpha;
+}
+
 function drawZombie(zombie, time) {
   if (zombie.kind === "spirit") {
     drawWanderingSpirit(zombie, time);
@@ -13967,6 +14014,8 @@ function drawZombie(zombie, time) {
   const rising = sprites.spawn?.rise && zombie.state === "spawning";
   if (rising) {
     drawSpriteFrame(sprites.spawn.hole, x, y + 3, zombie.scale);
+  } else if (isZombieLying(zombie)) {
+    // Drawn with the body below: a standing figure's shadow would leave it hanging in the air.
   } else if (zombie.state !== "spawning" || zombie.stateTime < 0.72) {
     ctx.save();
     ctx.globalAlpha = zombie.state === "dying" ? 0.20 : 0.38;
@@ -13992,6 +14041,9 @@ function drawZombie(zombie, time) {
     }
   }
   drawBruteDust(zombie, x, y);
+  const swinging = zombie.kind === "boss" && zombie.state === "bossCleave";
+  const swingBehind = swinging && zombie.lungeDirY < -0.3;
+  if (swingBehind) drawCommanderSwing(zombie, x, y);
 
   ctx.save();
   if (zombie.hit > 0) {
@@ -14008,9 +14060,11 @@ function drawZombie(zombie, time) {
   }
   const baseY = y + (rising ? -1 + 10 * clamp((zombie.stateTime - 0.72) / 0.43, 0, 1) : ZOMBIE_DRAW_Y_OFFSET);
   drawScale *= frame.poseScale || 1;
+  if (isZombieLying(zombie)) drawLyingShadow(frame, x, baseY, drawScale);
   drawSpriteFrame(frame, x, baseY, drawScale, frame.flip);
   ctx.restore();
   if (frame.eyes) drawShamblerEyes(frame, x, baseY, drawScale, time);
+  if (swinging && !swingBehind) drawCommanderSwing(zombie, x, y);
   drawEnragedEnemySilhouette(zombie, frame, x, y + ZOMBIE_DRAW_Y_OFFSET, drawScale, time);
   drawClearingChargeShoveEffect(zombie, x, y);
   drawSkeletonFormationEffects(zombie, x, y, time);
