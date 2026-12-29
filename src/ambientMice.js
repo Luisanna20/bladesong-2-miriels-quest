@@ -32,10 +32,12 @@
       y: 0,
       targetX: 0,
       targetY: 0,
-      direction: 1,
+      direction: index % 2 ? 6 : 2,
       speed: 38 + random() * 16,
       moving: false,
-      moveClock: random() * 0.2,
+      stride: random(),
+      running: false,
+      idleTime: 0,
       wait: random() * 1.5,
       idlePose: random() < 0.68 ? 2 : 3,
       initialized: false,
@@ -58,6 +60,7 @@
         mouse.y = point.y;
         mouse.targetX = point.x;
         mouse.targetY = point.y;
+        if (mouse.idlePose === 3) mouse.wait = Math.max(1.12, mouse.wait);
         mouse.initialized = true;
         return;
       }
@@ -103,11 +106,14 @@
       if (!best) {
         mouse.wait = 0.25 + random() * 0.55;
         mouse.moving = false;
+        mouse.idleTime = 0;
+        mouse.idlePose = 2;
         return;
       }
       mouse.targetX = best.x;
       mouse.targetY = best.y;
-      mouse.direction = best.x >= mouse.x ? 1 : -1;
+      // Atlas order: S, SE, E, NE, N, NW, W, SW.
+      mouse.direction = (Math.round(Math.atan2(best.x-mouse.x, best.y-mouse.y) * 4 / Math.PI) + 8) % 8;
       mouse.moving = true;
       mouse.threatCooldown = closeThreat && closeThreat.distance < 135 ? 0.7 : 0;
     }
@@ -122,6 +128,7 @@
         if (frightened && mouse.threatCooldown <= 0) chooseTarget(mouse, walkable, threats);
 
         if (!mouse.moving) {
+          mouse.idleTime += dt;
           mouse.wait -= dt;
           if (mouse.wait <= 0) chooseTarget(mouse, walkable, threats);
           continue;
@@ -130,28 +137,32 @@
         const dx = mouse.targetX - mouse.x;
         const dy = mouse.targetY - mouse.y;
         const distance = Math.hypot(dx, dy);
-        if (distance <= 4) {
+        const speed = mouse.speed * (frightened ? 1.65 : 1);
+        if (distance <= speed * dt) {
           mouse.x = mouse.targetX;
           mouse.y = mouse.targetY;
           mouse.moving = false;
           mouse.wait = 0.35 + random() * 1.55;
           mouse.idlePose = random() < 0.72 ? 2 : 3;
+          mouse.idleTime = 0;
+          if (mouse.idlePose === 3) mouse.wait = Math.max(1.12, mouse.wait);
           continue;
         }
 
-        const speed = mouse.speed * (frightened ? 1.65 : 1);
-        const step = Math.min(distance, speed * dt);
+        const step = speed * dt;
         const nextX = mouse.x + dx / distance * step;
         const nextY = mouse.y + dy / distance * step;
         if (!nearNavmeshEdge(nextX, nextY, walkable, 50)) {
           mouse.moving = false;
+          mouse.idleTime = 0;
+          mouse.idlePose = 2;
           mouse.wait = 0.12;
           continue;
         }
         mouse.x = nextX;
         mouse.y = nextY;
-        mouse.direction = dx >= 0 ? 1 : -1;
-        mouse.moveClock += dt * (frightened ? 1.55 : 1);
+        mouse.running = frightened;
+        mouse.stride = (mouse.stride + step / (frightened ? 22 : 16)) % 1;
       }
     }
 
@@ -160,11 +171,12 @@
 
   function drawAmbientMouse(ctx, image, mouse, camera) {
     if (!mouse.initialized || !image?.complete || image.naturalWidth <= 0) return;
-    const cellW = image.naturalWidth / 2;
-    const cellH = image.naturalHeight / 2;
-    const cell = mouse.moving ? Math.floor(mouse.moveClock * 10) % 2 : mouse.idlePose;
-    const sourceX = cell % 2 * cellW;
-    const sourceY = Math.floor(cell / 2) * cellH;
+    const action = mouse.moving ? (mouse.running ? 1 : 0) : mouse.idlePose;
+    const progress = mouse.moving ? mouse.stride :
+      action === 3 ? mouse.idleTime / Math.max(.01, mouse.wait + mouse.idleTime) : (mouse.idleTime * .94) % 1;
+    const cell = image.naturalWidth / 8;
+    const sourceX = Math.min(7, Math.floor(progress * 8)) * cell;
+    const sourceY = (action * 8 + mouse.direction) * cell;
     const x = Math.round(mouse.x - camera.x);
     const y = Math.round(mouse.y - camera.y);
 
@@ -172,13 +184,13 @@
     ctx.globalAlpha = 0.28;
     ctx.fillStyle = "#060907";
     ctx.beginPath();
-    ctx.ellipse(x, y + 2, 17, 5, 0, 0, Math.PI * 2);
+    const side = Math.abs(Math.sin(mouse.direction * Math.PI / 4));
+    ctx.ellipse(x, y + 1, action === 3 ? 8 : 7 + 5 * side, 5 - 1.8 * side, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.translate(x, y);
-    if (mouse.direction < 0 && mouse.moving) ctx.scale(-1, 1);
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(image, sourceX, sourceY, cellW, cellH, -28, -25, 56, 37);
+    ctx.drawImage(image, sourceX, sourceY, cell, cell, -32, -36, 64, 64);
     ctx.restore();
   }
 

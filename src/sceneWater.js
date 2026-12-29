@@ -76,7 +76,8 @@
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
           const i = y * w + x;
-          let isBank = !rawWater[i];
+          // Railings, leaves and the map edge only cover the canal, so no foam gathers there.
+          let isBank = !rawWater[i] && (!canal?.shore || canal.shore(x + ox, y + oy));
           if (isBank && x >= 2 && x < w - 2 && y >= 2 && y < h - 2) {
             let bankNeighbors = 0;
             for (let dy = -2; dy <= 2; dy++) {
@@ -228,6 +229,15 @@
         }
       }
       c.putImageData(frame, 0, 0);
+
+      // Reuse the exact water alpha so fins and ripples disappear behind masonry.
+      if (canal?.drawSurface) {
+        c.save();
+        c.globalCompositeOperation = "source-atop";
+        c.translate(-ox, -oy);
+        canal.drawSurface(c);
+        c.restore();
+      }
 
       // Subtle discrete sunlit pixel glints.
       if (sunGlints.length > 0) {

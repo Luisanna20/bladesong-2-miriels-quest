@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "build_date": "2026-12-28",
+  "build_date": "2026-12-29",
   "developer_mode": false,
   "optimized": true,
   "files": {
@@ -10,7 +10,7 @@
     },
     "README.txt": {
       "bytes": 2365,
-      "sha256": "6e3bf92c471ec394343f7a754687d467d0b7bd88cf6dd1ed60ca6cd8d5afe5f5"
+      "sha256": "add351954962fb82295a798f76fc49141e38d192f5c1f1e1064a02dc4c38c703"
     },
     "assets/arcane_knight_34/attackDown/frame-0.webp": {
       "bytes": 77296,
@@ -371,6 +371,10 @@
     "assets/audio/ambience/owl-2.ogg": {
       "bytes": 55702,
       "sha256": "a97ad1a8a7475c2ba30be49fb560d7050ebbd699b92db490ecea5aea9c82501d"
+    },
+    "assets/audio/ambience/street-river.mp3": {
+      "bytes": 491828,
+      "sha256": "8d3bd581f9c5e0f010eea96d5a55be5b6947dbc445de31b011b52ef29d029607"
     },
     "assets/audio/ambience/woodland.ogg": {
       "bytes": 799087,
@@ -759,6 +763,10 @@
     "assets/audio/doors/privy.ogg": {
       "bytes": 9655,
       "sha256": "549834d219c8230f89df3989e8efab590252e3a53e9a6e3ac53da0d0e3453650"
+    },
+    "assets/audio/doors/stone-passage.mp3": {
+      "bytes": 57020,
+      "sha256": "7a7d785343b70851665bb5ca8502af0d9f408940019102b4f93fc5e5de622125"
     },
     "assets/audio/empty-windows.ogg": {
       "bytes": 3865128,
@@ -1644,9 +1652,9 @@
       "bytes": 52728,
       "sha256": "bf7dcf3b793aea939e1e7714d255379c8d43c212b3e92b1c75e2fe8e504a7e03"
     },
-    "assets/characters/ambient/field-mouse-poses-v1.webp": {
-      "bytes": 167120,
-      "sha256": "fe56554712db22af75da211737af2e98e33b4329faf9a2d00698d2bffc438bfa"
+    "assets/characters/ambient/field-mouse-ik-v2.webp": {
+      "bytes": 126256,
+      "sha256": "7d224e6626d0391be4bc2d4495cae85e1999ee86a7c584649143752f4b24e1dd"
     },
     "assets/characters/ambient/garden-butterflies-v1.webp": {
       "bytes": 230884,
@@ -1659,6 +1667,10 @@
     "assets/characters/city-npcs/arnor-guard-idle-v5.webp": {
       "bytes": 64740,
       "sha256": "cd3b0991c083fa4ff12a696cfd5120f3ca368585218927022a8deee07b45e11b"
+    },
+    "assets/characters/city-npcs/bridge-couple-ik-v3.webp": {
+      "bytes": 60336,
+      "sha256": "6b1cbde06b61ed9b562aaa2b4a35a3f21a686ce34f620d7cd9494625006e3cf4"
     },
     "assets/characters/garden-laughter.webp": {
       "bytes": 185806,
@@ -5194,7 +5206,7 @@
     },
     "index.html": {
       "bytes": 3392,
-      "sha256": "34cdc3393e0e83d7b9b0e4b68f0282c896309e7d2842898dcdbbdfd923adaa3a"
+      "sha256": "a1552268de73546670e444602d824805ec1d050c28e2b64adddebc9e087c3b9c"
     },
     "src/achievementList.js": {
       "bytes": 11116,
@@ -5205,8 +5217,8 @@
       "sha256": "4139e24b678a7e812fefca7291b1c20b52e2e58fc224c5e13bc15c1cd014f13b"
     },
     "src/ambientMice.js": {
-      "bytes": 6440,
-      "sha256": "85826b2c249e25bbc9e52c55581dca6582f3f6fe1f012a259529c87afce7135a"
+      "bytes": 7108,
+      "sha256": "8ca659e2c688b1ee4069bc42ca33159cc8f16e0941c061ae0337724556878495"
     },
     "src/arcaneKnight34Meta.js": {
       "bytes": 900,
@@ -5273,8 +5285,8 @@
       "sha256": "5ad0f416664fd72cf74b7fe233ab4bf3948dbc631272453ca016a0d1fed3e7b3"
     },
     "src/game.js": {
-      "bytes": 791437,
-      "sha256": "d4ff7b51d6acb69853d68e863c237aaf84931d0b6af336cc254d30d1c56f5aee"
+      "bytes": 797864,
+      "sha256": "cd0f5834de1fc7643fc317ace5945e004d6d762f909ebca565ec3b30cac00f89"
     },
     "src/gameFeel.js": {
       "bytes": 4859,
@@ -5293,8 +5305,8 @@
       "sha256": "c7fa510cd34763f02b4712b5c4359bdabe1d3307d16c2f38be3353fb1c2b4041"
     },
     "src/gardenWater.js": {
-      "bytes": 16845,
-      "sha256": "b4f66b4f16f7b53fe6ed784d812ce52c3e88c4ac12d9064fc1bb1b7ba286fdb6"
+      "bytes": 17040,
+      "sha256": "d8c40d3489c951dacbe09e07d8ff2c600b4972c655d2e26fffa93805374d1fc9"
     },
     "src/grimgoldHome34Meta.js": {
       "bytes": 1704,
@@ -5357,8 +5369,8 @@
       "sha256": "d8d01d540cdac81ff7b3771abce3bc99c62937c3f81d38b5cca1b9c206afa96c"
     },
     "src/sceneWater.js": {
-      "bytes": 13661,
-      "sha256": "56613ea39d9cf91aac6b5f95d197a0c761bb98dfe070dbde2114230e01be827e"
+      "bytes": 14083,
+      "sha256": "dbd718c3cb97cefb2e6af346ffb27ac39eb4cc3dff01fb79860be576b3f88c69"
     },
     "src/skeletonArcher34Meta.js": {
       "bytes": 862,
@@ -5373,8 +5385,8 @@
       "sha256": "83f4b3ef8c18bfd1e15aa96e37461fcb7bbdfe47d5329201caf74bfcee072fcd"
     },
     "src/streetRiver.js": {
-      "bytes": 1343,
-      "sha256": "8098ee1c2e92c99736fd0dfe83663af29e078ffc55031d1fa5828d597725c37b"
+      "bytes": 11513,
+      "sha256": "884754df8efd519d598a3f6ac32a3ff859e188bc4222d2fbec59389ff3926d24"
     },
     "src/styles.css": {
       "bytes": 587,

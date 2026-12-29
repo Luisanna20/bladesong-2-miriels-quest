@@ -8,7 +8,16 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 ## Update History
 
-### Latest Update — The Commander Strikes the Ground
+### Latest Update — Life on the Bridge
+
+- **Feeding the Koi:** an elderly couple stands on the Annuminas canal bridge and throws bread to the fish. The koi gather around the crumbs. Stand still on the bridge for a moment and one of them may leap out of the water.
+- **Canal Sounds:** the canal has its own sound of running water, which grows louder as Miriel comes closer. Foam now gathers only along the stone walls.
+- **Someone in the Hollow:** a pair of glowing eyes watches the road from an old tree near Daskwood. It blinks.
+- **New Mice:** the mice in Granny's house and the barn were redrawn. They run in eight directions, sniff around, and wash themselves.
+- **The Altar Passage:** the stone slab in the crypt now grinds as it opens, in step with the movement.
+- **Steadier Loading:** if a character's animation data fails to load, the game tries again.
+
+### Previous Update — The Commander Strikes the Ground
 
 - **New Attack Effects:** the zombie commander in the clearing now has a burning warning ring, glowing cracks, flying dust, and a fiery sword arc. They lie on the ground at the same angle as the clearing, and his hits land exactly where the marks are drawn.
 - **Fallen Enemies:** bodies rest on the ground with a shadow that follows their shape instead of seeming to float.

@@ -23,7 +23,6 @@
     const dy = (fish.ry * Math.cos(a) + .16 * Math.cos(2*a)) * fish.speed;
     const depth = .5 + .5 * Math.sin(1.7*t + fish.start);
     const beat = time * (6 + fish.size) + 2 * Math.sin(3*t);
-    const bend = 4 * Math.sin(beat);
     const scale = fish.size * (1 - .16 * depth) * (close ? 1.26 : 1);
     ctx.save();
     ctx.translate((close ? 296 : 247) + x * (close ? 260 : 240),
@@ -31,11 +30,19 @@
     ctx.scale(scale, scale * (close ? .59 : .72));
     ctx.rotate(Math.atan2(dy, dx));
     const opacity = (.84 - depth * .36) * (close ? 1 : .88);
-    ctx.globalAlpha = opacity * .36;
-    ctx.fillStyle = "#07353c";
-    ctx.beginPath();
-    ctx.ellipse(-2, 3, 14, 5, 0, 0, TAU);
-    ctx.fill();
+    drawKoi(ctx, fish, beat, opacity);
+    ctx.restore();
+  }
+
+  function drawKoi(ctx, fish, beat, opacity, airborne = false) {
+    const bend = 4 * Math.sin(beat);
+    if (!airborne) {
+      ctx.globalAlpha = opacity * .36;
+      ctx.fillStyle = "#07353c";
+      ctx.beginPath();
+      ctx.ellipse(-2, 3, 14, 5, 0, 0, TAU);
+      ctx.fill();
+    }
     ctx.globalAlpha = opacity * .8;
     ctx.fillStyle = fish.body;
     ctx.beginPath();
@@ -72,8 +79,8 @@
     ctx.beginPath();
     ctx.ellipse(3,-1,7,.95,-bend*.028,0,TAU);
     ctx.fill();
-    ctx.restore();
   }
+  root.gardenKoi = { fish: koi, draw: drawKoi };
   let localPool;
   if (root.location?.protocol === "file:") {
     const script = document.createElement("script");

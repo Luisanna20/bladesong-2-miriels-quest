@@ -15,6 +15,7 @@ const VIEW_W = 1280;
 const VIEW_H = 720;
 const GAME_VERSION = window.GAME_CONFIG?.version ?? "0.5";
 const DEVELOPER_MODE_ENABLED = window.GAME_CONFIG?.developerModeEnabled ?? true;
+const developerScene = DEVELOPER_MODE_ENABLED ? new URLSearchParams(window.location.search).get("dev") : null;
 const SAVE_VERSION = 1;
 const SAVE_STORAGE_KEY = "bladesong2.mirielQuest.save.v1";
 const HOME_MAP_W = 1672;
@@ -451,6 +452,15 @@ const CRYPT_AMBUSH_CHEST = { x: 1320, y: 244, radius: 128 };
 const CRYPT_ALTAR_NOTE = { x: 836, y: 286, radius: 118 };
 const CRYPT_ALTAR_PASSAGE = { x: 836, y: 300, radius: 128 };
 let altarOpeningAt = -Infinity;
+let altarOpeningVoice = null;
+
+function altarOpeningProgress(time) {
+  // Follow the audible scrape, falling back to the scene clock for silent play.
+  const elapsed = time - altarOpeningAt;
+  const voice = altarOpeningVoice;
+  const synced = voice && !voice.paused && !voice.error && elapsed - voice.currentTime < .75;
+  return clamp((synced ? voice.currentTime : elapsed) / 1.25, 0, 1);
+}
 const LOWER_CATACOMB_SPIRIT_SPAWNS = [
   { x: 410, y: 340 },
   { x: 690, y: 270 },
@@ -1648,7 +1658,9 @@ const homeLocations = {
       {
         // Near stair parapet and the curved rail in front of the bridge deck.
         cutout: true,
-        polygon: [1221, 917, 1248, 897, 1281, 866, 1299, 840, 1296, 825, 1310, 815, 1311, 802, 1317, 788, 1325, 804, 1324, 815, 1338, 821, 1338, 813, 1348, 806, 1349, 816, 1372, 818, 1402, 825, 1434, 838, 1460, 858, 1485, 881, 1494, 886, 1495, 869, 1501, 864, 1508, 881, 1507, 889, 1515, 893, 1515, 940, 1222, 940],
+        polygon: [1221, 917, 1248, 897, 1281, 866, 1299, 840, 1296, 825, 1310, 815, 1311, 802, 1317, 788, 1325, 804, 1324, 815, 1338, 821, 1338, 813, 1348, 806, 1349, 816, 1372, 818, 1402, 825, 1434, 838, 1460, 858, 1485, 881, 1494, 886, 1495, 869, 1501, 864, 1508, 881, 1507, 889, 1515, 893, 1515, 940,
+          // Leave the moving water visible in the opening under the arch.
+          1466, 940, 1440, 889, 1410, 866, 1376, 858, 1351, 864, 1351, 900, 1260, 940, 1222, 940],
         depthLine: [[1221,940],[1317,883],[1340,859],[1410,866],[1498,940]],
       },
       { imageKey: "streetForeground", depthY: HOME_MAP_H + 2 },
@@ -1881,13 +1893,13 @@ const streetGuardGreeting = { cooldown: 0, visibleTime: 0, armed: true, lineInde
 const daskwoodHouseMice = window.createAmbientMouseGroup({
   id: "granny-house",
   count: 2,
-  seed: (Date.now() ^ 0x4d495345) >>> 0,
+  seed: developerScene === "houseMice" ? 2 : (Date.now() ^ 0x4d495345) >>> 0,
   bounds: { x1: 170, y1: 170, x2: 1500, y2: 850 },
 });
 const daskwoodBarnMice = window.createAmbientMouseGroup({
   id: "barn",
   count: 3,
-  seed: (Date.now() ^ 0x4241524e) >>> 0,
+  seed: developerScene === "barnMice" ? 6 : (Date.now() ^ 0x4241524e) >>> 0,
   bounds: { x1: 190, y1: 175, x2: 1490, y2: 845 },
 });
 const gardenButterflies = window.createGardenButterflies({
@@ -2133,6 +2145,8 @@ const homeDoors = [
 ];
 let lastDoorSound = null;
 const lockedGateSound = new Audio("./assets/audio/doors/iron-gate.mp3");
+const altarOpeningSound = new Audio("./assets/audio/doors/stone-passage.mp3");
+altarOpeningSound.preload = "auto";
 let gateRattle = null;
 // Small Group Laughter by mrmunk, CC0, trimmed and faded.
 // https://freesound.org/people/mrmunk/sounds/337795/
@@ -2154,6 +2168,9 @@ fireplaceSound.preload = "auto";
 fireplaceSound.loop = true;
 fireplaceSound.volume = 0;
 const streetFountainSound = new Audio(flowingWaterTrack);
+const streetRiverSound = new Audio("./assets/audio/ambience/street-river.mp3");
+streetRiverSound.loop = true;
+streetRiverSound.volume = 0;
 streetFountainSound.preload = "auto";
 streetFountainSound.loop = true;
 streetFountainSound.volume = 0;
@@ -2374,6 +2391,7 @@ const homeImages = {
   streetBirds: new Image(),
   streetForeground: new Image(),
   streetGuardPost: new Image(),
+  bridgeCouple: new Image(),
   gardenPoolWater: [new Image(), new Image(), new Image(), new Image()],
   gardenFlaky: [new Image(), new Image(), new Image(), new Image()],
   gardenForegroundTrees: new Image(),
@@ -2479,6 +2497,7 @@ const galleryImages = [
 ];
 let previousTime = performance.now();
 let loadError = "";
+const IMAGE_RETRY_DELAYS = [250, 700, 1500, 3000];
 let gameAssetsPreloadStarted = false;
 
 function startGameAssetPreload() {
@@ -2541,7 +2560,7 @@ locationImages.castleThreshold.src = "./assets/locations/crypt/castle-threshold-
 locationImages.deadBarracks.src = "./assets/locations/castle/dead-barracks.webp";
 locationImages.necromancerHall.src = "./assets/locations/castle/hall-of-debt.webp";
 homeImages.fish.src = "./assets/ui/hud/fish-icon.webp";
-homeImages.ambientMouse.src = "./assets/characters/ambient/field-mouse-poses-v1.webp";
+homeImages.ambientMouse.src = "./assets/characters/ambient/field-mouse-ik-v2.webp";
 homeImages.gardenButterflies.src = "./assets/characters/ambient/garden-butterflies-v1.webp";
 homeImages.gardenFlakySprites.src = "./assets/minigames/flaky-pool/flaky-poses-v1.webp";
 homeImages.gardenFlakySwim.src = "./assets/minigames/flaky-pool/flaky-swim-v2.webp";
@@ -2559,6 +2578,7 @@ homeImages.streetLanternLower.src = "./assets/locations/overlays/street-lantern-
 homeImages.streetBirds.src = "./assets/characters/ambient/street-birds-v2.webp";
 homeImages.streetForeground.src = "./assets/locations/overlays/street-foreground-v1.webp";
 homeImages.streetGuardPost.src = "./assets/characters/city-npcs/arnor-guard-idle-v5.webp?v=20261124-1";
+homeImages.bridgeCouple.src = "./assets/characters/city-npcs/bridge-couple-ik-v3.webp";
 homeImages.gardenPoolWater[0].src = "./assets/locations/overlays/garden-pool-water-anim-v1-frame-0.webp";
 homeImages.gardenPoolWater[1].src = "./assets/locations/overlays/garden-pool-water-anim-v1-frame-1.webp";
 homeImages.gardenPoolWater[2].src = "./assets/locations/overlays/garden-pool-water-anim-v1-frame-2.webp";
@@ -2644,13 +2664,13 @@ loadMirielFrames().then((frames) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadCharacterFrames(window.mirielHome34Meta).then((frames) => {
+loadCharacterFrames("mirielHome34Meta").then((frames) => {
   homeMiriel = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadCharacterFrames(window.katarinaHome34Meta).then((frames) => {
+loadCharacterFrames("katarinaHome34Meta").then((frames) => {
   homeKatarina = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
@@ -2662,32 +2682,32 @@ loadCharacterFrames(window.kitchenDice.meta()).then((frames) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadCharacterFrames(window.lotanariHome34Meta).then((frames) => {
+loadCharacterFrames("lotanariHome34Meta").then((frames) => {
   homeLotanari = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadCharacterFrames(window.grimgoldHome34Meta).then((frames) => {
+loadCharacterFrames("grimgoldHome34Meta").then((frames) => {
   homeGrimgold = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadCharacterFrames(window.peasantHome34Meta).then((frames) => {
+loadCharacterFrames("peasantHome34Meta").then((frames) => {
   homePeasant = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadCharacterFrames(window.oldTownsmanTest34Meta).then((frames) => {
+loadCharacterFrames("oldTownsmanTest34Meta").then((frames) => {
   homeOldTownsman = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-if (window.arnorGuardHome34Meta) {
-  loadCharacterFrames(window.arnorGuardHome34Meta).then((frames) => {
+if (window.arnorGuardHome34Meta || document.scripts) {
+  loadCharacterFrames("arnorGuardHome34Meta").then((frames) => {
     homeStreetGuard = frames;
   }).catch((error) => {
     loadError = error instanceof Error ? error.message : String(error);
@@ -2715,7 +2735,7 @@ if (window.arnorGuardHome34Meta) {
   }).catch(error => console.warn("Granny walk unavailable", error));
 }
 
-loadCharacterFrames(window.zombieGrannyHome34Meta).then((frames) => {
+loadCharacterFrames("zombieGrannyHome34Meta").then((frames) => {
   homeZombieGranny = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
@@ -2727,7 +2747,7 @@ loadZombieFrames().then((frames) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadEnemyFrames(window.pitchforkZombie34Meta).then((frames) => {
+loadEnemyFrames("pitchforkZombie34Meta").then((frames) => {
   // The front row repeats the leading foot. Reflect only the legs below the tunic.
   const pose = frames.walkDown[2];
   const corrected = document.createElement("canvas");
@@ -2744,14 +2764,14 @@ loadEnemyFrames(window.pitchforkZombie34Meta).then((frames) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadEnemyFrames(window.fatZombie34Meta).then((frames) => {
+loadEnemyFrames("fatZombie34Meta").then((frames) => {
   completeBrutePoses(frames);
   fatZombieSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadEnemyFrames(window.bossZombie34Meta).then((frames) => {
+loadEnemyFrames("bossZombie34Meta").then((frames) => {
   frames.blockDown = frames.block;
   // Alternate the planted leg without reversing the sword or the armour.
   for (const [row, y, half] of [[frames.walkDown, 184, 54], [frames.walkUp, 197, 50]]) {
@@ -2774,37 +2794,37 @@ loadEnemyFrames(window.bossZombie34Meta).then((frames) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadCharacterFrames(window.headmanBoss34Meta).then((frames) => {
+loadCharacterFrames("headmanBoss34Meta").then((frames) => {
   headmanBossSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadCharacterFrames(window.mainNecromancer34Meta).then((frames) => {
+loadCharacterFrames("mainNecromancer34Meta").then((frames) => {
   mainNecromancerSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadCharacterFrames(window.skeletonShield34Meta).then((frames) => {
+loadCharacterFrames("skeletonShield34Meta").then((frames) => {
   skeletonShieldSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadCharacterFrames(window.skeletonArcher34Meta).then((frames) => {
+loadCharacterFrames("skeletonArcher34Meta").then((frames) => {
   skeletonArcherSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadCharacterFrames(window.deathKnight34Meta).then((frames) => {
+loadCharacterFrames("deathKnight34Meta").then((frames) => {
   deathKnightSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
 });
 
-loadCharacterFrames(window.arcaneKnight34Meta).then((frames) => {
+loadCharacterFrames("arcaneKnight34Meta").then((frames) => {
   arcaneKnightSprites = frames;
 }).catch((error) => {
   loadError = error instanceof Error ? error.message : String(error);
@@ -2815,7 +2835,6 @@ loadCharacterFrames(window.arcaneKnight34Meta).then((frames) => {
 state.saveAvailable = hasValidSaveGame();
 tryPlayTitleMusic();
 requestAnimationFrame(loop);
-const developerScene = DEVELOPER_MODE_ENABLED ? new URLSearchParams(window.location.search).get("dev") : null;
 const developerSaveTest = new URLSearchParams(window.location.search).get("saveTest") === "1";
 // The list is in achievementList.js. Developer scenes show the toasts but never touch the real progress.
 const achievementsAreSaved = !developerScene || developerSaveTest;
@@ -2970,6 +2989,16 @@ if (developerScene === "morningVoices") {
     const skeleton = DASKWOOD_PEASANT_SKELETON;
     startHomeMode("daskwood", { x: skeleton.interactX, y: skeleton.interactY + 48, dir: "up" });
   }, 0);
+} else if (developerScene === "barnMice" || developerScene === "houseMice") {
+  setTimeout(() => {
+    state.lang = "ru";
+    prepareDaskwoodProgress();
+    state.magicFlaskQuestStatus = "villageEntered";
+    pauseTitleMusic();
+    const spawn = { x: 580, y: 520, dir: "left" };
+    if (developerScene === "barnMice") startDaskwoodBarn(spawn);
+    else startHomeMode("daskwoodHouse", spawn);
+  }, 0);
 } else if (developerScene === "barnVoices") {
   setTimeout(() => {
     state.lang = "ru";
@@ -2999,6 +3028,14 @@ if (developerScene === "morningVoices") {
   });
 } else if (developerScene === "daskwoodScore") {
   setTimeout(() => showScorePreview(1), 0);
+} else if (developerScene === "daskwoodOwl") {
+  setTimeout(() => {
+    state.lang = "ru";
+    prepareDaskwoodProgress();
+    state.magicFlaskQuestStatus = "started";
+    pauseTitleMusic();
+    startHomeMode("daskwood", { x: 730, y: 530, dir: "left" });
+  }, 0);
 } else if (developerScene === "natureSounds") {
   setTimeout(() => showNaturePreview(1), 0);
 } else if (developerScene === "homeDoors") {
@@ -3016,6 +3053,14 @@ if (developerScene === "morningVoices") {
     state.flakyQuestStatus = "complete";
     state.doorQuestStatus = "armed";
     startHomeMode("street", { x: 790, y: 690, dir: "left" });
+  }, 0);
+} else if (developerScene === "streetBridge") {
+  setTimeout(() => {
+    state.lang = "ru";
+    state.homeMirielOutfit = "combat";
+    state.flakyQuestStatus = "complete";
+    state.doorQuestStatus = "armed";
+    startHomeMode("street", { x: 1500, y: 866, dir: "right" });
   }, 0);
 } else if (developerScene === "streetCanal") {
   setTimeout(() => {
@@ -3154,7 +3199,7 @@ function dialogueChoiceLabel(choice) {
 }
 
 async function loadMirielFrames() {
-  const frames = await loadCharacterFrames(window.miriel34Meta);
+  const frames = await loadCharacterFrames("miriel34Meta");
   const rest = frames.hair[0];
   // Keep the boots fixed below the moving tip of the bow.
   function composite(frame, paint) {
@@ -3189,7 +3234,28 @@ async function loadMirielFrames() {
   return frames;
 }
 
+// A failed <script> request leaves no frame table for the image loader to retry.
+// Reuse the original URL (including its version) and wait for the named export.
+async function recoverFrameTable(name) {
+  const tag = Array.from(document.scripts || []).find(s => s.src.split("?")[0].endsWith("/" + name + ".js"));
+  if (tag) {
+    for (const delay of IMAGE_RETRY_DELAYS) {
+      await new Promise(resolve => setTimeout(resolve, delay));
+      if (window[name]) return window[name];
+      await new Promise(resolve => {
+        const retry = document.createElement("script");
+        retry.onload = retry.onerror = () => { retry.remove(); resolve(); };
+        retry.src = tag.src;
+        document.head.appendChild(retry);
+      });
+      if (window[name]) return window[name];
+    }
+  }
+  throw new Error("Could not load sprite data: " + name + ".js");
+}
+
 async function loadCharacterFrames(meta) {
+  if (typeof meta === "string") meta = window[meta] || await recoverFrameTable(meta);
   const result = {};
 
   for (const [group, frames] of Object.entries(meta)) {
@@ -3203,10 +3269,11 @@ async function loadCharacterFrames(meta) {
 }
 
 async function loadZombieFrames() {
-  return loadEnemyFrames(window.zombie34Meta);
+  return loadEnemyFrames("zombie34Meta");
 }
 
 async function loadEnemyFrames(meta) {
+  if (typeof meta === "string") meta = window[meta] || await recoverFrameTable(meta);
   const attackFrames = await loadFrameList(meta.attack);
   const attackUpFrames = await loadFrameList(meta.attackUp);
   const result = {
@@ -3249,8 +3316,6 @@ async function loadFrame(frame) {
 }
 
 // One lost picture would hide the whole character until a reload, so try it again first.
-const IMAGE_RETRY_DELAYS = [250, 700, 1500, 3000];
-
 function loadImage(src, attempt = 0) {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -3450,6 +3515,7 @@ function updateStory(dt) {
 }
 
 function updateHome(dt, idleDt = dt) {
+  if (state.homeLocation === "daskwood" && !document.hidden) hollowTime = (hollowTime + dt) % 29;
   if (state.sceneFade > 0) state.sceneFade = Math.max(0, state.sceneFade - dt);
   if (state.homeLocation === "bathroom") {
     bath.update(dt);
@@ -3466,6 +3532,9 @@ function updateHome(dt, idleDt = dt) {
     gardenFlakySwimmer.update(dt);
   }
   if (state.homeLocation === "street") {
+    const idle = !state.homeDialogueNode && !document.hidden && !player.homeVelX && !player.homeVelY &&
+      !controls.left && !controls.right && !controls.up && !controls.down;
+    streetRiverRenderer?.update(dt, player, idle);
     streetBirds.update(dt, developerScene !== "streetBirds");
     if (developerScene === "streetBirds" && !streetBirds.flights.length && imageReady(homeImages.streetBirds)) {
       previewStreetBird(nextPreviewBird, false);
@@ -8179,6 +8248,7 @@ function finishCombatCinematic() {
   if (cinematic === "cryptNote") {
     state.cryptClueFound = true;
     altarOpeningAt = performance.now() / 1000;
+    altarOpeningVoice = state.sfxVolume ? playSfx(altarOpeningSound, 0.74) : null;
     state.lightArrowSkillUnlocked = true;
     player.lightArrowSkillCooldown = 0;
     showLevelMessage(t("lightArrowSkillLearned"), 6.0);
@@ -9694,7 +9764,10 @@ function drawHomeLocationEffects(location, time) {
     bath.drawDoor();
   }
   else if (location.imageKey === "kitchen") drawKitchenCauldron(time);
-  else if (location.imageKey === "daskwood") drawOutdoorLanterns(time, daskwoodLanterns);
+  else if (location.imageKey === "daskwood") {
+    drawOutdoorLanterns(time, daskwoodLanterns);
+    drawHollowEyes();
+  }
   else if (location.imageKey === "forest1") drawForestPond(time);
   else if (location.imageKey === "street") {
     drawStreetRiver(time);
@@ -9711,7 +9784,11 @@ let streetRiverRenderer = null;
 function drawStreetRiver(time) {
   if (!imageReady(locationImages.street)) return;
   if (!streetRiverRenderer) {
-    streetRiverRenderer = window.createStreetRiverRenderer(locationImages.street);
+    streetRiverRenderer = window.createStreetRiverRenderer(locationImages.street, index => {
+      if (!document.hidden && state.sfxVolume) {
+        playSfx(volleySplashes[index % volleySplashes.length], streetRiverGain() * .52);
+      }
+    }, homeImages.bridgeCouple);
   }
   ctx.save();
   ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
@@ -9960,6 +10037,57 @@ function getLanternGlow() {
     light.fillRect(0, 0, 256, 256);
   }
   return lanternGlow;
+}
+
+// Only the eyes are visible inside the large hollow left of the winding road.
+let hollowTime = 0;
+const hollowVisits = [
+  { start: 1.2, end: 7.4, blinks: [3.15, 5.86, 6.22] },
+  { start: 11.6, end: 15.7, blinks: [13.1] },
+  { start: 21.3, end: 26.8, blinks: [22.8, 25.46] },
+];
+function drawHollowEyes() {
+  const visit = hollowVisits.find(v => hollowTime >= v.start && hollowTime < v.end);
+  if (!visit) return;
+  const reveal = Math.min(1, (hollowTime - visit.start) / .55, (visit.end - hollowTime) / .72);
+  let open = 1;
+  for (const blink of visit.blinks) {
+    const age = hollowTime - blink;
+    if (age > -.085 && age < .16) open = clamp((Math.abs(age) - .025) / (age < 0 ? .06 : .135), 0, 1);
+  }
+  if (!open) return;
+  ctx.save();
+  ctx.translate(400 - Math.round(camera.x), 375 - Math.round(camera.y));
+  ctx.globalAlpha = reveal * reveal * (3 - 2 * reveal);
+  for (const x of [-7, 7]) {
+    ctx.save();
+    ctx.translate(x, 0);
+    const glow = ctx.createRadialGradient(0, 0, 3, 0, 0, 9);
+    glow.addColorStop(0, `rgba(255,142,18,${.32 * open})`);
+    glow.addColorStop(1, "rgba(245,95,0,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(-9, -9, 18, 18);
+    // Close the lids over the iris without squashing its round pupil.
+    ctx.beginPath();
+    ctx.rect(-6, -5 * open, 12, 10 * open);
+    ctx.clip();
+    ctx.fillStyle = "#ba580d";
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffbf36";
+    ctx.beginPath();
+    ctx.arc(0, .4, 4.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#110e08";
+    ctx.beginPath();
+    ctx.arc(.3, .3, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fffad1";
+    ctx.fillRect(-2, -2, 2, 2);
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 // Glass centre, pool of light on the path, and relative brightness.
@@ -10542,6 +10670,12 @@ function drawHomeEntities(time) {
     entities.push({ type: "torenPond", y: TOREN_POND.y });
   }
   if (state.homeLocation === "street") {
+    if (streetRiverRenderer) {
+      for (const person of streetRiverRenderer.couple) {
+        entities.push({ type: "bridgeFeeder", y: person.y, person });
+      }
+      entities.push({ type: "breadFlight", y: HOME_MAP_H });
+    }
     entities.push({ type: "streetGuardPost", y: streetGuardHome.y });
     entities.push({ type: "oldTownsman", y: oldTownsmanHome.y });
   }
@@ -10586,6 +10720,8 @@ function drawHomeEntities(time) {
     else if (entity.type === "oldTownsman") drawHomeCharacter(homeOldTownsman, oldTownsmanHome, time, HOME_OLD_TOWNSMAN_SCALE);
     else if (entity.type === "forestZombie") drawHomeZombie(time);
     else if (entity.type === "torenPond") drawTorenPond(time);
+    else if (entity.type === "bridgeFeeder") streetRiverRenderer.drawPerson(ctx, camera, entity.person);
+    else if (entity.type === "breadFlight") streetRiverRenderer.drawBread(ctx, camera);
     else if (entity.type === "streetGuardPost") drawStreetGuardPost(time);
     else if (entity.type === "ambientMouse") drawAmbientMouse(ctx, homeImages.ambientMouse, entity.mouse, camera);
     else if (entity.type === "gardenButterfly") drawGardenButterfly(ctx, homeImages.gardenButterflies, entity.butterfly, camera);
@@ -11986,7 +12122,7 @@ function drawNecromancerProjection(time) {
 function drawCryptAltarPassage(time) {
   const stairs = locationImages.cryptAltarStairs;
   if (imageReady(stairs)) {
-    const p = clamp((time - altarOpeningAt) / 1.25, 0, 1);
+    const p = altarOpeningProgress(time);
     const gap = Math.round(104 * p * p * (3 - 2 * p));
     ctx.save();
     ctx.translate(CRYPT_ALTAR_PASSAGE.x - Math.round(camera.x), 234 - Math.round(camera.y));
@@ -17170,6 +17306,8 @@ function isDaskwoodMusicLocation(locationId = state.homeLocation) {
 }
 
 function startHomeMode(locationId = "bedroom", spawn = null) {
+  if (locationId === "daskwood") hollowTime = 0;
+  streetRiverRenderer?.reset();
   morningVoice.pause();
   streetGuardGreeting.visibleTime = 0;
   streetGuardGreeting.armed = true;
@@ -17742,6 +17880,7 @@ function chooseHomeDialogue(index) {
 
 function startCryptLocation(locationId, spawn) {
   altarOpeningAt = -Infinity;
+  altarOpeningVoice = null;
   state.screen = "game";
   state.combatLocation = locationId;
   state.paused = false;
@@ -20436,6 +20575,7 @@ function applyAudioVolumes() {
   flakyPoolSound.volume = clamp(homePoolAmbienceTarget() * (state.paused ? 0.38 : 1), 0, 1);
   fireplaceSound.volume = clamp(homeFireplaceTarget() * (state.paused ? 0.38 : 1), 0, 1);
   streetFountainSound.volume = clamp(homeFountainAmbienceTarget() * (state.paused ? 0.38 : 1), 0, 1);
+  streetRiverSound.volume = state.sfxVolume * streetRiverGain() * (state.paused ? .38 : 1);
   woodlandSound.volume = natureVolume(woodlandSound);
   gardenBirdSound.volume = natureVolume(gardenBirdSound);
   for (const track of homeMusicTracks) {
@@ -20629,6 +20769,7 @@ function updateHomeAmbience(dt) {
   updateLoopingAmbience(flakyPoolSound, homePoolAmbienceTarget() * pauseMultiplier, dt);
   updateLoopingAmbience(fireplaceSound, homeFireplaceTarget() * pauseMultiplier, dt);
   updateLoopingAmbience(streetFountainSound, homeFountainAmbienceTarget() * pauseMultiplier, dt);
+  updateLoopingAmbience(streetRiverSound, state.sfxVolume * streetRiverGain() * pauseMultiplier, dt);
 }
 
 function homePoolAmbienceTarget() {
@@ -20656,6 +20797,15 @@ function homeFireplaceTarget() {
   const distance = Math.hypot(player.x - hearth.x, player.y - hearth.y);
   const fade = distanceFade(distance, 155, 675);
   return state.sfxVolume * hearth.volume * fade * fade * (3 - 2 * fade);
+}
+
+function streetRiverGain() {
+  if (state.screen !== "home" || state.homeLocation !== "street") return 0;
+  // Nearest point along the canal, from the dark arch to the far bank.
+  const x = player.x - 1340, y = player.y - 920;
+  const u = clamp((x * 320 - y * 200) / (320 ** 2 + 200 ** 2), 0, 1);
+  const fade = distanceFade(Math.hypot(x - 320 * u, y + 200 * u), 112, 490);
+  return .8 * fade * fade * (3 - 2 * fade);
 }
 
 function homeFountainAmbienceTarget() {
@@ -20689,7 +20839,7 @@ function updateLoopingAmbience(sound, targetVolume, dt) {
 function stopHomeAmbience() {
   stopHouseCreak();
   stopNightBird();
-  for (const sound of [flakyPoolSound, streetFountainSound, fireplaceSound, woodlandSound, gardenBirdSound]) {
+  for (const sound of [flakyPoolSound, streetFountainSound, streetRiverSound, fireplaceSound, woodlandSound, gardenBirdSound]) {
     sound.pause();
     sound.currentTime = 0;
     sound.volume = 0;
