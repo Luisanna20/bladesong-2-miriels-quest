@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "build_date": "2026-12-29",
+  "build_date": "2026-12-30",
   "developer_mode": false,
   "optimized": true,
   "files": {
@@ -10,7 +10,7 @@
     },
     "README.txt": {
       "bytes": 2365,
-      "sha256": "add351954962fb82295a798f76fc49141e38d192f5c1f1e1064a02dc4c38c703"
+      "sha256": "16329fdaacf560abd2334e5b2ffd33d19e222ba4d9c46aab009fa557f6e022ac"
     },
     "assets/arcane_knight_34/attackDown/frame-0.webp": {
       "bytes": 77296,
@@ -348,6 +348,18 @@
       "bytes": 1610,
       "sha256": "20e460a594123c2658b6de4aa742aa7754b15b2887325b2b1fd62edf5b5115d5"
     },
+    "assets/audio/ambience/barracks-draft.mp3": {
+      "bytes": 195380,
+      "sha256": "a2737ed1602c3274b979008f302f5653734a39a6fb42e5f1964966c86cb28182"
+    },
+    "assets/audio/ambience/bone-echo.mp3": {
+      "bytes": 91700,
+      "sha256": "a96e1c0ded60e9c9cab647de5177ba06a1780ff2883bd26c4215faf213210077"
+    },
+    "assets/audio/ambience/bone-fall.mp3": {
+      "bytes": 38900,
+      "sha256": "521201a3e9203d66668bece29a8219d330b5ad5e1b95842ec65934e0f6db4968"
+    },
     "assets/audio/ambience/creak-beam.mp3": {
       "bytes": 143372,
       "sha256": "50fee0e017fe04509d53cf420f534975fbcb36987973d5353e3d9847b4b7efb4"
@@ -359,6 +371,18 @@
     "assets/audio/ambience/creak-shutter.mp3": {
       "bytes": 52988,
       "sha256": "6e6bac922a840cab4b0d4067d8573ddddf7ac81c8b05de48a830776e99924144"
+    },
+    "assets/audio/ambience/crypt-howl.mp3": {
+      "bytes": 188515,
+      "sha256": "9bde52ec9f70eb63e8632b751d7445884678fff2eefb53e9d6b01cd6454b3d7d"
+    },
+    "assets/audio/ambience/crypt-wind.mp3": {
+      "bytes": 202938,
+      "sha256": "3de09b14a59f9a6a68bfb83217645856df92524718dd1d29bb526c6bb58d8313"
+    },
+    "assets/audio/ambience/crypt-wings.mp3": {
+      "bytes": 48621,
+      "sha256": "b42a289fe2908499c283681c83f77519f7e51a8ecfb19fc047fa42d5d69ab8d3"
     },
     "assets/audio/ambience/garden.ogg": {
       "bytes": 768632,
@@ -375,6 +399,14 @@
     "assets/audio/ambience/street-river.mp3": {
       "bytes": 491828,
       "sha256": "8d3bd581f9c5e0f010eea96d5a55be5b6947dbc445de31b011b52ef29d029607"
+    },
+    "assets/audio/ambience/village-cicadas.mp3": {
+      "bytes": 490892,
+      "sha256": "3fd4a68a799885add5394d5f5722b92a47bc335e931833d88b8af5d95739875f"
+    },
+    "assets/audio/ambience/village-crow.mp3": {
+      "bytes": 16724,
+      "sha256": "700f733b1f376bb2f2399642b429b7094da615ddb6d7ac5bb5d13849b5c15177"
     },
     "assets/audio/ambience/woodland.ogg": {
       "bytes": 799087,
@@ -632,6 +664,10 @@
       "bytes": 17243,
       "sha256": "76a5843d684d979e9f58cb146397467482c13be9332f516bed70a7492a0055b1"
     },
+    "assets/audio/castle/falling-plate.mp3": {
+      "bytes": 51212,
+      "sha256": "c3eee863f180b8e563b3c5a6cea0ed914a8a35c1cd0cd681db2cfc42639a6413"
+    },
     "assets/audio/castle/fantasy/heavy-sword-hit-1.ogg": {
       "bytes": 10767,
       "sha256": "f5f8ffc3a04dedbf2d791502bbf43d9c2f371843491be3ef6528bea0413fe3b4"
@@ -720,6 +756,14 @@
       "bytes": 4306876,
       "sha256": "b902c0f7af1f5d96dbb33c76245a45209bdfeb37b3ccfb5a4f87a2ebdc426b89"
     },
+    "assets/audio/crypt-en/bats.mp3": {
+      "bytes": 41900,
+      "sha256": "bd01c7cc73cd36681806e3d0c40940217ab85ec566087b2ba382cf5428989b67"
+    },
+    "assets/audio/crypt-en/last-minions.mp3": {
+      "bytes": 95612,
+      "sha256": "31cf4b5a99a1a44f797fed2621cab9e8f4cde9a54c99281107f4a6fbfd2456a8"
+    },
     "assets/audio/crypt-en/strange-place.mp3": {
       "bytes": 126812,
       "sha256": "2c83ad980e0e7bac9d4b6edc6d0dffa22a72e011ad495e5d0994f3c94f125862"
@@ -747,6 +791,10 @@
     "assets/audio/doors/bathroom.ogg": {
       "bytes": 10303,
       "sha256": "9be20b9b87f11f8447c39c1a508111aa5dfbc3754c28435cd72e0432f4fa27b1"
+    },
+    "assets/audio/doors/crypt-lid.mp3": {
+      "bytes": 10796,
+      "sha256": "0c2e5ada6299d89804f793470f200e0fa93c752725f2161719600fe267052a4a"
     },
     "assets/audio/doors/front.ogg": {
       "bytes": 11062,
@@ -1656,9 +1704,21 @@
       "bytes": 126256,
       "sha256": "7d224e6626d0391be4bc2d4495cae85e1999ee86a7c584649143752f4b24e1dd"
     },
+    "assets/characters/ambient/forest-wildlife.webp": {
+      "bytes": 33074,
+      "sha256": "3aea79eae63269e946a9596981273b075b082ee49bf88eeaf235dbd7a0ab019a"
+    },
+    "assets/characters/ambient/gallery-rat.webp": {
+      "bytes": 127556,
+      "sha256": "268a1a3bc77d80a0d27fe3199c29f0aafd013049ac1f9afcabad086338f5289a"
+    },
     "assets/characters/ambient/garden-butterflies-v1.webp": {
       "bytes": 230884,
       "sha256": "4b20b2c63d6a5567a6b05556cc50de20969ce3ea651ca1871253ae02648ce401"
+    },
+    "assets/characters/ambient/red-squirrel.webp": {
+      "bytes": 1494,
+      "sha256": "df306eff8332c41c9c15d770d422f47bd7214c8b070e02d607367abe280af5cc"
     },
     "assets/characters/ambient/street-birds-v2.webp": {
       "bytes": 101434,
@@ -1699,6 +1759,14 @@
     "assets/characters/toren/toren-pond-poses-v1.webp": {
       "bytes": 243414,
       "sha256": "af60425aaf4e71be8c687acefa454712bbc416e4825b251621c20cb2b773a989"
+    },
+    "assets/characters/twin-blades-painted.webp": {
+      "bytes": 2213706,
+      "sha256": "b2d4df2675540cb4434307f82eef37c6ded68f333a3adf6fc2441f517753cfd5"
+    },
+    "assets/characters/twin-blades-soul.webp": {
+      "bytes": 289836,
+      "sha256": "35ff65473194135320baed0272a08c6f2fc1dbd555b8fb7c2bcb8c348f952c55"
     },
     "assets/death_knight_34/attackDown/frame-0.webp": {
       "bytes": 88716,
@@ -1883,6 +1951,10 @@
     "assets/effects/crypt-brazier-flame-frame-3.webp": {
       "bytes": 26190,
       "sha256": "021c357ada31d6efedb640c2387264d65ad26b1036fe814285d7f626b8e660c1"
+    },
+    "assets/effects/crypt-graves.webp": {
+      "bytes": 122806,
+      "sha256": "f162ed5705a10c696bf6905483b78cb153fbeb64938f0bbc5f849b40d68542a1"
     },
     "assets/effects/headman-aoe-sheet-alpha.webp": {
       "bytes": 219402,
@@ -2864,6 +2936,10 @@
       "bytes": 330382,
       "sha256": "ce7709c48f319a361f8895ebad561441ec21acea4041ecbdb070b5c2b4b917c8"
     },
+    "assets/locations/crypt/crypt-twin-blades.webp": {
+      "bytes": 439410,
+      "sha256": "3f9d545bb219f08a4abbf6a53212b901384e7effc6667c5ee229f1b53b11baaa"
+    },
     "assets/locations/crypt/lower-catacomb.webp": {
       "bytes": 436666,
       "sha256": "f04204301d57a67287921d6443820a1ab95f1a34e6649224eb3fcc3df68a9abe"
@@ -2891,6 +2967,10 @@
     "assets/locations/daskwood-town-hall.webp": {
       "bytes": 234190,
       "sha256": "8951ef3ff4646bee8e95662a94487fb7f83a760ae65f44410b9c24242121224d"
+    },
+    "assets/locations/daskwood-village-v2-2508.webp": {
+      "bytes": 386456,
+      "sha256": "395e0922287ca2bff497a1f320f8e7eeda244065c258011e882eab379e5e2d89"
     },
     "assets/locations/daskwood-village.webp": {
       "bytes": 325356,
@@ -2932,6 +3012,10 @@
       "bytes": 4482,
       "sha256": "77b7a26a43cd1e2ccae559cbe0c59de63e61c0e0ec46e9a4423d8f6c1e665a97"
     },
+    "assets/locations/overlays/barracks-bare-stone-v1.webp": {
+      "bytes": 40844,
+      "sha256": "3211d6a4c7c562626ea8a8c452ab603f027c8f20c4d37ee583aa5851493868b8"
+    },
     "assets/locations/overlays/canal-source.js": {
       "bytes": 231606,
       "sha256": "83c4b133f9f5284433c12387a48613db4fcf02405b944bba93b045f4ea07238d"
@@ -2967,6 +3051,10 @@
     "assets/locations/overlays/daskwood-village-house-left.webp": {
       "bytes": 26136,
       "sha256": "ceae0e6e839ca955705a6d53020c448c30263bec182f346acc7a01991fc01fe3"
+    },
+    "assets/locations/overlays/daskwood-village-mist-v1.webp": {
+      "bytes": 22380,
+      "sha256": "0ead358f743e41fa627800f4a9790feb9200a3d96c772049270a577956d48a9b"
     },
     "assets/locations/overlays/garden-flaky-anim-v1-frame-0.webp": {
       "bytes": 50226,
@@ -5205,8 +5293,8 @@
       "sha256": "2333c5a119f88669b98799142968f07ae1b7f05784b7538ca364a09e56eda364"
     },
     "index.html": {
-      "bytes": 3392,
-      "sha256": "a1552268de73546670e444602d824805ec1d050c28e2b64adddebc9e087c3b9c"
+      "bytes": 3963,
+      "sha256": "c652237d29237dbd2a241d4dd4101bf7a1cdfbda9e8fcf7301a4055e5878b3af"
     },
     "src/achievementList.js": {
       "bytes": 11116,
@@ -5236,6 +5324,14 @@
       "bytes": 6510,
       "sha256": "048543eef990bf2c12d16e5d4934111679ed9d38494c935ab98135fcf48d9d78"
     },
+    "src/barracksArmor.js": {
+      "bytes": 6459,
+      "sha256": "f537e885f9099b829994baae689e4f25c8d74e0e5f2c789796f309de58b86249"
+    },
+    "src/barracksDraft.js": {
+      "bytes": 6164,
+      "sha256": "21e29b0714a95f384df1df753426e51aa1f429b7e6943be8cb55d4fecb957a2c"
+    },
     "src/bathToys.js": {
       "bytes": 18942,
       "sha256": "a7d334e10c5f348d9a7d8625e9b630071eeddd0925091fbb63067d723488b668"
@@ -5244,6 +5340,10 @@
       "bytes": 27521,
       "sha256": "a7d1b7166213c41274943513f8c53772485d286962d4ab728a26f02048f0f4bc"
     },
+    "src/boneGallery.js": {
+      "bytes": 5793,
+      "sha256": "a89a9ddfec9a20d61f09c6019261353aca7dc25321c5372163679aac87cef5cf"
+    },
     "src/bossZombie34Meta.js": {
       "bytes": 1907,
       "sha256": "d8bd77937d2339725d94e9cd626e60ec5a8aaec89e2398008da7778d3559da1f"
@@ -5251,6 +5351,18 @@
     "src/config.js": {
       "bytes": 294,
       "sha256": "b5a916c581b2b8323cb945143cf5ad4fddd3da04386ea92fb8e29114c9d9bf3a"
+    },
+    "src/cryptBats.js": {
+      "bytes": 5591,
+      "sha256": "11283330b31a1ed4410322ed50a1ec81bb6089533312e7e8176b92f2a881b4ea"
+    },
+    "src/cryptGraves.js": {
+      "bytes": 10705,
+      "sha256": "87b93b4a2199c7097658f67fa60ab72185c510e0099c20bf7d847961586b0bfe"
+    },
+    "src/daskwoodVillageV2.js": {
+      "bytes": 6833,
+      "sha256": "5a5d857c54bf8b3ef9cf9e67a51f7379c0bd0b717484b3d5ceb01bbec2973c3e"
     },
     "src/deathKnight34Meta.js": {
       "bytes": 988,
@@ -5284,9 +5396,13 @@
       "bytes": 5900,
       "sha256": "5ad0f416664fd72cf74b7fe233ab4bf3948dbc631272453ca016a0d1fed3e7b3"
     },
+    "src/forestWildlife.js": {
+      "bytes": 4969,
+      "sha256": "041301bbd80a159c5e405a587bd5e835a63dcfa819ff7eadfd4df6aae3509578"
+    },
     "src/game.js": {
-      "bytes": 797864,
-      "sha256": "cd0f5834de1fc7643fc317ace5945e004d6d762f909ebca565ec3b30cac00f89"
+      "bytes": 824035,
+      "sha256": "8a78a70550033fce0f8ccc38299decded906766c1e04f5f58f0cce6774f0f699"
     },
     "src/gameFeel.js": {
       "bytes": 4859,
@@ -5329,8 +5445,8 @@
       "sha256": "4026f49231626d385cf9334a2c744347db58a4c21e2c5039a795178241f75c99"
     },
     "src/i18n.js": {
-      "bytes": 168599,
-      "sha256": "3db5b207c8370eaaf4456e1ae4abb62ed102fce13155d6bb2026414fba04db97"
+      "bytes": 174177,
+      "sha256": "76588f8b0702191e343099fd032dae846aeace0f7fd2fc67b332b060632750a0"
     },
     "src/katarinaHome34Meta.js": {
       "bytes": 4267,
@@ -5391,6 +5507,18 @@
     "src/styles.css": {
       "bytes": 587,
       "sha256": "1b8877c04539e5418b999f9ba487e24cc2fe61e104ac181b9e22bf2d96049b57"
+    },
+    "src/twinBlades.js": {
+      "bytes": 20963,
+      "sha256": "e733d9f8f0b4efb6fd09da9023a1f3f99768925f138dc09e1aa1818832fef281"
+    },
+    "src/villageCrows.js": {
+      "bytes": 5373,
+      "sha256": "04fb7c619685d3ece5dde5f63dee544568b86f203ec6c54522ccecff326c3171"
+    },
+    "src/villageMist.js": {
+      "bytes": 3491,
+      "sha256": "8bca457f4ed48e26f482360ef8474e51c15a5056053d4119bea9fe7e679ec66f"
     },
     "src/zombie34Meta.js": {
       "bytes": 1651,

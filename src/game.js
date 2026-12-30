@@ -32,6 +32,7 @@ const COMBAT_LOCATION_CRYPT_BRAZIER = "cryptBrazier";
 const COMBAT_LOCATION_CRYPT_AMBUSH = "cryptAmbush";
 const COMBAT_LOCATION_CRYPT_ALTAR = "cryptAltar";
 const COMBAT_LOCATION_LOWER_CATACOMB = "lowerCatacomb";
+const COMBAT_LOCATION_TWIN_BLADES = "twinBlades";
 const COMBAT_LOCATION_TUNNEL_BONE_GALLERY = "tunnelBoneGallery";
 const COMBAT_LOCATION_TUNNEL_FLOODED_ECHO = "tunnelFloodedEcho";
 const COMBAT_LOCATION_TUNNEL_BOUND_SOULS = "tunnelBoundSouls";
@@ -248,7 +249,6 @@ const SKELETON_ARCHER_SCALE = 0.38;
 const SKELETON_ARCHER_HP = 3;
 const SKELETON_ARCHER_SPEED = 46;
 const SKELETON_ARCHER_MIN_RANGE = 270;
-const SKELETON_ARCHER_MAX_RANGE = 430;
 const SKELETON_ARCHER_SHOT_COOLDOWN = 2.8;
 const SKELETON_ARCHER_DRAW_TIME = 1;
 const SKELETON_ARROW_SPEED = 430;
@@ -391,7 +391,10 @@ const EXIT_ZONES = [
   { id: "west", x1: 0, y1: 360, x2: 260, y2: 535 },
   { id: "east", x1: 1390, y1: 365, x2: 1600, y2: 505 },
 ];
-const DASKWOOD_VILLAGE_SPAWN = { x: 210, y: 280, dir: "right" };
+// The first layout stays reachable with ?dev=villageV1 for comparison.
+const villageV2 = developerScene === "villageV1" ? null : createDaskwoodVillageV2();
+let closedBarnFront = null;
+const DASKWOOD_VILLAGE_SPAWN = villageV2?.spawn || { x: 210, y: 280, dir: "right" };
 const DASKWOOD_OUTSKIRTS_GATE_SPAWN = { x: 1320, y: 230, dir: "left" };
 const DASKWOOD_CLEARING_RETURN_SPAWN = { x: 1340, y: 455, dir: "left" };
 const DASKWOOD_PEASANT_SKELETON = {
@@ -405,12 +408,12 @@ const DASKWOOD_PEASANT_SKELETON = {
   labelKey: "homeInspectPeasantSkeleton",
 };
 const DASKWOOD_BARN_SPAWN = { x: 330, y: 735, dir: "up" };
-const DASKWOOD_BARN_VILLAGE_RETURN_SPAWN = { x: 275, y: 684, dir: "down" };
+const DASKWOOD_BARN_VILLAGE_RETURN_SPAWN = villageV2?.returns.barn || { x: 275, y: 684, dir: "down" };
 const DASKWOOD_HOUSE_SPAWN = { x: 835, y: 805, dir: "up" };
-const DASKWOOD_HOUSE_VILLAGE_RETURN_SPAWN = { x: 750, y: 430, dir: "down" };
+const DASKWOOD_HOUSE_VILLAGE_RETURN_SPAWN = villageV2?.returns.centerHouse || { x: 750, y: 430, dir: "down" };
 const DASKWOOD_TOWN_HALL_SPAWN = { x: 836, y: 830, dir: "up" };
 const DASKWOOD_TOWN_HALL_BOSS_SPAWN = { x: 836, y: 315, dir: "down" };
-const DASKWOOD_TOWN_HALL_VILLAGE_RETURN_SPAWN = { x: 1128, y: 755, dir: "down" };
+const DASKWOOD_TOWN_HALL_VILLAGE_RETURN_SPAWN = villageV2?.returns.church || { x: 1128, y: 755, dir: "down" };
 const DASKWOOD_TOWN_HALL_SUMMON_SPAWNS = [
   { x: 790, y: 820 },
   { x: 882, y: 820 },
@@ -443,11 +446,6 @@ const CRYPT_BRAZIER_FLAME_OFFSETS = [
 let cryptBrazierFlameTuneSelected = 0;
 let cryptBrazierFlameTuneScale = 1.5;
 const CRYPT_BRAZIER_SEQUENCE = [0, 2, 1];
-const CRYPT_BRAZIER_ARCHER_SPAWNS = [
-  { x: 300, y: 430 },
-  { x: 1370, y: 430 },
-  { x: 836, y: 735 },
-];
 const CRYPT_AMBUSH_CHEST = { x: 1320, y: 244, radius: 128 };
 const CRYPT_ALTAR_NOTE = { x: 836, y: 286, radius: 118 };
 const CRYPT_ALTAR_PASSAGE = { x: 836, y: 300, radius: 128 };
@@ -546,7 +544,7 @@ const DASKWOOD_TOWN_HALL_EXIT = {
   y2: 930,
 };
 const DASKWOOD_HEADMAN_NOTE_RADIUS = 104;
-const DASKWOOD_VILLAGE_EXIT = {
+const DASKWOOD_VILLAGE_EXIT = villageV2?.exit || {
   id: "west", arrow: [28, 6, 3],
   labelKey: "villageExit",
   x: 120,
@@ -602,6 +600,11 @@ const DASKWOOD_VILLAGE_ENTRIES = [
   { id: "centerHouse", arrow: [-19, 10, 0], x: 750, y: 375, labelKey: "villageEnterHouse", targetScreen: "daskwoodHouse" },
   { id: "church", arrow: [0, 20, 0], x: 1128, y: 729, labelKey: "villageEnterCouncil", targetScreen: "daskwoodTownHall", requiresHealingSkill: true },
 ];
+if (villageV2) {
+  for (const entry of DASKWOOD_VILLAGE_ENTRIES) {
+    Object.assign(entry, villageV2.doors[entry.id], { arrow: [0,0,0] });
+  }
+}
 const DASKWOOD_VILLAGE_OVERLAYS = [
   { imageKey: "daskwoodVillageHouseCenter", depthY: 340, occluderBottomY: 340, blocksArrows: true, hitbox: { x1: 658, y1: 114, x2: 953, y2: 390 } },
   { imageKey: "daskwoodVillageHouseLeft", depthY: 590, occluderBottomY: 590, blocksArrows: true, hitbox: { x1: 198, y1: 409, x2: 548, y2: 706 } },
@@ -674,12 +677,14 @@ const state = {
   lightArrowSkillUnlocked: false,
   flaskHealSkillUnlocked: false,
   magicFlaskQuestStatus: "notStarted",
+  magicFlaskGrannyMet: false,
   magicFlaskGrannyAsked: false,
   magicFlaskCapCollected: false,
   magicFlaskBottleDropped: false,
   magicFlaskBottleCollected: false,
   magicFlaskRiddleStep: 0,
   torenMeeting: "unknown", // "notMet", "met", or "unknown" for saves made before it was tracked
+  barnVisited: false,
   barnEncounterStatus: "calm",
   barnDoorHp: DASKWOOD_BARN_DOOR_TARGET.maxHp,
   barnDoorHitFlash: 0,
@@ -695,15 +700,18 @@ const state = {
   cryptBrazierLit: [false, false, false],
   cryptBrazierProgress: 0,
   cryptBrazierFailureTime: 0,
+  cryptBatsSeen: false,
   cryptBrazierThoughtHeard: false,
   cryptAmbushStatus: "locked",
   cryptRustyKeyCollected: false,
   cryptClueFound: false,
   lowerCatacombCleared: false,
+  twinBladesCleared: false,
   tunnelRoomsCleared: [false, false, false],
   castleThresholdStatus: "unvisited",
   castleThresholdDoorClosed: false,
   deadBarracksStatus: "unvisited",
+  barracksArmorDown: Array(6).fill(false),
   deadBarracksFirstDeathKind: null,
   deadBarracksPairTimer: 0,
   hallIntroSeen: false,
@@ -826,12 +834,14 @@ const SAVE_PROGRESS_KEYS = [
   "lightArrowSkillUnlocked",
   "flaskHealSkillUnlocked",
   "magicFlaskQuestStatus",
+  "magicFlaskGrannyMet",
   "magicFlaskGrannyAsked",
   "magicFlaskCapCollected",
   "magicFlaskBottleDropped",
   "magicFlaskBottleCollected",
   "magicFlaskRiddleStep",
   "torenMeeting",
+  "barnVisited",
   "barnEncounterStatus",
   "barnDoorHp",
   "townHallBossDefeated",
@@ -841,15 +851,18 @@ const SAVE_PROGRESS_KEYS = [
   "headmanNoteY",
   "cryptBrazierLit",
   "cryptBrazierProgress",
+  "cryptBatsSeen",
   "cryptBrazierThoughtHeard",
   "cryptAmbushStatus",
   "cryptRustyKeyCollected",
   "cryptClueFound",
   "lowerCatacombCleared",
+  "twinBladesCleared",
   "tunnelRoomsCleared",
   "castleThresholdStatus",
   "castleThresholdDoorClosed",
   "deadBarracksStatus",
+  "barracksArmorDown",
   "hallIntroSeen",
   "gameCompleted",
   "freeRoam",
@@ -866,6 +879,7 @@ const SAVE_COMBAT_LOCATIONS = [
   COMBAT_LOCATION_CRYPT_AMBUSH,
   COMBAT_LOCATION_CRYPT_ALTAR,
   COMBAT_LOCATION_LOWER_CATACOMB,
+  COMBAT_LOCATION_TWIN_BLADES,
   COMBAT_LOCATION_TUNNEL_BONE_GALLERY,
   COMBAT_LOCATION_TUNNEL_FLOODED_ECHO,
   COMBAT_LOCATION_TUNNEL_BOUND_SOULS,
@@ -2072,6 +2086,10 @@ const castleMusic = new Audio("./assets/audio/beneath-the-granite-arch.mp3");
 castleMusic.preload = "auto";
 castleMusic.loop = true;
 castleMusic.volume = state.musicVolume;
+// The music sinks after the knights fall, so the wind and the chains can be heard.
+const BARRACKS_CALM_MUSIC = 0.12;
+const BARRACKS_CALM_FADE = 5;
+let barracksMusicGain = 1;
 const finalBossMusic = new Audio("./assets/audio/crown-of-obsidian.mp3");
 finalBossMusic.preload = "auto";
 finalBossMusic.loop = true;
@@ -2198,6 +2216,9 @@ const creakRooms = {
   council: { sounds: ["board", "beam"], gain: 0.61 },
 };
 const houseCreak = { room: null, delay: 0, last: null, voice: null };
+const villageCicadas = new Audio("./assets/audio/ambience/village-cicadas.mp3");
+villageCicadas.loop = true;
+villageCicadas.volume = 0;
 const metalBlockSound = new Audio("./assets/audio/arrow-metal-block.mp3");
 metalBlockSound.preload = "auto";
 const impactBanks = {
@@ -2365,6 +2386,7 @@ const locationImages = {
   cryptAltar: new Image(),
   cryptAltarStairs: new Image(),
   lowerCatacomb: new Image(),
+  twinBlades: new Image(),
   tunnelBoneGallery: new Image(),
   tunnelFloodedEcho: new Image(),
   tunnelBoundSouls: new Image(),
@@ -2395,6 +2417,7 @@ const homeImages = {
   gardenPoolWater: [new Image(), new Image(), new Image(), new Image()],
   gardenFlaky: [new Image(), new Image(), new Image(), new Image()],
   gardenForegroundTrees: new Image(),
+  daskwoodVillageMist: new Image(),
   daskwoodVillageHouseCenter: new Image(),
   daskwoodVillageHouseLeft: new Image(),
   daskwoodVillageChurch: new Image(),
@@ -2495,6 +2518,7 @@ const galleryImages = [
   new Image(),
   new Image(),
 ];
+const drawVillageMist = villageV2 && window.createVillageMist?.(homeImages.daskwoodVillageMist, villageV2.width, villageV2.height);
 let previousTime = performance.now();
 let loadError = "";
 const IMAGE_RETRY_DELAYS = [250, 700, 1500, 3000];
@@ -2543,7 +2567,7 @@ locationImages.forest1.src = "./assets/locations/forest01-fresh-concept-v1.webp"
 locationImages.forest2.src = "./assets/locations/forest02-fresh-concept-v1.webp";
 locationImages.daskwood.src = "./assets/locations/daskwood.webp";
 locationImages.daskwoodHouse.src = "./assets/locations/daskwood-house.webp";
-locationImages.daskwoodVillage.src = "./assets/locations/daskwood-village.webp";
+locationImages.daskwoodVillage.src = villageV2 ? "./assets/locations/daskwood-village-v2-2508.webp" : "./assets/locations/daskwood-village.webp";
 locationImages.daskwoodBarn.src = "./assets/locations/daskwood-barn.webp";
 locationImages.daskwoodTownHall.src = "./assets/locations/daskwood-town-hall.webp";
 locationImages.cryptApproach.src = "./assets/locations/crypt/crypt-approach.webp";
@@ -2553,6 +2577,7 @@ locationImages.cryptAmbush.src = "./assets/locations/crypt/crypt-ambush-room.web
 locationImages.cryptAltar.src = "./assets/locations/crypt/crypt-altar-room.webp";
 locationImages.cryptAltarStairs.src = "./assets/locations/overlays/crypt-altar-stairs.webp";
 locationImages.lowerCatacomb.src = "./assets/locations/crypt/lower-catacomb.webp";
+locationImages.twinBlades.src = "./assets/locations/crypt/crypt-twin-blades.webp";
 locationImages.tunnelBoneGallery.src = "./assets/locations/crypt/tunnel-bone-gallery.webp";
 locationImages.tunnelFloodedEcho.src = "./assets/locations/crypt/tunnel-flooded-echo.webp";
 locationImages.tunnelBoundSouls.src = "./assets/locations/crypt/tunnel-bound-souls.webp";
@@ -2588,6 +2613,7 @@ homeImages.gardenFlaky[1].src = "./assets/locations/overlays/garden-flaky-anim-v
 homeImages.gardenFlaky[2].src = "./assets/locations/overlays/garden-flaky-anim-v1-frame-2.webp";
 homeImages.gardenFlaky[3].src = "./assets/locations/overlays/garden-flaky-anim-v1-frame-3.webp";
 homeImages.gardenForegroundTrees.src = "./assets/locations/overlays/garden-foreground-trees-v1.webp";
+homeImages.daskwoodVillageMist.src = "./assets/locations/overlays/daskwood-village-mist-v1.webp";
 homeImages.daskwoodVillageHouseCenter.src = "./assets/locations/overlays/daskwood-village-house-center.webp";
 homeImages.daskwoodVillageHouseLeft.src = "./assets/locations/overlays/daskwood-village-house-left.webp";
 homeImages.daskwoodVillageChurch.src = "./assets/locations/overlays/daskwood-village-church.webp";
@@ -2989,13 +3015,15 @@ if (developerScene === "morningVoices") {
     const skeleton = DASKWOOD_PEASANT_SKELETON;
     startHomeMode("daskwood", { x: skeleton.interactX, y: skeleton.interactY + 48, dir: "up" });
   }, 0);
-} else if (developerScene === "barnMice" || developerScene === "houseMice") {
+} else if (["barnMice", "houseMice", "houseSpider"].includes(developerScene)) {
   setTimeout(() => {
     state.lang = "ru";
     prepareDaskwoodProgress();
     state.magicFlaskQuestStatus = "villageEntered";
     pauseTitleMusic();
-    const spawn = { x: 580, y: 520, dir: "left" };
+    const spawn = developerScene === "houseSpider"
+      ? { x: 1122, y: 490, dir: "up" }
+      : { x: 580, y: 520, dir: "left" };
     if (developerScene === "barnMice") startDaskwoodBarn(spawn);
     else startHomeMode("daskwoodHouse", spawn);
   }, 0);
@@ -3026,6 +3054,27 @@ if (developerScene === "morningVoices") {
     state.lang = "ru";
     startHomeMode("daskwoodHouse", { x: 1010, y: 670, dir: "up" });
   });
+} else if (developerScene === "barnDoors") {
+  setTimeout(() => {
+    state.lang = "ru";
+    state.magicFlaskQuestStatus = "villageEntered";
+    state.magicFlaskGrannyAsked = true;
+    pauseTitleMusic();
+    startDaskwoodVillageCombat({x: 371, y: 1064, dir: "left"});
+  }, 0);
+} else if (developerScene === "villageV2" || developerScene === "villageV1") {
+  setTimeout(() => {
+    state.lang = "ru";
+    prepareDaskwoodProgress();
+    state.magicFlaskQuestStatus = "started";
+    pauseTitleMusic();
+    const from = new URLSearchParams(window.location.search).get("from");
+    if (from === "gate") {
+      startHomeMode("daskwood", { x: 1340, y: 221, dir: "up" });
+    } else if (villageV2 && from === "behind") {
+      startDaskwoodVillageCombat({ x: 800 * villageV2.scale, y: 235 * villageV2.scale, dir: "right" });
+    } else startDaskwoodVillageCombat();
+  }, 0);
 } else if (developerScene === "daskwoodScore") {
   setTimeout(() => showScorePreview(1), 0);
 } else if (developerScene === "daskwoodOwl") {
@@ -3035,6 +3084,15 @@ if (developerScene === "morningVoices") {
     state.magicFlaskQuestStatus = "started";
     pauseTitleMusic();
     startHomeMode("daskwood", { x: 730, y: 530, dir: "left" });
+  }, 0);
+} else if (developerScene === "deepForest") {
+  setTimeout(() => {
+    state.lang = "ru";
+    state.flakyQuestStatus = "complete";
+    state.doorQuestStatus = "armed";
+    state.homeMirielOutfit = "combat";
+    pauseTitleMusic();
+    startHomeMode("forest2");
   }, 0);
 } else if (developerScene === "natureSounds") {
   setTimeout(() => showNaturePreview(1), 0);
@@ -3410,11 +3468,16 @@ function update(dt, idleDt = dt) {
   }
   if (state.paused) return;
 
+  if (isCryptApproachCombat()) cryptBats.approach();
   if (isDaskwoodBarnCombat()) {
     daskwoodBarnMice.update(dt, (x, y) => isWalkablePoint(x, y), [player]);
   }
 
   if (state.combatCinematic) {
+    if (state.combatCinematic === "barracksVictory") {
+      updateBarracksVictory(idleDt);
+      return;
+    }
     updateCombatCinematic(dt);
     player.moveClock = 0;
     updateCamera();
@@ -3480,6 +3543,7 @@ function update(dt, idleDt = dt) {
   if (state.levelMessageTime > 0) {
     state.levelMessageTime = Math.max(0, state.levelMessageTime - dt);
   }
+  updateSealedDoors();
 
   if (updateCastleThresholdEncounter()) return;
   if (tryTunnelAutoTransition()) return;
@@ -3515,6 +3579,7 @@ function updateStory(dt) {
 }
 
 function updateHome(dt, idleDt = dt) {
+  if (state.homeLocation === "forest2" && !document.hidden && !state.homeDialogueNode) forestWildlife.update(dt);
   if (state.homeLocation === "daskwood" && !document.hidden) hollowTime = (hollowTime + dt) % 29;
   if (state.sceneFade > 0) state.sceneFade = Math.max(0, state.sceneFade - dt);
   if (state.homeLocation === "bathroom") {
@@ -3547,6 +3612,7 @@ function updateHome(dt, idleDt = dt) {
   }
 
   if (state.homeLocation === "daskwoodHouse") {
+    updateHearthSpider(dt);
     daskwoodHouseMice.update(
       dt,
       (x, y) => isHomeWalkablePoint(x, y, "daskwoodHouse"),
@@ -3638,8 +3704,8 @@ const homeNavFieldCache = new Map();
 function getHomeWalkNavField(locationId) {
   if (bath.inside(locationId)) return null;
   const location = homeLocations[locationId] || homeLocations.bedroom;
-  if (!location?.walkMask) return null;
-  const mask = homeWalkMasks[location.walkMask];
+  const mask = locationId === COMBAT_LOCATION_DASKWOOD_VILLAGE && villageV2
+    ? villageV2 : homeWalkMasks[location.walkMask];
   if (!mask) return null;
 
   const cached = homeNavFieldCache.get(locationId);
@@ -3718,8 +3784,10 @@ function moveHomeActorWithSoftSlide(actor, dx, dy, locationId = state.homeLocati
   if (stepLen < 0.0001) return false;
 
   // The foot of the canal stairs lies below the usual camera margin.
-  const maxY = HOME_MAP_H - 42 + (locationId === "street" ? clamp(actor.x - 1070, 0, 27) : 0);
-  const nextX = clamp(actor.x + dx, 38, HOME_MAP_W - 38);
+  const village = locationId === COMBAT_LOCATION_DASKWOOD_VILLAGE && villageV2;
+  const maxX = (village ? village.width : HOME_MAP_W) - 38;
+  const maxY = (village ? village.height : HOME_MAP_H) - 42 + (locationId === "street" ? clamp(actor.x - 1070, 0, 27) : 0);
+  const nextX = clamp(actor.x + dx, 38, maxX);
   const nextY = clamp(actor.y + dy, 88, maxY);
 
   if (isHomeWalkablePoint(nextX, nextY, locationId)) {
@@ -3743,7 +3811,7 @@ function moveHomeActorWithSoftSlide(actor, dx, dy, locationId = state.homeLocati
         const slideScale = Math.min(1.0, (stepLen * 0.92) / tLen);
         tx *= slideScale;
         ty *= slideScale;
-        const sx = clamp(actor.x + tx, 38, HOME_MAP_W - 38);
+        const sx = clamp(actor.x + tx, 38, maxX);
         const sy = clamp(actor.y + ty, 88, maxY);
         if (isHomeWalkablePoint(sx, sy, locationId)) {
           actor.x = sx;
@@ -3751,7 +3819,7 @@ function moveHomeActorWithSoftSlide(actor, dx, dy, locationId = state.homeLocati
           return true;
         }
         // Slight inward nudge along normal to glide cleanly around rounded furniture corners.
-        const nudgedX = clamp(sx + normal.x * 1.2, 38, HOME_MAP_W - 38);
+        const nudgedX = clamp(sx + normal.x * 1.2, 38, maxX);
         const nudgedY = clamp(sy + normal.y * 1.2, 88, maxY);
         if (isHomeWalkablePoint(nudgedX, nudgedY, locationId)) {
           actor.x = nudgedX;
@@ -3769,7 +3837,7 @@ function moveHomeActorWithSoftSlide(actor, dx, dy, locationId = state.homeLocati
     const retain = Math.max(0.45, Math.cos(angle * 0.55));
     const rx = (dx * c - dy * s) * retain;
     const ry = (dx * s + dy * c) * retain;
-    const cx = clamp(actor.x + rx, 38, HOME_MAP_W - 38);
+    const cx = clamp(actor.x + rx, 38, maxX);
     const cy = clamp(actor.y + ry, 88, maxY);
     if (isHomeWalkablePoint(cx, cy, locationId)) {
       actor.x = cx;
@@ -3800,6 +3868,7 @@ function moveHomeActor(actor, dx, dy, locationId = state.homeLocation) {
 }
 
 function isHomeWalkablePoint(x, y, locationId = state.homeLocation) {
+  if (villageV2 && locationId === COMBAT_LOCATION_DASKWOOD_VILLAGE) return pointInHomeWalkMask(x,y,villageV2);
   if (bath.inside(locationId)) return bath.walkable(locationId, x, y);
   if (locationId === "hall" && x > 1522 && y > 510 && y < 676) return false;
   if (locationId === "hall" && HALL_FURNITURE.some((item) => y >= item.y1 && y <= item.y2
@@ -3878,6 +3947,10 @@ function isLowerCatacombCombat() {
   return state.combatLocation === COMBAT_LOCATION_LOWER_CATACOMB;
 }
 
+function isTwinBladesCombat() {
+  return state.combatLocation === COMBAT_LOCATION_TWIN_BLADES;
+}
+
 function currentTunnelRoomIndex() {
   if (state.combatLocation === COMBAT_LOCATION_TUNNEL_BONE_GALLERY) return 0;
   if (state.combatLocation === COMBAT_LOCATION_TUNNEL_FLOODED_ECHO) return 1;
@@ -3908,6 +3981,7 @@ function isCryptCombat() {
     || isCryptAmbushCombat()
     || isCryptAltarCombat()
     || isLowerCatacombCombat()
+    || isTwinBladesCombat()
     || isTunnelRoomCombat()
     || isCastleThresholdCombat()
     || isDeadBarracksCombat()
@@ -3923,6 +3997,7 @@ function canShootInCurrentLocation() {
   if (isCryptBrazierCombat()) return true;
   if (isCryptAmbushCombat()) return state.cryptAmbushStatus === "fight";
   if (isLowerCatacombCombat()) return true;
+  if (isTwinBladesCombat()) return true;
   if (isTunnelRoomCombat()) return true;
   if (isDeadBarracksCombat()) return true;
   if (isNecromancerHallCombat()) return true;
@@ -3931,10 +4006,12 @@ function canShootInCurrentLocation() {
 }
 
 function currentCombatMapWidth() {
+  if (villageV2 && isDaskwoodVillageCombat()) return villageV2.width;
   return isDaskwoodExplorationCombat() || isCryptCombat() ? HOME_MAP_W : MAP_W;
 }
 
 function currentCombatMapHeight() {
+  if (villageV2 && isDaskwoodVillageCombat()) return villageV2.height;
   return isDaskwoodExplorationCombat() || isCryptCombat() ? HOME_MAP_H : MAP_H;
 }
 
@@ -3948,6 +4025,7 @@ function currentCombatMapImage() {
   if (isCryptAmbushCombat()) return locationImages.cryptAmbush;
   if (isCryptAltarCombat()) return locationImages.cryptAltar;
   if (isLowerCatacombCombat()) return locationImages.lowerCatacomb;
+  if (isTwinBladesCombat()) return locationImages.twinBlades;
   if (state.combatLocation === COMBAT_LOCATION_TUNNEL_BONE_GALLERY) return locationImages.tunnelBoneGallery;
   if (state.combatLocation === COMBAT_LOCATION_TUNNEL_FLOODED_ECHO) return locationImages.tunnelFloodedEcho;
   if (state.combatLocation === COMBAT_LOCATION_TUNNEL_BOUND_SOULS) return locationImages.tunnelBoundSouls;
@@ -4706,6 +4784,10 @@ function takeTravelGear() {
 }
 
 function movePlayer(dx, dy) {
+  if (villageV2 && isDaskwoodVillageCombat()) {
+    moveHomeActorWithSoftSlide(player, dx, dy, COMBAT_LOCATION_DASKWOOD_VILLAGE);
+    return;
+  }
   const stepLen = Math.hypot(dx, dy);
   if (stepLen < 0.0001) return;
 
@@ -4713,6 +4795,7 @@ function movePlayer(dx, dy) {
   const mapH = currentCombatMapHeight();
   const tunnelRoomIndex = currentTunnelRoomIndex();
   const canStepTo = (x, y) => {
+    if (isTwinBladesCombat() && !state.twinBladesCleared && x>1554) return false;
     if (tunnelRoomIndex >= 0 && !state.tunnelRoomsCleared[tunnelRoomIndex] && x > 1545) return false;
     if (isCastleThresholdCombat() && state.castleThresholdDoorClosed && x < 150) return false;
     return isWalkablePoint(x, y);
@@ -4751,6 +4834,11 @@ function updateArrows(dt) {
     arrow.x += arrow.vx * dt;
     arrow.y += arrow.vy * dt;
     arrow.life -= dt;
+
+    if (isDeadBarracksCombat() && barracksArmor.hitShot(arrow,dt)) {
+      arrow.life = 0;
+      continue;
+    }
 
     if (isDaskwoodVillageCombat() && arrowHitsDaskwoodVillageBlocker(arrow)) {
       arrow.life = 0;
@@ -4813,7 +4901,25 @@ function updateArrows(dt) {
         && Math.abs(zombie.x - arrow.x) <= 92
         && arrow.y >= zombie.y - 178
         && arrow.y <= zombie.y + 18;
-      if (guardianSilhouetteHit || Math.hypot(zombie.x - arrow.x, hitY - arrow.y) < zombie.hitRadius) {
+      const daggerHit = zombie.kind==="daggerWraith" && Math.abs(zombie.x-arrow.x)<32 &&
+        arrow.y>=zombie.y-(zombie.exposed>0?96:84) && arrow.y<=zombie.y+4;
+      if (daggerHit || guardianSilhouetteHit || Math.hypot(zombie.x - arrow.x, hitY - arrow.y) < zombie.hitRadius) {
+        if (zombie.kind==="daggerWraith" && (arrow.type==="light" || zombie.exposed<=0)) {
+          if (!arrow.hitTargets) arrow.hitTargets=new Set();
+          arrow.hitTargets.add(zombie.id);
+          if (arrow.type==="light") {
+            twinBlades.light(zombie);
+          } else {
+            zombie.blockFlash=.18;
+            if(state.levelMessageTime<=.2) showLevelMessage(t("twinBladesShield"),1.5);
+            playImpact("bone",.46);
+          }
+          if (!arrow.piercing || arrow.hitTargets.size >= (arrow.maxHits || Infinity)) {
+            arrow.life=0;
+            break;
+          }
+          continue;
+        }
         if (zombie.kind === "spiritGuardian" && developerScene?.startsWith("cryptTunnelDuel")) {
           zombie.debugArrowContacts = (zombie.debugArrowContacts || 0) + 1;
           zombie.debugLastArrowType = arrow.type;
@@ -4991,7 +5097,7 @@ function updateArrows(dt) {
         if (dealtDamage > 0) {
           // Keep a piercing shot through a group from drowning out the other effects.
           const gain = arrow.hitTargets?.size ? 0.6 : 1;
-          if (zombie.kind === "skeletonShield" || zombie.kind === "skeletonArcher") {
+          if (zombie.kind === "skeletonShield" || zombie.kind === "skeletonArcher" || zombie.kind === "daggerWraith") {
             playImpact("bone", 0.64 * gain);
           } else if (zombie.kind === "deathKnight" || zombie.kind === "arcaneKnight") {
             playImpact("armor", 0.50 * gain);
@@ -5077,6 +5183,7 @@ function skeletonShieldFlankIsOpen(shield) {
 }
 
 function arrowHitsDaskwoodVillageBlocker(arrow) {
+  if (villageV2) return !pointInHomeWalkMask(arrow.x,arrow.y,villageV2);
   return DASKWOOD_VILLAGE_OVERLAYS.some((overlay) => {
     if (!overlay.blocksArrows) return false;
     return overlay.hitbox && pointInRect(arrow.x, arrow.y, overlay.hitbox);
@@ -5126,8 +5233,8 @@ function lightCryptBrazier(index, arrow) {
   if (index !== expectedIndex) {
     state.cryptBrazierProgress = 0;
     state.cryptBrazierFailureTime = 0.48;
-    spawnCryptBrazierPenaltyArchers();
-    showLevelMessage(t("cryptBrazierMistake"), 2.8);
+    const risen = cryptGraves.wake();
+    showLevelMessage(t(risen ? "cryptBrazierMistake" : "cryptBrazierTombsEmpty"), 2.8);
     return;
   }
 
@@ -5137,16 +5244,6 @@ function lightCryptBrazier(index, arrow) {
     showLevelMessage(t("cryptBrazierSolved"), 2.8);
   } else {
     showLevelMessage(t("cryptBrazierLit"), 1.4);
-  }
-}
-
-function spawnCryptBrazierPenaltyArchers() {
-  for (let index = 0; index < CRYPT_BRAZIER_ARCHER_SPAWNS.length; index += 1) {
-    const point = CRYPT_BRAZIER_ARCHER_SPAWNS[index];
-    const archer = createSkeletonArcher(point.x, point.y, index * 0.2);
-    archer.state = "spawning";
-    archer.stateTime = -index * 0.2;
-    zombies.push(archer);
   }
 }
 
@@ -5273,6 +5370,7 @@ function beginNecromancerVeilPhase(boss) {
 }
 
 function arrowDamageForTarget(arrow, zombie) {
+  if (zombie.kind==="daggerWraith" && (arrow.type==="light" || !zombie.exposed)) return 0;
 
   const bossTarget = zombie.kind === "boss" || zombie.kind === "headmanBoss" || zombie.kind === "mainNecromancer";
   if (zombie.kind === "deathKnight" && arrow.type === "normal") return 0.5;
@@ -5311,6 +5409,10 @@ function updateZombies(dt) {
     if (zombie.stateTime < 0) continue;
 
     if (zombie.state === "spawning") {
+      if (zombie.grave) {
+        cryptGraves.climb(zombie);
+        continue;
+      }
       if (zombie.stateTime > 1.15) {
         zombie.state = "walk";
         zombie.stateTime = 0;
@@ -5357,6 +5459,10 @@ function updateZombies(dt) {
       continue;
     }
 
+    if (zombie.kind === "daggerWraith") {
+      twinBlades.update(zombie,dt);
+      continue;
+    }
     if (zombie.kind === "spirit") {
       updateWanderingSpirit(zombie, dt);
       continue;
@@ -5772,6 +5878,7 @@ function updateDeathKnight(knight, dt) {
       knight.chargeDirX * DEATH_KNIGHT_CHARGE_SPEED * dt,
       knight.chargeDirY * DEATH_KNIGHT_CHARGE_SPEED * dt
     );
+    barracksArmor.strike(knight,knight.chargeDirX,knight.chargeDirY,66);
     if (!knight.chargeHit && Math.hypot(player.x - knight.x, player.y - knight.y) <= 60) {
       damagePlayerFromEnemy(knight.enraged ? 2 : 1, 1.0);
       playRandomSfx(greatswordImpactSounds, 0.70);
@@ -5795,6 +5902,7 @@ function updateDeathKnight(knight, dt) {
   if (knight.state === "melee") {
     knight.actionTime = Math.max(0, knight.actionTime - dt);
     if (!knight.actionTriggered && knight.actionTime <= 0.24) {
+      barracksArmor.strike(knight,knight.dirX,knight.dirY,DEATH_KNIGHT_MELEE_RANGE);
       if (Math.hypot(player.x - knight.x, player.y - knight.y) <= DEATH_KNIGHT_MELEE_RANGE + 18) {
         damagePlayerFromEnemy(knight.enraged ? 2 : 1, 0.92);
         playRandomSfx(greatswordImpactSounds, 0.58);
@@ -6256,18 +6364,12 @@ function updateSkeletonArcher(archer, dt) {
     return;
   }
 
-  // Without its shield a paired archer stands and shoots, stepping back only between shots.
-  const paired = archer.linkedShieldId !== null;
-  const drawing = paired && archer.shotCooldown <= SKELETON_ARCHER_DRAW_TIME;
+  // An archer without a shield holds its ground and shoots across the room. It never
+  // walks at Miriel, and steps back from her only between shots.
+  const drawing = archer.shotCooldown <= SKELETON_ARCHER_DRAW_TIME;
   if (distance < SKELETON_ARCHER_MIN_RANGE && !drawing) {
     const moved = moveZombie(archer, -nx * archer.walkSpeed * dt, -ny * archer.walkSpeed * dt);
-    archer.state = moved || !paired ? "walk" : "attack";
-    return;
-  }
-
-  if (distance > SKELETON_ARCHER_MAX_RANGE && !paired) {
-    archer.state = "walk";
-    moveZombie(archer, nx * archer.walkSpeed * dt, ny * archer.walkSpeed * dt);
+    archer.state = moved ? "walk" : "attack";
     return;
   }
 
@@ -6286,7 +6388,7 @@ function fireSkeletonArrow(archer, nx, ny) {
     vx: nx * SKELETON_ARROW_SPEED,
     vy: ny * SKELETON_ARROW_SPEED,
     angle: Math.atan2(ny, nx),
-    life: 2.4,
+    life: 3.1, // enough to cross the widest crypt room
   });
   playSfx(bowShotSound, 0.52);
 }
@@ -6357,6 +6459,10 @@ function updateFrostBolts(dt) {
     bolt.y += bolt.vy * dt;
     bolt.life -= dt;
     bolt.pulse += dt * 7;
+    if (isDeadBarracksCombat() && barracksArmor.hitShot(bolt,dt)) {
+      bolt.life = 0;
+      continue;
+    }
     if (Math.hypot(player.x - bolt.x, player.y - 28 - bolt.y) < 30) {
       damagePlayerFromEnemy(FROST_BOLT_DAMAGE, 0.86, "frost");
       player.frostSlowTime = Math.max(player.frostSlowTime, FROST_BOLT_SLOW_TIME);
@@ -6375,6 +6481,7 @@ function updateFrostBolts(dt) {
 
 function updateDeadBarracksEncounter(dt) {
   if (!isDeadBarracksCombat()) return;
+  barracksArmor.update(dt);
 
   for (const trap of webTraps) {
     trap.life -= dt;
@@ -7916,18 +8023,29 @@ function tryTunnelAutoTransition() {
 
   if (isLowerCatacombCombat()) {
     if (state.lowerCatacombCleared && pointInRect(player.x, player.y, CRYPT_EXITS.lowerDeep)) {
-      startCryptLocation(COMBAT_LOCATION_TUNNEL_BONE_GALLERY, TUNNEL_LEFT_SPAWN);
+      startCryptLocation(COMBAT_LOCATION_TWIN_BLADES, twinBlades.entry);
       return true;
     }
     return false;
   }
 
+  if (isTwinBladesCombat()) {
+    if (player.y>=883) {
+      startCryptLocation(COMBAT_LOCATION_LOWER_CATACOMB,LOWER_CATACOMB_FROM_TUNNEL_SPAWN);
+      return true;
+    }
+    if (player.x>=1600 && state.twinBladesCleared) {
+      startCryptLocation(COMBAT_LOCATION_TUNNEL_BONE_GALLERY,TUNNEL_LEFT_SPAWN);
+      return true;
+    }
+    return false;
+  }
   const roomIndex = currentTunnelRoomIndex();
   if (roomIndex < 0) return false;
 
   if (pointInRect(player.x, player.y, TUNNEL_LEFT_AUTO_ZONE)) {
     if (roomIndex === 0) {
-      startCryptLocation(COMBAT_LOCATION_LOWER_CATACOMB, LOWER_CATACOMB_FROM_TUNNEL_SPAWN);
+      startCryptLocation(COMBAT_LOCATION_TWIN_BLADES,twinBlades.fromGallery);
     } else {
       const previousLocation = roomIndex === 1
         ? COMBAT_LOCATION_TUNNEL_BONE_GALLERY
@@ -8116,6 +8234,7 @@ function currentCombatCinematicKeys() {
   }
   if (state.combatCinematic === "headmanNote") return headmanNoteCinematicKeys;
   if (state.combatCinematic === "cryptNote") return cryptNoteCinematicKeys;
+  if (state.combatCinematic === "travelerNote") return ["cryptTravelerNote"];
   if (state.combatCinematic === "castleThreshold") {
     return castleThresholdCinematicSteps.map((step) => step.key);
   }
@@ -8141,6 +8260,7 @@ function startCombatCinematic(id) {
 }
 
 function updateCombatCinematic(dt) {
+  if (cryptBats.active()) return cryptBats.update(dt);
   if (state.combatCinematic === "hallDebt" && state.combatCinematicIndex >= hallDebtCinematicSteps.length) {
     const boss = zombies.find(z => z.kind === "mainNecromancer");
     if (!boss) return finishCombatCinematic();
@@ -8166,7 +8286,9 @@ function updateCombatCinematic(dt) {
 }
 
 function advanceCombatCinematic() {
+  if (cryptBats.active()) return true;
   if (!state.combatCinematic) return false;
+  if (state.combatCinematic === "barracksVictory") return true;
 
   if (state.combatCinematic === "barnEncounter") {
     const step = barnEncounterCinematicSteps[state.combatCinematicIndex];
@@ -8193,6 +8315,7 @@ function advanceCombatCinematic() {
 }
 
 function isVoicedCombatCinematic() {
+  if (cryptBats.active()) return true;
   return state.combatCinematic === "trap" || state.combatCinematic === "hallDebt" || state.combatCinematic === "castleThreshold" || state.combatCinematic === "barnEncounter";
 }
 
@@ -9062,6 +9185,7 @@ function moveZombie(zombie, dx, dy) {
 
 function isZombieTargetable(zombie) {
   return zombie.state !== "spawning"
+    && zombie.state !== "vanish"
     && zombie.state !== "dying"
     && zombie.state !== "fallen"
     && zombie.state !== "revive"
@@ -9149,7 +9273,11 @@ function killZombie(zombie) {
       scheduleNextPartDrop();
     }
   }
-  if (bossVoiceBanks[zombie.kind]) playBossVoice(zombie, "death");
+  if (zombie.kind==="daggerWraith") {
+    playImpact("bone",.86);
+    player.lightArrowSkillCooldown=0; // the freed soul gives the light back
+  }
+  else if (bossVoiceBanks[zombie.kind]) playBossVoice(zombie, "death");
   else if (zombie.kind !== "spirit" && zombie.kind !== "spiritGuardian") playRandomZombieDeath();
 }
 
@@ -9182,6 +9310,112 @@ function handleDeadBarracksEnemyDeath(enemy) {
   }
 }
 
+const barracksCenter = {x:840, y:484, dir:"right"};
+const barracksVictory = {clock:0, zoom:1, speech:0, path:[], startX:0, startY:0, voice:false};
+
+// Only a few positions tucked behind the lower bunks require a detour.
+function pathToBarracksCenter(start) {
+  const clear = (a,b) => {
+    const steps = Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)*2);
+    for (let i=1;i<=steps;i++) {
+      if (!isWalkablePoint(lerp(a.x,b.x,i/steps),lerp(a.y,b.y,i/steps))) return false;
+    }
+    return true;
+  };
+  if (clear(start,barracksCenter)) return [barracksCenter];
+  let best=null, shortest=Infinity;
+  for (let dx=-240;dx<=240;dx+=8) {
+    const via={x:start.x+dx,y:start.y-120};
+    const length=Math.hypot(dx,120)+Math.hypot(via.x-barracksCenter.x,via.y-barracksCenter.y);
+    if (length<shortest && clear(start,via) && clear(via,barracksCenter)) {
+      best=via;
+      shortest=length;
+    }
+  }
+  return best ? [best,barracksCenter] : [barracksCenter];
+}
+
+function beginBarracksVictory() {
+  startCombatCinematic("barracksVictory");
+  Object.assign(barracksVictory,{clock:0,zoom:1,speech:0,voice:false,voiceElapsed:0,
+    startX:camera.x,startY:camera.y,path:pathToBarracksCenter(player)});
+  player.powerShotCastTime=player.shootClock=player.healFlash=player.combatRest=0;
+  player.hurtEffectTime=player.hurtClock=0;
+  player.aimTargetX=player.aimTargetY=null;
+  state.levelMessageTime=0;
+}
+
+function updateBarracksVictory(dt) {
+  const scene=barracksVictory;
+  scene.clock+=dt;
+  updateZombies(dt); // finish both death animations
+  updateArrows(dt);
+  barracksArmor.update(dt);
+  for (const key of ["powerShotCooldown","fireArrowSkillCooldown","lightArrowSkillCooldown","magicFlaskCooldown"]) {
+    player[key]=Math.max(0,player[key]-dt);
+  }
+  if (scene.clock>.55 && scene.path.length) {
+    const next=scene.path[0];
+    const x=player.x,y=player.y,dx=next.x-x,dy=next.y-y;
+    const distance=Math.hypot(dx,dy);
+    const step=dt*184;
+    if (distance>0) {
+      setPlayerDirection(dx/distance,dy/distance);
+      player.x=lerp(x,next.x,Math.min(1,step/distance));
+      player.y=lerp(y,next.y,Math.min(1,step/distance));
+      updatePlayerFootsteps(x,y,dt);
+      player.moveClock+=dt*.81;
+    }
+    if (distance<=step) scene.path.shift();
+    if (!scene.path.length) {
+      player.moveClock=0;
+      player.lastAimX=1; player.lastAimY=0;
+      setPlayerDirection(1,0);
+    }
+  }
+  if (!scene.voice && !scene.path.length && scene.clock>=2.6) {
+    scene.voice=true;
+    playMorningVoice("./assets/audio/crypt-en/last-minions.mp3");
+  }
+  if (scene.voice) {
+    scene.voiceElapsed+=dt;
+    // Follow playback, with a bounded wait if the browser stalls or denies audio.
+    const playing=!morningVoice.paused && morningVoice.currentTime>0;
+    scene.speech=playing ? Math.max(morningVoice.currentTime,scene.voiceElapsed-.75) : scene.speech+dt;
+  }
+  // Pull back across the room, drift toward the sealed gate, then return
+  // to the normal gameplay framing without a cut or a camera correction.
+  const smooth=n=>{const u=clamp(n,0,1);return u*u*(3-2*u);};
+  const wide=smooth(scene.clock/3.65), gate=smooth((scene.speech-.95)/3.65);
+  const back=smooth((scene.speech-4.6)/1.9);
+  scene.zoom=lerp(lerp(lerp(1,.776,wide),1.09,gate),1,back);
+  const w=VIEW_W/scene.zoom,h=VIEW_H/scene.zoom;
+  const right=HOME_MAP_W-w, bottom=HOME_MAP_H-h;
+  camera.x=lerp(lerp(lerp(scene.startX,right*.33,wide),right*.98,gate),barracksCenter.x-VIEW_W*.46,back);
+  camera.y=lerp(lerp(lerp(scene.startY,bottom*.64,wide),bottom*.32,gate),barracksCenter.y-VIEW_H*.54,back);
+  camera.x=clamp(camera.x,0,right);
+  camera.y=clamp(camera.y,0,bottom);
+  if (scene.speech>=6.5) {
+    morningVoice.pause();
+    finishCombatCinematic();
+    showLevelMessage(t("deadBarracksObjectiveClear"),4);
+  }
+}
+
+function drawBarracksVictory() {
+  const {clock,speech}=barracksVictory;
+  const band=46*clamp(Math.min(clock,6.5-speech)/.8,0,1);
+  ctx.save();
+  ctx.fillStyle="#030409";
+  ctx.fillRect(0,0,VIEW_W,band);
+  ctx.fillRect(0,VIEW_H-band,VIEW_W,band);
+  if (speech>2.25 && speech<5.85) {
+    ctx.globalAlpha=clamp(Math.min(speech-2.25,5.85-speech)*5,0,1);
+    drawPixelText(t("barracksLastMinions"),VIEW_W/2,VIEW_H-16,22,"#ffefcf","center");
+  }
+  ctx.restore();
+}
+
 function completeDeadBarracksEncounter() {
   if (state.deadBarracksStatus === "cleared") return;
   state.deadBarracksStatus = "cleared";
@@ -9192,8 +9426,9 @@ function completeDeadBarracksEncounter() {
   webTraps.length = 0;
   player.frostSlowTime = 0;
   player.webRootTime = 0;
-  showLevelMessage(t("deadBarracksObjectiveClear"), 4.0);
-  autosaveGame("dead_barracks_cleared");
+  if (!isDeadBarracksCombat()) return;
+  beginBarracksVictory();
+  autosaveGame("dead_barracks_cleared",{screen:"game",location:COMBAT_LOCATION_DEAD_BARRACKS,spawn:barracksCenter});
 }
 
 function setZombieDirection(zombie, dx, dy) {
@@ -9208,12 +9443,17 @@ function setZombieDirection(zombie, dx, dy) {
 }
 
 function updateCamera() {
+  if (isTwinBladesCombat() && twinBlades.zoom()<1) {
+    twinBlades.frameRoom();
+    return;
+  }
   const focus = currentCombatCameraFocus();
   camera.x = lerp(camera.x, clamp(focus.x - VIEW_W * 0.46, 0, currentCombatMapWidth() - VIEW_W), 0.16);
   camera.y = lerp(camera.y, clamp(focus.y - VIEW_H * 0.54, 0, currentCombatMapHeight() - VIEW_H), 0.16);
 }
 
 function currentCombatCameraFocus() {
+  if (cryptBats.active()) return { x: 725, y: 350 };
   if (state.combatCinematic === "barnEncounter") {
     return barnEncounterCinematicSteps[state.combatCinematicIndex]?.camera || player;
   }
@@ -9340,7 +9580,21 @@ function draw(time) {
     drawTitleBackdrop();
     achievements.drawPage(achievementUi());
   } else {
-    drawGame(time);
+    if (state.combatCinematic === "barracksVictory") {
+      ctx.save();
+      ctx.scale(barracksVictory.zoom,barracksVictory.zoom);
+      ctx.translate(Math.round(camera.x)-camera.x,Math.round(camera.y)-camera.y);
+      drawGame(time);
+      ctx.restore();
+      drawBarracksVictory();
+    } else if (isTwinBladesCombat() && twinBlades.zoom()<1) {
+      ctx.save();
+      ctx.scale(twinBlades.zoom(),twinBlades.zoom());
+      ctx.translate(Math.round(camera.x)-camera.x,Math.round(camera.y)-camera.y);
+      drawGame(time);
+      ctx.restore();
+      drawCryptHud();
+    } else drawGame(time);
     if (state.paused) {
       if (state.pausePanel === "options") drawPauseOptions();
       else drawPauseMenu();
@@ -9362,7 +9616,7 @@ function draw(time) {
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     ctx.restore();
   }
-  drawSaveNotice();
+  if (state.combatCinematic !== "barracksVictory") drawSaveNotice();
   achievements.drawToast(achievementUi());
 }
 
@@ -9701,6 +9955,7 @@ function drawHome(time) {
   drawHomeQuestItems(time);
   drawHomeHotspots(time);
   drawHomeEntities(time);
+  if (state.homeLocation === "forest2") forestWildlife.drawLeaves();
   if (homeSunlight) homeSunlight.drawForegroundRays(ctx, location.imageKey, camera, time);
   drawStreetGuardGreeting();
   if (developerScene === "gardenBenchTune") drawGardenBenchTuneStandingReference(time);
@@ -9757,7 +10012,105 @@ function drawHomeBackground(location) {
   }
 }
 
+// Anchor points follow the chipped arch and the rubble on the hearth.
+const hearthSilk = [
+  [1125,212],[1136,200],[1150,196],[1166,195],[1180,198],[1196,197],
+  [1214,202],[1229,211],[1235,226],[1227,241],[1224,258],[1202,254],
+  [1187,249],[1173,257],[1154,250],[1135,255],[1129,241],[1134,227],
+];
+let hearthAlert = 0, hearthTime = 0;
+
+function updateHearthSpider(dt) {
+  const distance = Math.hypot(player.x - 1175, (player.y - 280) * 1.15);
+  const target = clamp((193 - distance) / 78, 0, 1);
+  hearthAlert += (target - hearthAlert) * (1 - Math.exp(-dt * 8));
+  if (target === 0 && hearthAlert < 0.005) hearthAlert = hearthTime = 0;
+  else hearthTime += dt;
+}
+
+function drawHearthSpider() {
+  const t = hearthTime;
+  const pulse = Math.pow(Math.max(0, Math.cos(t * 3.7 - 1.4)), 4);
+  const shake = hearthAlert * (0.24 + pulse);
+  const x = 1174 + shake * Math.sin(43 * t);
+  const y = 222 + shake * 1.45 * Math.sin(36 * t);
+  ctx.save();
+  ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  // Slack cross threads move with the hub, fading towards the outer snags.
+  ctx.strokeStyle = "#a2b8d0";
+  ctx.lineWidth = 0.75;
+  for (let ring = 0; ring <= 6; ring++) {
+    ctx.globalAlpha = ring ? 0.38 - ring * 0.031 : 0.37;
+    ctx.beginPath();
+    hearthSilk.forEach(([ax, ay], i) => {
+      if (!ring) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(ax, ay);
+        return;
+      }
+      if (ring > 3 && (i * 3 + ring) % 11 < 2) return;
+      const [bx, by] = hearthSilk[(i + 1) % hearthSilk.length];
+      const r = ring * 0.147;
+      const u = (ax - x) * r, v = (ay - y) * r;
+      const w = (bx - x) * r, h = (by - y) * r;
+      ctx.moveTo(x + u, y + v);
+      ctx.quadraticCurveTo(x + (u + w) * 0.44, y + (v + h) * 0.44 + r * 2, x + w, y + h);
+    });
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 0.24;
+  ctx.stroke(new Path2D("M1111 181 Q1130 205 1150 196 Q1137 210 1129 241 L1111 181 M1118 197 Q1134 219 1150 196 M1102 263 Q1132 255 1134 227 M1196 197 Q1237 208 1247 185 Q1226 222 1224 258 M1214 202 Q1236 220 1240 203 L1235 226 Q1242 249 1253 266"));
+  ctx.globalAlpha = 1;
+  ctx.translate(x, y);
+  // Feet stay on the silk while the front knees twitch.
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.scale(side, 1);
+    ctx.beginPath();
+    for (const [kx, ky, fx, fy] of [[8,-9,13,-12],[11,-5,17,1],[10,1,14,10],[6,6,8,14]]) {
+      ctx.moveTo(2, 2);
+      ctx.lineTo(kx, ky + shake * Math.sin(t * 31 + side + ky));
+      ctx.lineTo(fx, fy);
+    }
+    ctx.strokeStyle = "#050407";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.translate(-0.35, -0.5);
+    ctx.strokeStyle = "#685c61";
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.restore();
+  }
+  const shell = ctx.createRadialGradient(-2,-6,0,0,-3,7);
+  shell.addColorStop(0, "#655456");
+  shell.addColorStop(0.5, "#2d2026");
+  shell.addColorStop(1, "#080609");
+  ctx.fillStyle = shell;
+  ctx.beginPath();
+  ctx.ellipse(0,-3,5.6,6.8,0,0,Math.PI * 2);
+  ctx.ellipse(0,4,4.6,4,0,0,Math.PI * 2);
+  ctx.fill();
+  const glint = hearthAlert * (0.24 + 0.76 * pulse);
+  if (glint > 0) {
+    ctx.globalAlpha = glint;
+    ctx.shadowColor = "#ff4014";
+    ctx.shadowBlur = 5;
+    ctx.fillStyle = "#ff652a";
+    for (const side of [-1, 1]) {
+      ctx.fillRect(side * 3.5 - 0.6, 3, 1.2, 1.2);
+      ctx.fillRect(side * 2 - 1, 4, 2, 2);
+    }
+    ctx.fillStyle = "#fff6bb";
+    ctx.fillRect(-3, 4, 1.5, 1.2);
+    ctx.fillRect(1, 4, 1.5, 1.2);
+  }
+  ctx.restore();
+}
+
 function drawHomeLocationEffects(location, time) {
+  if (location.imageKey === "daskwoodHouse") drawHearthSpider();
   if (location.imageKey === "hall") {
     drawHallFire(time);
     drawHallLantern(time);
@@ -10055,9 +10408,15 @@ function drawHollowEyes() {
     const age = hollowTime - blink;
     if (age > -.085 && age < .16) open = clamp((Math.abs(age) - .025) / (age < 0 ? .06 : .135), 0, 1);
   }
-  if (!open) return;
+  drawOwlEyes(400, 375, 1, reveal, open);
+}
+
+// The gaze shifts the pupils a little inside the iris.
+function drawOwlEyes(x, y, scale, reveal, open, lookX = 0, lookY = 0) {
+  if (!open || reveal <= 0) return;
   ctx.save();
-  ctx.translate(400 - Math.round(camera.x), 375 - Math.round(camera.y));
+  ctx.translate(x - Math.round(camera.x), y - Math.round(camera.y));
+  ctx.scale(scale, scale);
   ctx.globalAlpha = reveal * reveal * (3 - 2 * reveal);
   for (const x of [-7, 7]) {
     ctx.save();
@@ -10081,13 +10440,54 @@ function drawHollowEyes() {
     ctx.fill();
     ctx.fillStyle = "#110e08";
     ctx.beginPath();
-    ctx.arc(.3, .3, 2.7, 0, Math.PI * 2);
+    ctx.arc(.3 + lookX, .3 + lookY, 2.7, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#fffad1";
     ctx.fillRect(-2, -2, 2, 2);
     ctx.restore();
   }
   ctx.restore();
+}
+
+// The owl in the big tree behind Granny's house wakes only when Miriel comes near.
+const VILLAGE_OWL = { x: 1207 * 1.5, y: 183 * 1.5, wake: 400, sleep: 480 };
+const villageOwl = { awake: false, reveal: 0, clock: 0, call: Infinity, quiet: 0 };
+function updateVillageOwl(dt) {
+  if (!villageV2 || state.screen !== "game" || !isDaskwoodVillageCombat()) {
+    Object.assign(villageOwl, { awake: false, reveal: 0, clock: 0, call: Infinity });
+    return;
+  }
+  if (state.paused || document.hidden) return;
+  const distance = Math.hypot(player.x - VILLAGE_OWL.x, player.y - VILLAGE_OWL.y);
+  const awake = distance < (villageOwl.awake ? VILLAGE_OWL.sleep : VILLAGE_OWL.wake);
+  if (awake && !villageOwl.awake) {
+    villageOwl.clock = 0;
+    villageOwl.call = .9;
+  }
+  villageOwl.awake = awake;
+  villageOwl.clock += dt;
+  villageOwl.quiet = Math.max(0, villageOwl.quiet - dt);
+  villageOwl.reveal = clamp(villageOwl.reveal + (awake ? dt / .5 : -dt / .7), 0, 1);
+  villageOwl.call -= dt;
+  if (awake && villageOwl.call <= 0) {
+    villageOwl.call = Infinity;
+    // Pacing to and fro in front of the tree should not make it hoot every time.
+    if (!villageOwl.quiet && state.sfxVolume) {
+      hootOwl(.6);
+      villageOwl.quiet = 14;
+    }
+  }
+}
+
+function drawVillageOwl() {
+  if (!villageV2 || !villageOwl.reveal) return;
+  let open = 1;
+  for (const blink of [2.3, 5.1, 5.45]) {
+    const age = villageOwl.clock % 7 - blink;
+    if (age > -.085 && age < .16) open = clamp((Math.abs(age) - .025) / (age < 0 ? .06 : .135), 0, 1);
+  }
+  const dx = player.x - VILLAGE_OWL.x, dy = player.y - VILLAGE_OWL.y, d = Math.hypot(dx, dy) || 1;
+  drawOwlEyes(VILLAGE_OWL.x, VILLAGE_OWL.y, .95, villageOwl.reveal, open, dx / d * 1.1, dy / d * .8);
 }
 
 // Glass centre, pool of light on the path, and relative brightness.
@@ -10643,6 +11043,7 @@ function drawHomeEntities(time) {
   const entities = [
     { type: "player", y: player.y },
   ];
+  if (state.homeLocation === "forest2") forestWildlife.addAnimals(entities);
 
   if (state.homeLocation === "kitchen" && !isKatarinaPlayingDice()) {
     entities.push({ type: "katarina", y: katarinaHome.y });
@@ -10719,6 +11120,8 @@ function drawHomeEntities(time) {
     }
     else if (entity.type === "oldTownsman") drawHomeCharacter(homeOldTownsman, oldTownsmanHome, time, HOME_OLD_TOWNSMAN_SCALE);
     else if (entity.type === "forestZombie") drawHomeZombie(time);
+    else if (entity.type === "forestSquirrel") forestWildlife.drawSquirrel();
+    else if (entity.type === "forestHare") forestWildlife.drawHare();
     else if (entity.type === "torenPond") drawTorenPond(time);
     else if (entity.type === "bridgeFeeder") streetRiverRenderer.drawPerson(ctx, camera, entity.person);
     else if (entity.type === "breadFlight") streetRiverRenderer.drawBread(ctx, camera);
@@ -11379,6 +11782,11 @@ function currentRoadTasks() {
   ];
 }
 
+function knowsZombieGranny() {
+  return state.magicFlaskGrannyMet || state.magicFlaskGrannyAsked
+    || state.magicFlaskBottleCollected || state.flaskHealSkillUnlocked;
+}
+
 function currentMagicFlaskTasks() {
   if (state.magicFlaskQuestStatus === "complete") {
     return [
@@ -11409,6 +11817,12 @@ function currentMagicFlaskTasks() {
     ];
 
     if (!villageEntered) return tasks;
+
+    // Miriel cannot know about the old woman before she has stepped into her house.
+    if (!knowsZombieGranny()) {
+      tasks.push({ text: t("homeMagicFlaskSearchVillage"), checkable: true, done: false });
+      return tasks;
+    }
 
     tasks.push({
       text: t("homeMagicFlaskTalkGranny"),
@@ -11495,8 +11909,14 @@ function drawGame(time) {
   if (darkness) drawCryptLighting(darkness);
 
   if (isDaskwoodVillageCombat()) {
+    drawVillageOwl();
     drawDaskwoodVillageHotspots(time);
     drawDaskwoodVillageEntities(time);
+    if (villageV2) villageCrows.draw();
+    drawVillageMist?.(ctx, camera, VIEW_W, VIEW_H, time);
+    if (villageV2 && nearestDaskwoodVillageInteraction()) {
+      drawFloatingActionPrompt({x:player.x, y:player.y-12});
+    }
     drawDaskwoodVillageHud();
     if (loadError) {
       drawPixelPanel(318, 300, 644, 110, "#351717", "#e06c57");
@@ -11559,10 +11979,20 @@ function drawGame(time) {
   }
 }
 
+// The exterior stays open after entry, independently of the ambush inside.
+function drawBarnFront(map, left, top) {
+  if (!villageV2 || state.barnVisited) return;
+  closedBarnFront ??= makeClosedBarnFront(map);
+  ctx.drawImage(closedBarnFront, 190 - left, 865 - top);
+}
+
 function drawCombatBackground() {
   const image = currentCombatMapImage();
   if (image.complete && image.naturalWidth > 0) {
-    ctx.drawImage(image, -Math.round(camera.x), -Math.round(camera.y), currentCombatMapWidth(), currentCombatMapHeight());
+    const background=isTwinBladesCombat() ? twinBlades.moonless(image,spiritLights.twinBlades) : image;
+    ctx.drawImage(background, -Math.round(camera.x), -Math.round(camera.y), currentCombatMapWidth(), currentCombatMapHeight());
+    if (isDaskwoodVillageCombat()) drawBarnFront(image, Math.round(camera.x), Math.round(camera.y));
+    if (isDeadBarracksCombat()) barracksArmor.draw(image);
   } else {
     ctx.fillStyle = "#2d642f";
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
@@ -11588,7 +12018,8 @@ const cryptDarkness = {
 function drawCryptLighting(darkness) {
   ctx.save();
   ctx.fillStyle = `rgba(0, 2, 10, ${darkness})`;
-  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  if (state.combatCinematic==="barracksVictory") ctx.fillRect(-1,-1,HOME_MAP_W+2,HOME_MAP_H+2);
+  else ctx.fillRect(0,0,VIEW_W,VIEW_H);
   const x = player.x - camera.x;
   const y = player.y - camera.y - 16;
   const light = ctx.createRadialGradient(x, y, 0, x, y, 165);
@@ -11867,6 +12298,8 @@ function drawGuardRoomTorches(time) {
 
 // Flame centres in the original maps. The echo passage has enclosed lanterns.
 const spiritLights = {
+  twinBlades: [[72,146],[334,146],[665,146],[1013,146],[1350,146],[1608,146],
+    [73,342],[73,585],[1562,339],[1562,633],[196,794],[726,794],[1047,794],[1319,794]],
   necromancerHall: [
     [36,483],[386,239],[514,195],[1197,196],[1320,241],
     [1475,302],[1543,353],[1643,495],[466,786],[1241,789],
@@ -11914,12 +12347,14 @@ function getSpiritGlow(violet) {
 }
 
 function drawSpiritLights(time, lights) {
+  const zoom=state.combatCinematic==="barracksVictory" ? barracksVictory.zoom :
+    isTwinBladesCombat() ? twinBlades.zoom() : 1;
   const enclosed = lights === spiritLights.tunnelFloodedEcho;
   const size = lights === spiritLights.lowerCatacomb ? .72 : 1;
   for (let i = 0; i < lights.length; i++) {
     const [x,y,violet,reflectionY] = lights[i];
-    if (x < camera.x - 68 || x > camera.x + VIEW_W + 68 ||
-        (reflectionY ?? y) < camera.y - 68 || y > camera.y + VIEW_H + 68) continue;
+    if (x < camera.x - 68 || x > camera.x + VIEW_W/zoom + 68 ||
+        (reflectionY ?? y) < camera.y - 68 || y > camera.y + VIEW_H/zoom + 68) continue;
     const t = time * (1.42 + .081 * (i % 7)) + 2.39 * i;
     const power = .56 + .24 * Math.sin(t) + .12 * Math.sin(2.65 * t);
     ctx.save();
@@ -12020,6 +12455,12 @@ function drawCryptScene(time) {
   if (isCryptAltarCombat()) drawCryptBlueLights(time, cryptAltarLights);
   if (isCryptAmbushCombat()) drawGuardRoomTorches(time);
   const lights = spiritLights[state.combatLocation];
+  if (isDeadBarracksCombat()) barracksDraft.draw();
+  if (isTwinBladesCombat()) twinBlades.gate(time);
+  if (currentTunnelRoomIndex()===0) {
+    boneGallery.drawBones();
+    boneGallery.drawRats();
+  }
   if (lights) {
     ctx.save();
     ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
@@ -12031,7 +12472,10 @@ function drawCryptScene(time) {
     drawCastleThresholdScene(time);
     return;
   }
-  if (isCryptBrazierCombat()) drawCryptBraziers(time);
+  if (isCryptBrazierCombat()) {
+    cryptGraves.draw(time);
+    drawCryptBraziers(time);
+  }
   if (isCryptAmbushCombat()) drawCryptAmbushReward(time);
   if (isCryptAltarCombat() && !state.cryptClueFound) {
     drawDroppedLetter(CRYPT_ALTAR_NOTE.x, CRYPT_ALTAR_NOTE.y, time);
@@ -12053,9 +12497,14 @@ function drawCryptScene(time) {
   drawSkeletonArrows();
   drawSpiritOrbs(time);
   drawFrostBolts(time);
-  if (isCryptBrazierCombat() || isCryptAmbushCombat() || isLowerCatacombCombat() || isTunnelRoomCombat() || isDeadBarracksCombat() || isNecromancerHallCombat()) drawEntities(time);
+  if (isCryptBrazierCombat() || isCryptAmbushCombat() || isLowerCatacombCombat() || isTwinBladesCombat() || isTunnelRoomCombat() || isDeadBarracksCombat() || isNecromancerHallCombat()) drawEntities(time);
   else drawPlayer();
   if (isDeadBarracksCombat() || (isTunnelRoomCombat() && player.frostSlowTime > 0)) drawPlayerControlEffects(time);
+  if (isCryptApproachCombat()) {
+    cryptBats.drawMist();
+    if (cryptBats.active()) return cryptBats.draw();
+  }
+  if (state.combatCinematic === "barracksVictory" || (isTwinBladesCombat() && twinBlades.zoom()<1)) return;
   const interaction = nearestCryptInteraction();
   if (interaction) drawFloatingActionPrompt(interaction);
   drawCryptHud();
@@ -12446,14 +12895,15 @@ function drawCryptHud() {
   drawHearts();
   drawPixelText(currentCryptLocationName(), 24, 78, 20, "#ffe38d", "left");
   drawPixelText(`${t("objective")}: ${currentCryptObjectiveText()}`, 24, 106, 16, "#f8e8bf", "left");
-  if (isCryptBrazierCombat() || isCryptAmbushCombat() || isLowerCatacombCombat() || isTunnelRoomCombat() || isDeadBarracksCombat()) drawSkillBar();
+  if (isCryptBrazierCombat()) drawSkillBar(VIEW_H - 65);
+  else if (isCryptAmbushCombat() || isLowerCatacombCombat() || isTwinBladesCombat() || isTunnelRoomCombat() || isDeadBarracksCombat()) drawSkillBar();
   if (isDeadBarracksCombat()) drawDeadBarracksBossHud();
   else if (isTunnelRoomCombat()) drawBossHud();
 
   const interaction = nearestCryptInteraction();
   if (interaction) {
-    const x = 418;
-    const y = 632;
+    const x = isCryptBrazierCombat() ? VIEW_W - 464 : 418;
+    const y = isCryptBrazierCombat() ? 22 : 632;
     drawGlassPanel(x, y, 444, 48, 0.62);
     drawPixelText("F", x + 34, y + 31, 21, "#ffe38d", "center");
     drawWrappedText(interaction.label, x + 64, y + 15, 350, 18, 16, "#f8e8bf");
@@ -12620,6 +13070,7 @@ function currentCryptLocationName() {
   if (isCryptBrazierCombat()) return t("cryptBrazierRoom");
   if (isCryptAmbushCombat()) return t("cryptAmbushRoom");
   if (isLowerCatacombCombat()) return t("lowerCatacomb");
+  if (isTwinBladesCombat()) return t("twinBlades");
   if (state.combatLocation === COMBAT_LOCATION_TUNNEL_BONE_GALLERY) return t("tunnelBoneGallery");
   if (state.combatLocation === COMBAT_LOCATION_TUNNEL_FLOODED_ECHO) return t("tunnelFloodedEcho");
   if (state.combatLocation === COMBAT_LOCATION_TUNNEL_BOUND_SOULS) return t("tunnelBoundSouls");
@@ -12646,6 +13097,10 @@ function currentCryptObjectiveText() {
     if (state.cryptAmbushStatus === "cleared") return t("cryptObjectiveReturnHub");
     if (!activeAmbushArcher()) return t("cryptObjectiveFlankShields");
     return t("cryptObjectiveDefeatSkeletons");
+  }
+  if (isTwinBladesCombat()) {
+    if(state.twinBladesCleared) return t("twinBladesOpen");
+    return t(zombies.some(z=>z.exposed>0 && z.hp>0) ? "twinBladesStrike" : "twinBladesReveal");
   }
   if (isLowerCatacombCombat()) {
     return state.lowerCatacombCleared
@@ -12755,10 +13210,31 @@ function drawDaskwoodVillageHotspots(time) {
     drawExitArrow(entry, nearest?.entry === entry);
   }
 
-  if (nearest) drawFloatingActionPrompt(nearest);
+  if (nearest && !villageV2) drawFloatingActionPrompt(nearest);
 }
 
 function drawDaskwoodVillageEntities(time) {
+  if (villageV2) {
+    drawPlayer();
+    const left = Math.round(camera.x), top = Math.round(camera.y);
+    const image = locationImages.daskwoodVillage;
+    if (!imageReady(image)) return;
+    const { scale, width, height, layers } = villageV2;
+    for (const {path,base} of layers) {
+      if (player.x < base[0][0]*scale-32 || player.x > base.at(-1)[0]*scale+32) continue;
+      if (player.y >= evalOverlayDepthLine(base, player.x/scale)*scale) continue;
+      ctx.save();
+      ctx.translate(-left,-top);
+      ctx.clip(path);
+      ctx.drawImage(image,0,0,width,height);
+      drawBarnFront(image, 0, 0);
+      ctx.translate(left,top);
+      ctx.globalAlpha = .34;
+      drawPlayer(true);
+      ctx.restore();
+    }
+    return;
+  }
   const entities = [
     { type: "player", y: player.y },
     ...DASKWOOD_VILLAGE_OVERLAYS.map((overlay) => ({ type: "overlay", y: overlay.depthY, overlay })),
@@ -12838,10 +13314,7 @@ function currentDaskwoodVillageObjectiveText() {
   if (state.flaskHealSkillUnlocked) return t("homeMagicFlaskReadyCouncil");
   if (state.magicFlaskBottleCollected) return t("homeMagicFlaskReturnGranny");
   if (state.magicFlaskGrannyAsked) return t("homeMagicFlaskFindBottle");
-  if (state.magicFlaskQuestStatus === "villageEntered" || state.magicFlaskQuestStatus === "flaskReady") {
-    return t("homeMagicFlaskTalkGranny");
-  }
-  return t("villageObjectiveExplore");
+  return t(knowsZombieGranny() ? "homeMagicFlaskTalkGranny" : "villageObjectiveExplore");
 }
 
 function drawDaskwoodBarnHotspots(time) {
@@ -14130,6 +14603,7 @@ function drawLyingShadow(frame, x, y, scale) {
 }
 
 function drawZombie(zombie, time) {
+  if (zombie.kind==="daggerWraith") return twinBlades.draw(zombie,time);
   if (zombie.kind === "spirit") {
     drawWanderingSpirit(zombie, time);
     return;
@@ -14146,6 +14620,11 @@ function drawZombie(zombie, time) {
   const y = Math.round(zombie.y - camera.y);
   const frame = currentZombieFrame(zombie, sprites);
   if (!frame) return;
+
+  if (zombie.grave && zombie.state === "spawning") {
+    cryptGraves.drawClimb(zombie, frame, x, y);
+    return;
+  }
 
   const rising = sprites.spawn?.rise && zombie.state === "spawning";
   if (rising) {
@@ -15250,6 +15729,7 @@ function drawPlayer(silhouetteOnly = false) {
   ctx.save();
   ctx.translate(x, y);
   if (frame.flip) ctx.scale(-1, 1);
+  if (isTwinBladesCombat()) ctx.filter="saturate(.76) brightness(.83)";
   ctx.drawImage(
     frame.image,
     -frame.anchorX * PLAYER_SCALE,
@@ -15354,7 +15834,8 @@ function currentPlayerFrame() {
     }
   }
   const frames = miriel[group] || miriel.down;
-  const moving = controls.left || controls.right || controls.up || controls.down;
+  const moving = state.combatCinematic === "barracksVictory" ? player.moveClock>0 :
+    controls.left || controls.right || controls.up || controls.down;
   if (!moving && miriel[group]) return armorRestFrame(miriel, group, flip, player.combatRest || 0);
   const walkFps = frames.length > 6 ? 8 * (frames.length / 6) : 8;
   const index = moving ? Math.floor(player.moveClock * walkFps) % frames.length : 0;
@@ -15941,6 +16422,10 @@ function drawCombatCinematic() {
   const textKey = keys[state.combatCinematicIndex];
   if (!textKey) return;
 
+  if (state.combatCinematic === "travelerNote") {
+    drawLotanariNote(t(textKey), "cryptTravelerTitle");
+    return;
+  }
   if (state.combatCinematic === "headmanNote" || state.combatCinematic === "cryptNote") {
     drawLotanariNote(t(textKey));
     return;
@@ -15968,7 +16453,7 @@ function drawCombatCinematic() {
   drawPixelText(t("cinematicClickHint"), VIEW_W - 72, VIEW_H - 34, 14, "#9fcf92", "right");
 }
 
-function drawLotanariNote(text) {
+function drawLotanariNote(text, titleKey = "lotanariNoteTitle") {
   const w = 980;
   const h = 540;
   const x = Math.round((VIEW_W - w) / 2);
@@ -16002,7 +16487,7 @@ function drawLotanariNote(text) {
   ctx.font = '700 30px Georgia, "Times New Roman", serif';
   ctx.textAlign = "center";
   ctx.fillStyle = "#3b200d";
-  ctx.fillText(t("lotanariNoteTitle"), Math.round(VIEW_W / 2), y + 84);
+  ctx.fillText(t(titleKey), Math.round(VIEW_W / 2), y + 84);
   ctx.strokeStyle = "rgba(111, 77, 39, 0.45)";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -16389,6 +16874,7 @@ function drawClearingBruteDebugHud() {
 }
 
 function drawDeadBarracksBossHud() {
+  if (state.deadBarracksStatus !== "fight") return;
   const knight = deadBarracksEnemy("deathKnight");
   const mage = deadBarracksEnemy("arcaneKnight");
   if (!knight && !mage) return;
@@ -17065,9 +17551,17 @@ function savedProgressValueIsCompatible(key, value) {
 }
 
 function applySavedProgress(progress) {
+  state.twinBladesCleared = progress.tunnelRoomsCleared?.[0] === true;
+  state.barracksArmorDown.fill(false);
+  // Earlier saves only recorded the encounter and the flask quest.
+  state.barnVisited = progress.barnEncounterStatus === "cleared" ||
+    progress.magicFlaskBottleCollected === true || progress.flaskHealSkillUnlocked === true ||
+    ["flaskReady", "returnToPeasant", "complete"].includes(progress.magicFlaskQuestStatus);
   // Older saves never acquired this new objective; do not lock an existing run.
+  state.cryptBatsSeen = progress.cryptBatsSeen === true;
   state.katarinaFarewellPending = progress.katarinaFarewellPending === true;
   state.torenMeeting = "unknown";
+  state.magicFlaskGrannyMet = false;
   for (const key of SAVE_PROGRESS_KEYS) {
     const value = progress[key];
     if (!savedProgressValueIsCompatible(key, value)) continue;
@@ -17131,6 +17625,7 @@ function isCryptSaveLocation(location) {
     COMBAT_LOCATION_CRYPT_AMBUSH,
     COMBAT_LOCATION_CRYPT_ALTAR,
     COMBAT_LOCATION_LOWER_CATACOMB,
+    COMBAT_LOCATION_TWIN_BLADES,
     COMBAT_LOCATION_TUNNEL_BONE_GALLERY,
     COMBAT_LOCATION_TUNNEL_FLOODED_ECHO,
     COMBAT_LOCATION_TUNNEL_BOUND_SOULS,
@@ -17223,6 +17718,7 @@ function startStory() {
   state.lightArrowSkillUnlocked = false;
   state.flaskHealSkillUnlocked = false;
   state.magicFlaskQuestStatus = "notStarted";
+  state.magicFlaskGrannyMet = false;
   state.magicFlaskGrannyAsked = false;
   state.magicFlaskBottleDropped = false;
   state.magicFlaskBottleCollected = false;
@@ -17306,6 +17802,7 @@ function isDaskwoodMusicLocation(locationId = state.homeLocation) {
 }
 
 function startHomeMode(locationId = "bedroom", spawn = null) {
+  if (locationId === "forest2") forestWildlife.reset();
   if (locationId === "daskwood") hollowTime = 0;
   streetRiverRenderer?.reset();
   morningVoice.pause();
@@ -17326,7 +17823,11 @@ function startHomeMode(locationId = "bedroom", spawn = null) {
   if (!bath.inside(locationId)) bath.swimsuit = false;
   state.homeDialogueNode = null;
   state.gardenBenchId = null;
-  if (locationId === "daskwoodHouse") resetZombieGrannyHome();
+  if (locationId === "daskwoodHouse") {
+    hearthAlert = hearthTime = 0;
+    resetZombieGrannyHome();
+    state.magicFlaskGrannyMet = true;
+  }
   if (state.flakyQuestStatus === "notStarted" && !bath.inside(locationId)) {
     showHomeMessage("homeMorningTask", 2.4);
   }
@@ -17348,7 +17849,8 @@ function startHomeMode(locationId = "bedroom", spawn = null) {
   camera.y = clamp(player.y - VIEW_H * 0.58, 0, HOME_MAP_H - VIEW_H);
   if (bath.inside(locationId)) updateHomeCamera();
   if (isDaskwoodLocation) {
-    tryPlayDaskwoodMusic(!wasDaskwoodLocation);
+    // After loading a save in the village the last home room is unrelated, so trust the playing track.
+    tryPlayDaskwoodMusic(!wasDaskwoodLocation && daskwoodMusic.paused);
   } else {
     pauseLevelMusic();
     pauseDaskwoodMusic();
@@ -17418,6 +17920,7 @@ function startCombatGame() {
 }
 
 function resetLevelState() {
+  cryptBats.reset();
   stopBrazierThought();
   levelState.trapTriggered = false;
   levelState.trapApproachPending = false;
@@ -17432,6 +17935,8 @@ function resetLevelState() {
 }
 
 function resetBarnEncounterState() {
+  state.barnVisited = false;
+  state.magicFlaskGrannyMet = false;
   state.magicFlaskGrannyAsked = false;
   state.magicFlaskCapCollected = false;
   state.magicFlaskBottleDropped = false;
@@ -17452,18 +17957,22 @@ function resetBarnEncounterState() {
 }
 
 function resetCryptChapterState() {
+  cryptGraves.reset(true);
   state.cryptBrazierLit = [false, false, false];
   state.cryptBrazierProgress = 0;
   state.cryptBrazierFailureTime = 0;
+  state.cryptBatsSeen = false;
   state.cryptBrazierThoughtHeard = false;
   state.cryptAmbushStatus = "locked";
   state.cryptRustyKeyCollected = false;
   state.cryptClueFound = false;
   state.lowerCatacombCleared = false;
+  state.twinBladesCleared = false;
   state.tunnelRoomsCleared = [false, false, false];
   state.castleThresholdStatus = "unvisited";
   state.castleThresholdDoorClosed = false;
   state.deadBarracksStatus = "unvisited";
+  state.barracksArmorDown.fill(false);
   state.hallIntroSeen = false;
   resetDeadBarracksRuntime();
   skeletonArrows.length = 0;
@@ -17480,6 +17989,7 @@ function resetDeadBarracksRuntime() {
 }
 
 function returnToTitle() {
+  cryptBats.reset();
   stopBrazierThought();
   morningVoice.pause();
   bath.reset();
@@ -17508,6 +18018,7 @@ let voiceHeldByPause = false;
 function togglePause() {
   if (state.screen !== "game" && state.screen !== "home") return;
   state.paused = !state.paused;
+  if (state.paused && state.screen==="game" && currentTunnelRoomIndex()===0) boneGallery.stop();
   if (state.paused) {
     voiceHeldByPause = !morningVoice.paused && !morningVoice.ended;
     morningVoice.pause();
@@ -17659,6 +18170,7 @@ function chooseHomeDialogue(index) {
 
   if (choice.action === "modStartDaskwoodVillage") {
     state.homeDialogueNode = null;
+    state.magicFlaskGrannyMet = false;
     state.magicFlaskQuestStatus = "started";
     state.magicFlaskGrannyAsked = false;
     state.magicFlaskCapCollected = false;
@@ -17798,6 +18310,7 @@ function chooseHomeDialogue(index) {
   if (choice.action === "startMagicFlaskQuest") {
     morningVoice.pause();
     state.magicFlaskQuestStatus = "started";
+    state.magicFlaskGrannyMet = false;
     state.magicFlaskGrannyAsked = false;
     state.magicFlaskCapCollected = false;
     state.magicFlaskBottleDropped = false;
@@ -17879,6 +18392,15 @@ function chooseHomeDialogue(index) {
 }
 
 function startCryptLocation(locationId, spawn) {
+  if (spawn === CRYPT_APPROACH_FROM_HUB_SPAWN) state.cryptBatsSeen = true;
+  if (locationId===COMBAT_LOCATION_TUNNEL_BONE_GALLERY) boneGallery.reset();
+  if (state.combatCinematic === "barracksVictory") {
+    morningVoice.pause();
+    state.combatCinematic=null;
+  }
+  barracksArmor.reset();
+  barracksDraft.reset();
+  cryptGraves.reset();
   altarOpeningAt = -Infinity;
   altarOpeningVoice = null;
   state.screen = "game";
@@ -17937,6 +18459,10 @@ function startCryptLocation(locationId, spawn) {
   if (locationId === COMBAT_LOCATION_LOWER_CATACOMB && !state.lowerCatacombCleared) {
     zombies = createLowerCatacombSpirits();
   }
+  if (isTwinBladesCombat() && !state.twinBladesCleared) {
+    zombies=twinBlades.spawn();
+    player.lightArrowSkillCooldown=0;
+  }
 
   const tunnelRoomIndex = currentTunnelRoomIndex();
   if (tunnelRoomIndex >= 0 && !state.tunnelRoomsCleared[tunnelRoomIndex]) {
@@ -17974,6 +18500,7 @@ function startCryptLocation(locationId, spawn) {
   controls.down = false;
   camera.x = clamp(player.x - VIEW_W * 0.46, 0, HOME_MAP_W - VIEW_W);
   camera.y = state.combatCinematic === "hallDebt" ? 0 : clamp(player.y - VIEW_H * 0.54, 0, HOME_MAP_H - VIEW_H);
+  if (isTwinBladesCombat()) twinBlades.frameRoom();
   pauseTitleMusic();
   pauseHomeMusic();
   pauseLevelMusic();
@@ -17985,6 +18512,12 @@ function startCryptLocation(locationId, spawn) {
       screen: "game",
       location: COMBAT_LOCATION_CASTLE_THRESHOLD,
       spawn: CASTLE_THRESHOLD_SPAWN,
+    });
+  } else if (locationId === COMBAT_LOCATION_TWIN_BLADES && !state.twinBladesCleared) {
+    autosaveGame("twin_blades_reached", {
+      screen: "game",
+      location: COMBAT_LOCATION_TWIN_BLADES,
+      spawn: twinBlades.entry,
     });
   } else if (locationId === COMBAT_LOCATION_DEAD_BARRACKS) {
     autosaveGame("dead_barracks_reached", {
@@ -18048,12 +18581,17 @@ function startCryptDeveloperScene(sceneId) {
     player.frostSlowTime = sceneId === "cryptHitFxFrost" ? 999 : 0;
     player.healFlash = sceneId === "cryptPlayerFxHeal" ? 999 : 0;
     player.powerShotCastTime = sceneId === "cryptPlayerFxPower" ? 999 : 0;
+  } else if (sceneId === "cryptApproach") {
+    startCryptLocation(COMBAT_LOCATION_CRYPT_APPROACH, CRYPT_APPROACH_SPAWN);
   } else if (sceneId === "cryptHub") {
     startCryptLocation(COMBAT_LOCATION_CRYPT_HUB, CRYPT_HUB_SPAWN);
   } else if (sceneId === "cryptHubDoor") {
     startCryptLocation(COMBAT_LOCATION_CRYPT_HUB, { x: 836, y: 830, dir: "down" });
   } else if (sceneId === "cryptHubLockedDoor") {
     startCryptLocation(COMBAT_LOCATION_CRYPT_HUB, { x: 1500, y: 474, dir: "right" });
+  } else if (sceneId === "cryptGraves") {
+    state.lang = "ru";
+    startCryptLocation(COMBAT_LOCATION_CRYPT_BRAZIER, { x: 234, y: 711, dir: "left" });
   } else if (sceneId === "cryptBrazier" || sceneId === "cryptBrazierLit" || sceneId === "cryptBrazierTune") {
     if (sceneId === "cryptBrazierLit" || sceneId === "cryptBrazierTune") {
       state.cryptBrazierLit = [true, true, true];
@@ -18077,6 +18615,14 @@ function startCryptDeveloperScene(sceneId) {
       COMBAT_LOCATION_CRYPT_ALTAR,
       sceneId === "cryptNote" ? { x: 836, y: 390, dir: "up" } : CRYPT_ALTAR_SPAWN
     );
+  } else if (sceneId === "cryptTwinBlades" || sceneId === "cryptTwinBladesClear") {
+    state.lang="ru";
+    state.cryptBrazierLit.fill(true);
+    state.cryptAmbushStatus="cleared";
+    state.cryptRustyKeyCollected=state.cryptClueFound=state.lowerCatacombCleared=true;
+    state.lightArrowSkillUnlocked=true;
+    state.twinBladesCleared=sceneId==="cryptTwinBladesClear";
+    startCryptLocation(COMBAT_LOCATION_TWIN_BLADES,twinBlades.entry);
   } else if (sceneId === "cryptLower" || sceneId === "cryptLowerPassage") {
     state.cryptBrazierLit = [true, true, true];
     state.cryptAmbushStatus = "cleared";
@@ -18119,6 +18665,7 @@ function startCryptDeveloperScene(sceneId) {
     state.cryptClueFound = true;
     state.lowerCatacombCleared = true;
     state.tunnelRoomsCleared = state.tunnelRoomsCleared.map((_, index) => index < roomIndex);
+    state.twinBladesCleared = true;
     state.lightArrowSkillUnlocked = true;
     player.lightArrowSkillCooldown = 0;
     if (sceneId === "cryptTunnelPassage" || sceneId === "cryptGalleryLight") state.tunnelRoomsCleared[0] = true;
@@ -18170,7 +18717,19 @@ function startCryptDeveloperScene(sceneId) {
     state.lightArrowSkillUnlocked = true;
     state.castleThresholdStatus = "complete";
     state.castleThresholdDoorClosed = true;
-    const spawn = sceneId === "cryptBarracksGate"
+    if (sceneId === "cryptBarracksVictory") {
+      state.lang="ru";
+      startCryptLocation(COMBAT_LOCATION_DEAD_BARRACKS,{x:386,y:636,dir:"right"});
+      for (const enemy of zombies) handleDeadBarracksEnemyDeath(enemy);
+      return;
+    }
+    if (sceneId === "cryptBarracksDraft") {
+      state.lang = "ru";
+      state.deadBarracksStatus = "cleared";
+    }
+    const spawn = sceneId === "cryptBarracksDraft"
+      ? { x: 805, y: 338, dir: "up" }
+      : sceneId === "cryptBarracksGate"
       ? { x: 1470, y: 475, dir: "right" }
       : sceneId === "cryptBarracksReturn"
         ? { x: 135, y: 475, dir: "left" }
@@ -18596,7 +19155,18 @@ function updateBrazierThought(dt) {
 }
 
 function updateCryptEncounter(dt) {
-  if (isCryptBrazierCombat()) updateBrazierThought(dt);
+  if (isTwinBladesCombat() && !state.twinBladesCleared) twinBlades.coordinate(dt);
+  if (isTwinBladesCombat() && !state.twinBladesCleared && activeZombieCount()===0) {
+    state.twinBladesCleared=true;
+    playRandomSfx(castleMagicRingSounds,.48);
+    showLevelMessage(t("twinBladesOpen"),2.6);
+    autosaveGame("twin_blades_cleared");
+  }
+  if (currentTunnelRoomIndex()===0) boneGallery.update(dt);
+  if (isCryptBrazierCombat()) {
+    updateBrazierThought(dt);
+    cryptGraves.update(dt);
+  }
   if (state.cryptBrazierFailureTime > 0) {
     state.cryptBrazierFailureTime = Math.max(0, state.cryptBrazierFailureTime - dt);
     if (state.cryptBrazierFailureTime === 0) {
@@ -18780,6 +19350,7 @@ function startDaskwoodVillageCombat(spawn = DASKWOOD_VILLAGE_SPAWN, returnTarget
 }
 
 function startDaskwoodBarn(spawn = DASKWOOD_BARN_SPAWN) {
+  state.barnVisited = true;
   const continueDaskwoodMusic = !daskwoodMusic.paused;
   prepareDaskwoodProgress();
   if (state.magicFlaskQuestStatus === "started") state.magicFlaskQuestStatus = "villageEntered";
@@ -20078,6 +20649,7 @@ function drawDiceActionButton(action, x, y, w, h, label, disabled) {
 
 function nearestCryptInteraction() {
   if (!isCryptCombat()) return null;
+  if (isCryptBrazierCombat() && !currentExitZone()) return cryptGraves.interaction();
 
   if (isCryptAltarCombat() && !state.cryptClueFound) {
     const distance = Math.hypot(player.x - CRYPT_ALTAR_NOTE.x, player.y - CRYPT_ALTAR_NOTE.y);
@@ -20137,6 +20709,10 @@ function activateCryptInteraction() {
     return;
   }
 
+  if (interaction.kind === "cryptGrave") {
+    cryptGraves.activate(interaction.grave);
+    return;
+  }
   if (interaction.kind === "cryptExit") {
     tryCryptExitTransition();
     return;
@@ -20297,17 +20873,22 @@ function activateDaskwoodVillageInteraction() {
     return;
   }
 
-  if (interaction.entry?.requiresHealingSkill) {
-    showLevelMessage(t("villageCouncilLocked"), 2.0);
-    return;
-  }
+  showSealedDoorThought(interaction.entry);
+}
 
-  if (interaction.entry?.requiresGrannyLead) {
-    showLevelMessage(t("villageBarnLocked"), 2.0);
-    return;
-  }
+function showSealedDoorThought(entry) {
+  // Before the old woman explains anything, both doors are the same riddle.
+  const key = entry.requiresHealingSkill && hasDaskwoodBarnLead() ? "villageCouncilSealed" : "villageDoorSealed";
+  showLevelMessage(t(key), 4);
+}
 
-  showLevelMessage(t("villageDoorPlaceholder"), 2.0);
+// Miriel feels the magic as she walks up, without having to try the door.
+let sealedDoorNearby = null;
+function updateSealedDoors() {
+  const nearest = nearestDaskwoodVillageInteraction();
+  const entry = nearest?.kind === "futureEntry" ? nearest.entry : null;
+  if (entry && entry !== sealedDoorNearby) showSealedDoorThought(entry);
+  sealedDoorNearby = entry;
 }
 
 function activateDaskwoodBarnInteraction() {
@@ -20466,6 +21047,21 @@ function isCastleMusicLocation() {
   return isCastleThresholdCombat() || isDeadBarracksCombat();
 }
 
+function castleMusicVolume() {
+  return state.musicVolume * barracksMusicGain * (state.paused ? 0.38 : 1);
+}
+
+function updateBarracksMusic(dt) {
+  if (state.screen !== "game" || !isDeadBarracksCombat() || state.deadBarracksStatus !== "cleared") {
+    barracksMusicGain = 1;
+    return;
+  }
+  if (!state.paused) {
+    barracksMusicGain = moveToward(barracksMusicGain, BARRACKS_CALM_MUSIC, dt * (1 - BARRACKS_CALM_MUSIC) / BARRACKS_CALM_FADE);
+  }
+  castleMusic.volume = castleMusicVolume();
+}
+
 function tryPlayCastleMusic() {
   pauseFinalBossMusic();
   pauseTitleMusic();
@@ -20473,7 +21069,7 @@ function tryPlayCastleMusic() {
   pauseHomeMusic();
   pauseDaskwoodMusic();
   pauseCryptMusic();
-  castleMusic.volume = state.musicVolume * (state.paused ? 0.38 : 1);
+  castleMusic.volume = castleMusicVolume();
   // Keep the same playhead throughout the castle, including the final boss.
   castleMusic.play().catch(() => { state.musicBlocked = true; });
 }
@@ -20566,7 +21162,7 @@ function applyAudioVolumes() {
   levelMusic.volume = state.musicVolume * FOREST_BATTLE_MUSIC_VOLUME * (state.paused ? 0.38 : 1);
   setExplorationVolume(state.musicVolume * (state.paused ? 0.38 : 1));
   cryptMusic.volume = state.musicVolume * (state.paused ? 0.38 : 1);
-  castleMusic.volume = state.musicVolume * (state.paused ? 0.38 : 1);
+  castleMusic.volume = castleMusicVolume();
   finalBossMusic.volume = state.musicVolume * (state.paused ? 0.38 : 1);
   introVoiceSound.volume = state.sfxVolume;
   morningVoice.volume = state.sfxVolume;
@@ -20653,8 +21249,12 @@ function updateNightBird(dt) {
   if (nightBird.delay === null) nightBird.delay = 6 + Math.random() * 6;
   nightBird.delay -= dt;
   if (nightBird.delay > 0) return;
+  hootOwl(0.48);
+}
+
+function hootOwl(gain) {
   stopNightBird();
-  nightBird.voice = playSfx(owlCalls[nightBird.next], 0.48);
+  nightBird.voice = playSfx(owlCalls[nightBird.next], gain);
   nightBird.next = (nightBird.next + 1) % owlCalls.length;
   nightBird.delay = 24 + Math.random() * 22;
 }
@@ -20728,12 +21328,20 @@ function updateHouseCreak(dt) {
 }
 
 function updateHomeAmbience(dt) {
+  cryptBats.ambient(dt);
+  barracksDraft.update(dt);
+  updateBarracksMusic(dt);
   if (isCryptBrazierCombat() && state.screen === "game") {
     const duck = brazierThoughtTime > 0 && !morningVoice.paused && state.sfxVolume > 0;
     const target = state.musicVolume * (duck ? .22 : state.paused ? .38 : 1);
     cryptMusic.volume = moveToward(cryptMusic.volume, target, dt * (duck ? 5 : 1.2));
   }
   updateHouseCreak(dt);
+  const villageOutside = state.screen === "game" && isDaskwoodVillageCombat()
+    && !document.hidden && !state.paused && !state.combatCinematic && !playerDeath.active;
+  updateLoopingAmbience(villageCicadas, villageOutside ? state.sfxVolume * .55 : 0, dt);
+  villageCrows.update(dt, villageV2 && state.screen === "game" && isDaskwoodVillageCombat(), villageOutside);
+  updateVillageOwl(dt);
   updateNightBird(dt);
   updateLoopingAmbience(woodlandSound, natureVolume(woodlandSound), dt);
   updateLoopingAmbience(gardenBirdSound, natureVolume(gardenBirdSound), dt);
@@ -20837,9 +21445,12 @@ function updateLoopingAmbience(sound, targetVolume, dt) {
 }
 
 function stopHomeAmbience() {
+  boneGallery.stop();
+  barracksDraft.reset();
+  villageCrows.stop();
   stopHouseCreak();
   stopNightBird();
-  for (const sound of [flakyPoolSound, streetFountainSound, streetRiverSound, fireplaceSound, woodlandSound, gardenBirdSound]) {
+  for (const sound of [flakyPoolSound, streetFountainSound, streetRiverSound, fireplaceSound, woodlandSound, gardenBirdSound, villageCicadas]) {
     sound.pause();
     sound.currentTime = 0;
     sound.volume = 0;
@@ -21344,9 +21955,10 @@ function randomWalkableSpawnPoint() {
 
 function pointerWorld(event) {
   const rect = canvas.getBoundingClientRect();
+  const zoom=state.screen==="game" && isTwinBladesCombat() ? twinBlades.zoom() : 1;
   return {
-    x: ((event.clientX - rect.left) / rect.width) * VIEW_W + camera.x,
-    y: ((event.clientY - rect.top) / rect.height) * VIEW_H + camera.y,
+    x: ((event.clientX - rect.left) / rect.width) * VIEW_W/zoom + camera.x,
+    y: ((event.clientY - rect.top) / rect.height) * VIEW_H/zoom + camera.y,
   };
 }
 
@@ -21367,7 +21979,7 @@ function isWalkablePoint(x, y) {
   }
 
   if (isDaskwoodVillageCombat()) {
-    const mask = homeWalkMasks.daskwoodVillage;
+    const mask = villageV2 || homeWalkMasks.daskwoodVillage;
     return mask ? pointInHomeWalkMask(x, y, mask) : true;
   }
 
@@ -21407,6 +22019,7 @@ function isWalkablePoint(x, y) {
     return mask ? pointInHomeWalkMask(x, y, mask) : true;
   }
 
+  if (isTwinBladesCombat()) return twinBlades.walkable(x,y);
   if (isLowerCatacombCombat()) {
     const mask = homeWalkMasks.lowerCatacomb;
     return mask ? pointInHomeWalkMask(x, y, mask) : true;
@@ -21469,7 +22082,7 @@ function currentExitZone() {
     if (pointInRect(player.x, player.y, CRYPT_EXITS.lowerBack)) return CRYPT_EXITS.lowerBack;
     return null;
   }
-  if (isTunnelRoomCombat()) return null;
+  if (isTwinBladesCombat() || isTunnelRoomCombat()) return null;
   if (isCastleThresholdCombat()) return null;
   if (isDeadBarracksCombat()) return null;
   if (isNecromancerHallCombat()) return null;
@@ -21711,6 +22324,10 @@ window.addEventListener("keydown", (event) => {
 
   // The pause menu can open over a scene when the window loses focus; it takes the keys then.
   if (state.combatCinematic && !state.paused) {
+    if ((cryptBats.active() || state.combatCinematic==="barracksVictory") && event.code==="KeyP" && !event.repeat) {
+      togglePause();
+      return;
+    }
     if (event.repeat && isVoicedCombatCinematic()) return;
     if (event.code === "Enter" || event.code === "Space") advanceCombatCinematic();
     return;
@@ -21760,6 +22377,7 @@ window.addEventListener("keydown", (event) => {
   }
 
   if (event.code === "KeyF" && isCryptCombat()) {
+    if (event.repeat && isCryptBrazierCombat()) return;
     if (event.repeat && isCryptHubCombat() && currentExitZone()?.id === "hubTop") return;
     activateCryptInteraction();
     return;
@@ -22128,7 +22746,14 @@ function releaseControlsOnFocusLoss() {
 }
 window.addEventListener("blur", releaseControlsOnFocusLoss);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) stopHouseCreak();
+  if (document.hidden) {
+    boneGallery.stop();
+    stopHouseCreak();
+    villageCicadas.pause();
+    barracksDraft.pause();
+    villageCrows.stop();
+    villageCicadas.volume = 0;
+  }
   if (document.hidden) releaseControlsOnFocusLoss();
   if (state.screen !== "ending" || state.endingStage !== "credits") return;
   if (document.hidden) creditsMusic.pause();

@@ -8,7 +8,16 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 ## Update History
 
-### Latest Update — Life on the Bridge
+### Latest Update — The Hall of Twin Blades
+
+- **The Hall of Twin Blades:** a new room in the crypt, guarded by three hooded skeletons. They rush in ragged steps, slip away from ordinary arrows like shadows, and strike from behind. Only Light Arrow reveals the soul inside their bones, and every freed soul gives the light back.
+- **A New Daskwood Village:** the abandoned village was repainted, with drifting mist, crows on the roofs, cicadas, and an owl that watches from an old tree. Miriel now has to explore it to find the flask, and some doors stay sealed until she does.
+- **The Sarcophagus Room:** stone coffins stand along the walls of the brazier hall. A mistake wakes the archers inside. A fallen traveler left a note nearby.
+- **The Barracks of the Dead:** armor on the stands can be knocked down by arrows and by the knights themselves. A draft sways the chains, and when the fight ends the music fades and Miriel has something to say.
+- **The Road to the Crypt:** fog, distant howls, and bats that burst out of the doorway.
+- **Small Lives:** a squirrel, a hare, and falling leaves in the deep forest, rats and falling bones in the Bone Gallery, and a spider in Granny's fireplace that does not like visitors.
+
+### Previous Update — Life on the Bridge
 
 - **Feeding the Koi:** an elderly couple stands on the Annuminas canal bridge and throws bread to the fish. The koi gather around the crumbs. Stand still on the bridge for a moment and one of them may leap out of the water.
 - **Canal Sounds:** the canal has its own sound of running water, which grows louder as Miriel comes closer. Foam now gathers only along the stone walls.
