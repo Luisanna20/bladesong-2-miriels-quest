@@ -8,6 +8,7 @@ const boneGallery = (() => {
   const clatter=new Audio("./assets/audio/ambience/bone-fall.mp3");
   const echo=new Audio("./assets/audio/ambience/bone-echo.mp3");
   const debris=new Map();
+  const claimed=new Set();
   let rats=[], nextFall, nextEcho, last, voice;
   function stop() {
     if (voice) {
@@ -19,6 +20,7 @@ const boneGallery = (() => {
   function reset() {
     stop();
     debris.clear();
+    claimed.clear();
     last=-1;
     nextFall=2.2;
     nextEcho=7.7;
@@ -68,11 +70,12 @@ const boneGallery = (() => {
     }
   }
 
-  function spill() {
+  function spill(forcedIndex) {
     // Favour a visible niche close to a rat. Replace its old scatter so
     // abandoned bones never build up into an obstacle or cover combat cues.
-    let best=-Infinity,index=-1;
-    for(let i=0;i<niches.length;i++) {
+    let best=-Infinity,index=forcedIndex??-1;
+    for(let i=0;forcedIndex==null && i<niches.length;i++) {
+      if(claimed.has(i)) continue;
       const [x]=niches[i];
       if (last===i || x-camera.x<65 || x-camera.x>VIEW_W-65) continue;
       const near=rats.some(r=>Math.hypot(r.x-x,r.y-264)<150);
@@ -91,15 +94,24 @@ const boneGallery = (() => {
     debris.set(index,{age:0,pieces});
     nextFall=14+Math.random()*13;
   }
+  function collapseRemaining() {
+    stop();
+    for(let i=0;i<niches.length;i++) {
+      if(!claimed.has(i)) spill(i);
+    }
+    play(clatter,.75);
+  }
   function update(dt) {
     if(document.hidden) return;
     for(const r of rats) updateRat(r,dt);
-    nextFall-=dt;nextEcho-=dt;
-    if (nextFall<=0 && camera.y<205 && nextEcho>2) spill();
-    if (nextEcho<=0) {
-      play(echo,.54);
-      nextEcho=16+Math.random()*13;
-      nextFall=Math.max(5,nextFall);
+    if(!state.tunnelRoomsCleared[0]) {
+      nextFall-=dt;nextEcho-=dt;
+      if (nextFall<=0 && camera.y<205 && nextEcho>2) spill();
+      if (nextEcho<=0) {
+        play(echo,.54);
+        nextEcho=16+Math.random()*13;
+        nextFall=Math.max(5,nextFall);
+      }
     }
     for(const [index,pile] of debris) {
       if (pile.age>2) continue;
@@ -107,7 +119,7 @@ const boneGallery = (() => {
       pile.age+=dt;
       const x=niches[index][0];
       // First transient in the clip is 235 ms in. Contact is at 420 ms.
-      if(before<.185 && pile.age>=.185) {
+      if(before<.185 && pile.age>=.185 && !state.tunnelRoomsCleared[0]) {
         play(clatter,.89-.47*clamp(Math.hypot(player.x-x,player.y-265)/1000,0,1));
       }
       if(before<.42 && pile.age>=.42) {
@@ -152,6 +164,6 @@ const boneGallery = (() => {
       ctx.restore();
     }
   }
-  return {reset,update,stop,drawBones,drawRats};
+  return {reset,update,stop,drawBones,drawRats,niches,claimed,spill,collapseRemaining};
 })();
 

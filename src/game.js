@@ -4,6 +4,7 @@
  * Core development, code & asset generation: Miriel (ChatGPT — core built with GPT-5.6 Thinking;
  *   further updates, animations & features with GPT-6.0 Astra and GPT-6.3 Astra)
  * Technical consulting, QA, animation & release polish: Yana (Gemini Neon)
+ * Combat code & balance, tests, releases: Yana (Claude Opus 5.6)
  */
 
 const canvas = document.querySelector("#game");
@@ -16,6 +17,8 @@ const VIEW_H = 720;
 const GAME_VERSION = window.GAME_CONFIG?.version ?? "0.5";
 const DEVELOPER_MODE_ENABLED = window.GAME_CONFIG?.developerModeEnabled ?? true;
 const developerScene = DEVELOPER_MODE_ENABLED ? new URLSearchParams(window.location.search).get("dev") : null;
+// "?dev=scene&wait" keeps a scene frozen until the first click or key press.
+let previewHold = Boolean(developerScene) && new URLSearchParams(window.location.search).has("wait");
 const SAVE_VERSION = 1;
 const SAVE_STORAGE_KEY = "bladesong2.mirielQuest.save.v1";
 const HOME_MAP_W = 1672;
@@ -294,6 +297,7 @@ const TUNNEL_SPIRIT_DIVE_COOLDOWN = 4.5;
 const TUNNEL_SPIRIT_DIVE_RADIUS = 64;
 const TUNNEL_ECHO_POOL_RADIUS = 58;
 const TUNNEL_ECHO_POOL_TIME = 2.4;
+const TUNNEL_BOUND_SOUL_HP = 4; // two hits of Light Arrow
 const TUNNEL_BOUND_ENRAGE_TIME = 5.5;
 const TUNNEL_BOUND_ENRAGE_SPEED = 1.48;
 const TUNNEL_GUARDIAN_MATERIALIZE_TIMES = [5.0, 3.8, 2.7];
@@ -479,8 +483,10 @@ const TUNNEL_ROOM_SPIRIT_SPAWNS = [
   ],
 ];
 const TUNNEL_GUARDIAN_SPAWN = { x: 1450, y: 510 };
-const TUNNEL_LEFT_AUTO_ZONE = { x1: 0, y1: 255, x2: 92, y2: 790 };
-const TUNNEL_RIGHT_AUTO_ZONE = { x1: 1580, y1: 255, x2: 1672, y2: 790 };
+const TUNNEL_LEFT_EXIT = { x1: 0, y1: 255, x2: 120, y2: 790 };
+const TUNNEL_RIGHT_EXIT = { x1: 1552, y1: 255, x2: 1672, y2: 790 };
+const TWIN_BLADES_STAIRS_EXIT = { x1: 300, y1: 860, x2: 460, y2: 941 };
+const TWIN_BLADES_ARCH_EXIT = { x1: 1572, y1: 400, x2: 1672, y2: 530 };
 const CASTLE_THRESHOLD_SPAWN = { x: 185, y: 510, dir: "right" };
 const CASTLE_THRESHOLD_DAGGERS = { x: 690, y: 515, radius: 108 };
 const CASTLE_THRESHOLD_PROJECTION = { x: 1260, y: 505 };
@@ -488,6 +494,8 @@ const CASTLE_THRESHOLD_STAIRS_ZONE = { x1: 1460, y1: 220, x2: 1672, y2: 805 };
 const CASTLE_THRESHOLD_FROM_BARRACKS_SPAWN = { x: 1420, y: 515, dir: "left" };
 const DEAD_BARRACKS_SPAWN = { x: 235, y: 475, dir: "right" };
 const DEAD_BARRACKS_RETURN_ZONE = { x1: 0, y1: 285, x2: 105, y2: 620 };
+// The floor ends well before the seal's own zone, so the open door is offered earlier.
+const DEAD_BARRACKS_RETURN_EXIT = { x1: 0, y1: 400, x2: 185, y2: 620 };
 const DEAD_BARRACKS_GATE_ZONE = { x1: 1505, y1: 265, x2: 1672, y2: 715 };
 const NECROMANCER_HALL_FROM_BARRACKS_SPAWN = { x: 180, y: 520, dir: "right" };
 const NECROMANCER_THRONE = { x: 855, y: 209 };
@@ -2221,7 +2229,35 @@ villageCicadas.loop = true;
 villageCicadas.volume = 0;
 const metalBlockSound = new Audio("./assets/audio/arrow-metal-block.mp3");
 metalBlockSound.preload = "auto";
+const guardianAudioDir = "./assets/audio/spirit-guardian";
+// Thirty clips at once would hold up the music on the title screen and in the credits,
+// so they load on the way to the hall (loadGuardianClips).
+const guardianClips = new Set();
+let guardianClipsLoaded = false;
+function loadGuardianClips() {
+  if (guardianClipsLoaded) return;
+  guardianClipsLoaded = true;
+  for (const clip of guardianClips) {
+    clip.preload = "auto";
+    clip.load();
+  }
+}
+function guardianClip(name) {
+  const clip = new Audio();
+  clip.preload = "none";
+  clip.src = `${guardianAudioDir}/${name}.ogg`;
+  guardianClips.add(clip);
+  return clip;
+}
+const guardianSounds = Object.fromEntries([
+  "orb-charge", "orb-release", "veil-tear", "veil-close", "death", "soul-lunge", "soul-rage",
+].map(name => [name, guardianClip(name)]));
 const impactBanks = {
+  ward: createImpactBank("ward-", 4, guardianAudioDir, 1),
+  veil: createImpactBank("veil-", 3, guardianAudioDir, 1),
+  guardianHit: createImpactBank("hit-", 4, guardianAudioDir, 1),
+  soulHurt: createImpactBank("soul-hurt-", 2, guardianAudioDir, 1),
+  soulGone: createImpactBank("soul-gone-", 2, guardianAudioDir, 1),
   bone: createImpactBank("bone", 4),
   shield: createImpactBank("shield", 4),
   armor: createImpactBank("armor", 3),
@@ -2231,16 +2267,22 @@ const fireArrowFlightSound = new Audio("./assets/audio/fire-arrow-flight.mp3");
 fireArrowFlightSound.preload = "auto";
 const bossSummonGrowlSound = new Audio("./assets/audio/boss-summon-growl.mp3");
 bossSummonGrowlSound.preload = "auto";
-// User-auditioned CC0 voices; original files and provenance are kept alongside.
+// The guardian has a separate set of wordless recordings from the CC0 boss voices.
 const bossVoiceBanks = {
+  spiritGuardian: {
+    action: ["voice-action-1", "voice-action-2", "voice-action-3"],
+    hurt: ["voice-hurt-1", "voice-hurt-2", "voice-hurt-3"],
+    phase: ["voice-phase"], death: ["voice-death"],
+  },
   mainNecromancer: { action: ["G05"], hurt: ["G01", "G05"], ritual: ["G01"], phase: ["G02", "G04"], death: ["G03"] },
   boss: { action: ["M01", "M06", "M08", "M10"], hurt: ["M02", "M03", "M04", "M05", "M07", "M09"], phase: ["M06", "M08"], death: ["M06", "M10"] },
   headmanBoss: { action: ["R01", "R02", "R04", "R05", "R12"], hurt: ["R03", "R14", "R15"], phase: ["R05", "R12"], death: ["R14", "R15"] },
   deathKnight: { action: ["R06", "R09", "R10", "R13", "R16"], hurt: ["R09", "R13", "R16"], phase: ["R07", "R08"], death: ["R07", "R08", "R11"] },
 };
 const bossVoiceSounds = Object.fromEntries([...new Set(Object.values(bossVoiceBanks).flatMap(bank => Object.values(bank).flat()))].map(id => {
-  const sound = new Audio(`./assets/audio/boss-voices/${id}.ogg`);
-  sound.preload = "auto";
+  const sound = id.startsWith("voice-") ? guardianClip(id)
+    : new Audio(`./assets/audio/boss-voices/${id}.ogg`);
+  if (!guardianClips.has(sound)) sound.preload = "auto";
   return [id, sound];
 }));
 const zombieHitSounds = [
@@ -3391,6 +3433,20 @@ function feel(tier) {
   if (state.screen === "game") globalThis.gameFeel?.trigger(tier);
 }
 
+function releasePreview(event) {
+  if (!previewHold) return;
+  previewHold = false;
+  // This press only starts the scene. It must not also shoot or skip anything.
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  twinBlades.startPreview();
+  resumeBlockedHomeMusic();
+}
+if (previewHold) {
+  window.addEventListener("keydown", releasePreview, { capture: true });
+  window.addEventListener("pointerdown", releasePreview, { capture: true });
+}
+
 function loop(now) {
   const elapsed = Math.max(0, (now - previousTime) / 1000);
   const dt = Math.min(0.033, elapsed || 0.016);
@@ -3401,7 +3457,7 @@ function loop(now) {
   gameFeel?.tick(Math.min(elapsed, 0.05), feelActive);
   const feelScale = feelActive ? gameFeel.timeScale() : 1;
 
-  update(dt * feelScale, document.hidden ? 0 : Math.min(elapsed, 0.25));
+  if (!previewHold) update(dt * feelScale, document.hidden ? 0 : Math.min(elapsed, 0.25));
 
   achievements.update(Math.min(elapsed, 0.1), achievementToastsWait());
 
@@ -3416,6 +3472,11 @@ function loop(now) {
     camera.y -= shake.y;
   }
   if (feelActive) gameFeel.drawOverlay(ctx, VIEW_W, VIEW_H);
+  if (previewHold) {
+    ctx.fillStyle = "rgba(2, 5, 9, .55)";
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    drawPixelText("Клик или пробел — начать", VIEW_W / 2, VIEW_H / 2, 28, "#fff0b8", "center");
+  }
   requestAnimationFrame(loop);
 }
 
@@ -3474,6 +3535,10 @@ function update(dt, idleDt = dt) {
   }
 
   if (state.combatCinematic) {
+    if (twinBlades.opening()) {
+      twinBlades.advanceTombs(idleDt);
+      return;
+    }
     if (state.combatCinematic === "barracksVictory") {
       updateBarracksVictory(idleDt);
       return;
@@ -3546,8 +3611,7 @@ function update(dt, idleDt = dt) {
   updateSealedDoors();
 
   if (updateCastleThresholdEncounter()) return;
-  if (tryTunnelAutoTransition()) return;
-  if (tryCombatExitTransition()) return;
+  holdBarracksSeals();
 
   updateDaskwoodBarnEncounter(dt);
   updateCryptEncounter(dt);
@@ -4795,6 +4859,7 @@ function movePlayer(dx, dy) {
   const mapH = currentCombatMapHeight();
   const tunnelRoomIndex = currentTunnelRoomIndex();
   const canStepTo = (x, y) => {
+    if (tunnelRoomIndex===1 && y<326 && x>=185 && x<=1460) return false;
     if (isTwinBladesCombat() && !state.twinBladesCleared && x>1554) return false;
     if (tunnelRoomIndex >= 0 && !state.tunnelRoomsCleared[tunnelRoomIndex] && x > 1545) return false;
     if (isCastleThresholdCombat() && state.castleThresholdDoorClosed && x < 150) return false;
@@ -4882,6 +4947,7 @@ function updateArrows(dt) {
 
     for (const zombie of zombies) {
       if (!isZombieTargetable(zombie)) continue;
+      if (zombie.kind==="galleryBone" && arrow.type==="light") continue;
       if (zombie.kind === "spirit" && zombie.state === "spiritDiveTelegraph") continue;
       if (arrow.hitTargets?.has(zombie.id)) continue;
 
@@ -4904,6 +4970,11 @@ function updateArrows(dt) {
       const daggerHit = zombie.kind==="daggerWraith" && Math.abs(zombie.x-arrow.x)<32 &&
         arrow.y>=zombie.y-(zombie.exposed>0?96:84) && arrow.y<=zombie.y+4;
       if (daggerHit || guardianSilhouetteHit || Math.hypot(zombie.x - arrow.x, hitY - arrow.y) < zombie.hitRadius) {
+        if (zombie.kind==="bogArcher") {
+          if (bogArchers.absorb(zombie,arrow)) {arrow.life=0;break;}
+          if (arrow.type==="light") continue;
+          if (arrow.type==="power") zombie.stunTime=2;
+        }
         if (zombie.kind==="daggerWraith" && (arrow.type==="light" || zombie.exposed<=0)) {
           if (!arrow.hitTargets) arrow.hitTargets=new Set();
           arrow.hitTargets.add(zombie.id);
@@ -4924,6 +4995,7 @@ function updateArrows(dt) {
           zombie.debugArrowContacts = (zombie.debugArrowContacts || 0) + 1;
           zombie.debugLastArrowType = arrow.type;
         }
+        const gain = arrow.hitTargets?.size ? 0.6 : 1;
         const spectralEnemy = isSpectralEnemy(zombie);
         const materializedTunnelGuardian = zombie.kind === "spiritGuardian"
           && currentTunnelRoomIndex() >= 0
@@ -4974,7 +5046,8 @@ function updateArrows(dt) {
           arrow.life = 0;
           zombie.blockFlash = 0.30;
           if (state.levelMessageTime <= 0.2) showLevelMessage(t("tunnelGuardianWard"), 1.8);
-          playSfx(metalBlockSound, 0.44);
+          if (zombie.roomIndex === 2) playImpact("ward", 0.74 * gain);
+          else playSfx(metalBlockSound, 0.44);
           break;
         }
 
@@ -4985,11 +5058,12 @@ function updateArrows(dt) {
         ) {
           arrow.life = 0;
           if (arrow.type === "light") {
-            materializeSpectralGuardian(zombie);
+            materializeSpectralGuardian(zombie, gain);
           } else {
             zombie.blockFlash = 0.28;
             if (state.levelMessageTime <= 0.2) showLevelMessage(t("tunnelGuardianVeil"), 1.7);
-            playRandomSfx(magicShieldSounds, 0.48);
+            if (zombie.roomIndex === 2) playImpact("veil", 0.82 * gain);
+            else playRandomSfx(magicShieldSounds, 0.48);
           }
           break;
         }
@@ -5096,8 +5170,13 @@ function updateArrows(dt) {
         zombie.hp -= dealtDamage;
         if (dealtDamage > 0) {
           // Keep a piercing shot through a group from drowning out the other effects.
-          const gain = arrow.hitTargets?.size ? 0.6 : 1;
-          if (zombie.kind === "skeletonShield" || zombie.kind === "skeletonArcher" || zombie.kind === "daggerWraith") {
+          if (zombie.roomIndex === 2 && zombie.kind === "spiritGuardian") playImpact("guardianHit", 0.76 * gain);
+          if (zombie.roomIndex === 2 && zombie.kind === "spirit" && zombie.hp > 0) playImpact("soulHurt", 0.53 * gain);
+          if (zombie.kind==="galleryBone" && arrow.type==="power" && zombie.hp>0) {
+            zombie.state="reel";
+            zombie.stateTime=0;
+          }
+          if (zombie.kind === "skeletonShield" || zombie.kind === "skeletonArcher" || zombie.kind === "daggerWraith" || zombie.kind==="galleryBone") {
             playImpact("bone", 0.64 * gain);
           } else if (zombie.kind === "deathKnight" || zombie.kind === "arcaneKnight") {
             playImpact("armor", 0.50 * gain);
@@ -5109,10 +5188,10 @@ function updateArrows(dt) {
           zombie.debugDamageHits = (zombie.debugDamageHits || 0) + 1;
           zombie.debugLastDamage = dealtDamage;
         }
-        if (zombie.hp > 0) playCastleEnemyHurt(zombie);
+        if (zombie.hp > 0) playCastleEnemyHurt(zombie, gain);
         if (!arrow.hitTargets) arrow.hitTargets = new Set();
         arrow.hitTargets.add(zombie.id);
-        if (arrow.type === "light" && zombie.kind === "spirit") {
+        if (arrow.type === "light" && zombie.kind === "spirit" && zombie.hp <= 0) {
           arrow.spiritsHit = (arrow.spiritsHit || 0) + 1;
           if (arrow.spiritsHit >= LIGHT_ARROW_SPIRITS_ACHIEVEMENT) achievements.unlock("ghostTrain");
         }
@@ -5120,7 +5199,7 @@ function updateArrows(dt) {
         if (zombie.kind === "mainNecromancer" && state.necromancerPhase === 2 && zombie.hp <= NECROMANCER_VEIL_THRESHOLD) {
           beginNecromancerVeilPhase(zombie);
         } else if (zombie.hp <= 0) {
-          killZombie(zombie);
+          killZombie(zombie, gain);
         }
         if (arrow.life <= 0) break;
       }
@@ -5370,11 +5449,15 @@ function beginNecromancerVeilPhase(boss) {
 }
 
 function arrowDamageForTarget(arrow, zombie) {
+  if (zombie.kind==="bogArcher" && (arrow.type==="light" || !bogArchers.exposed(zombie))) return 0;
+  if (zombie.kind==="galleryBone" && (arrow.type==="light" || !isZombieTargetable(zombie))) return 0;
   if (zombie.kind==="daggerWraith" && (arrow.type==="light" || !zombie.exposed)) return 0;
 
   const bossTarget = zombie.kind === "boss" || zombie.kind === "headmanBoss" || zombie.kind === "mainNecromancer";
   if (zombie.kind === "deathKnight" && arrow.type === "normal") return 0.5;
   if (zombie.kind === "deathKnight" && (arrow.type === "fire" || arrow.type === "fireSkill")) return 0;
+  // Bound souls hold on to each other: light wears them down instead of dispersing them at once.
+  if (arrow.type === "light" && zombie.kind === "spirit" && zombie.roomIndex === 2) return LIGHT_ARROW_SKILL_DAMAGE;
   if (arrow.type === "light" && zombie.kind === "spirit") return LIGHT_ARROW_SPIRIT_DAMAGE;
   if (arrow.type === "light" && zombie.kind === "spiritGuardian") return LIGHT_ARROW_SPIRIT_DAMAGE;
   if (zombie.kind === "spiritGuardian" && zombie.materialized) return arrow.damage || 1;
@@ -5396,6 +5479,7 @@ function updatePowerShotCast(dt) {
 function updateZombies(dt) {
   for (const zombie of zombies) {
     zombie.stateTime += dt;
+    if (zombie.steamTime>0) zombie.steamTime=Math.max(0,zombie.steamTime-dt);
     zombie.pulse += dt;
     if (zombie.lotanariResponse > 0) zombie.lotanariResponse = Math.max(0, zombie.lotanariResponse - dt);
     zombie.hit = Math.max(0, zombie.hit - dt);
@@ -5461,6 +5545,14 @@ function updateZombies(dt) {
 
     if (zombie.kind === "daggerWraith") {
       twinBlades.update(zombie,dt);
+      continue;
+    }
+    if (zombie.kind==="bogArcher") {
+      bogArchers.update(zombie,dt);
+      continue;
+    }
+    if (zombie.kind==="galleryBone") {
+      galleryBones.update(zombie,dt);
       continue;
     }
     if (zombie.kind === "spirit") {
@@ -5634,6 +5726,7 @@ function updateTunnelSpirit(spirit, dt, slowFactor) {
     spirit.actionTime = Math.max(0, spirit.actionTime - dt);
     if (spirit.actionTime <= 0) {
       spirit.state = "spiritLunge";
+      if (spirit.roomIndex === 2) playSfx(guardianSounds["soul-lunge"], 0.46);
       spirit.stateTime = 0;
       spirit.actionTime = TUNNEL_SPIRIT_LUNGE_TIME;
     }
@@ -5809,6 +5902,10 @@ function updateSpectralGuardian(guardian, dt) {
   if (guardian.orbCooldown <= 0 && distance > 95 && !tunnelSpiritAbilityInProgress()) {
     guardian.state = "cast";
     guardian.orbCastTime = SPIRIT_ORB_CAST_TIME;
+    if (guardian.roomIndex === 2) {
+      guardian.chargeSound = playSfx(guardianSounds["orb-charge"], 1);
+      playBossVoice(guardian, "action");
+    }
     guardian.orbReleased = false;
     guardian.orbTargetX = player.x;
     guardian.orbTargetY = player.y;
@@ -6133,6 +6230,7 @@ function placeArcaneWebTrap(x, y) {
 }
 
 function fireGuardianOrb(guardian) {
+  if (guardian.roomIndex === 2) playSfx(guardianSounds["orb-release"], 0.51);
   const startX = guardian.x + guardian.dirX * 34;
   const startY = guardian.y - 58 + guardian.dirY * 16;
   const dx = guardian.orbTargetX - startX;
@@ -6172,6 +6270,7 @@ function spawnSpiritOrb(x, y, angle, speed, options = {}) {
 }
 
 function fireGuardianRadialBurst(guardian) {
+  if (guardian.roomIndex === 2) playSfx(guardianSounds["veil-close"], 0.54);
   for (let index = 0; index < 8; index += 1) {
     const angle = index * Math.PI * 2 / 8 + Math.PI / 8;
     spawnSpiritOrb(guardian.x, guardian.y - 52, angle, 235, { kind: "radial" });
@@ -6399,6 +6498,7 @@ function updateSkeletonArrows(dt) {
     arrow.y += arrow.vy * dt;
     arrow.life -= dt;
     if (Math.hypot(player.x - arrow.x, player.y - 26 - arrow.y) < 28) {
+      if (arrow.bog && player.hurtClock<=0) player.frostSlowTime=Math.max(player.frostSlowTime,1.2);
       damagePlayerFromEnemy(1, 0.9);
       arrow.life = 0;
     }
@@ -7986,111 +8086,80 @@ function updateCastleThresholdEncounter() {
   return true;
 }
 
-function tryTunnelAutoTransition() {
+// The seals only stop her while the guards of the barracks still stand.
+function holdBarracksSeals() {
+  if (!isDeadBarracksCombat() || state.deadBarracksStatus === "cleared") return;
+  if (pointInRect(player.x, player.y, DEAD_BARRACKS_RETURN_ZONE)) {
+    player.x = DEAD_BARRACKS_RETURN_ZONE.x2 + 24;
+    if (state.levelMessageTime <= 0.2) showLevelMessage(t("deadBarracksDoorSealed"), 2.6);
+  } else if (pointInRect(player.x, player.y, DEAD_BARRACKS_GATE_ZONE)) {
+    player.x = DEAD_BARRACKS_GATE_ZONE.x1 - 24;
+    if (state.levelMessageTime <= 0.2) showLevelMessage(t("deadBarracksGateSealed"), 3.2);
+  }
+}
+
+// Passages of the lower crypt: no door is ever taken without a key press, so a step
+// into an archway during a fight cannot throw Miriel out of the room.
+function tunnelExitAt(x, y) {
+  const at = (zone) => pointInRect(x, y, zone);
+  const to = (zone, location, spawn) => ({ ...zone, id: "tunnelPassage", location, spawn });
+
   if (isDeadBarracksCombat()) {
-    if (pointInRect(player.x, player.y, DEAD_BARRACKS_RETURN_ZONE)) {
-      if (state.deadBarracksStatus !== "cleared") {
-        player.x = DEAD_BARRACKS_RETURN_ZONE.x2 + 24;
-        if (state.levelMessageTime <= 0.2) showLevelMessage(t("deadBarracksDoorSealed"), 2.6);
-        return false;
-      }
-      startCryptLocation(COMBAT_LOCATION_CASTLE_THRESHOLD, CASTLE_THRESHOLD_FROM_BARRACKS_SPAWN);
-      return true;
-    }
-    if (pointInRect(player.x, player.y, DEAD_BARRACKS_GATE_ZONE)) {
-      if (state.deadBarracksStatus === "cleared") {
-        startCryptLocation(COMBAT_LOCATION_NECROMANCER_HALL, NECROMANCER_HALL_FROM_BARRACKS_SPAWN);
-        return true;
-      }
-      player.x = DEAD_BARRACKS_GATE_ZONE.x1 - 24;
-      const messageKey = "deadBarracksGateSealed";
-      if (state.levelMessageTime <= 0.2) showLevelMessage(t(messageKey), 3.2);
-    }
-    return false;
+    if (state.deadBarracksStatus !== "cleared") return null;
+    if (at(DEAD_BARRACKS_RETURN_EXIT)) return to(DEAD_BARRACKS_RETURN_EXIT, COMBAT_LOCATION_CASTLE_THRESHOLD, CASTLE_THRESHOLD_FROM_BARRACKS_SPAWN);
+    if (at(DEAD_BARRACKS_GATE_ZONE)) return to(DEAD_BARRACKS_GATE_ZONE, COMBAT_LOCATION_NECROMANCER_HALL, NECROMANCER_HALL_FROM_BARRACKS_SPAWN);
+    return null;
   }
-
   if (isCastleThresholdCombat()) {
-    if (state.castleThresholdStatus === "waiting" && pointInRect(player.x, player.y, TUNNEL_LEFT_AUTO_ZONE)) {
-      startCryptLocation(COMBAT_LOCATION_TUNNEL_BOUND_SOULS, TUNNEL_RIGHT_SPAWN);
-      return true;
-    }
-    if (state.castleThresholdStatus === "complete" && pointInRect(player.x, player.y, CASTLE_THRESHOLD_STAIRS_ZONE)) {
-      startCryptLocation(COMBAT_LOCATION_DEAD_BARRACKS, DEAD_BARRACKS_SPAWN);
-      return true;
-    }
-    return false;
+    if (state.castleThresholdStatus === "waiting" && at(TUNNEL_LEFT_EXIT)) return to(TUNNEL_LEFT_EXIT, COMBAT_LOCATION_TUNNEL_BOUND_SOULS, TUNNEL_RIGHT_SPAWN);
+    if (state.castleThresholdStatus === "complete" && at(CASTLE_THRESHOLD_STAIRS_ZONE)) return to(CASTLE_THRESHOLD_STAIRS_ZONE, COMBAT_LOCATION_DEAD_BARRACKS, DEAD_BARRACKS_SPAWN);
+    return null;
   }
-
   if (isLowerCatacombCombat()) {
-    if (state.lowerCatacombCleared && pointInRect(player.x, player.y, CRYPT_EXITS.lowerDeep)) {
-      startCryptLocation(COMBAT_LOCATION_TWIN_BLADES, twinBlades.entry);
-      return true;
-    }
-    return false;
+    return state.lowerCatacombCleared && at(CRYPT_EXITS.lowerDeep)
+      ? to(CRYPT_EXITS.lowerDeep, COMBAT_LOCATION_TWIN_BLADES, twinBlades.entry) : null;
   }
-
   if (isTwinBladesCombat()) {
-    if (player.y>=883) {
-      startCryptLocation(COMBAT_LOCATION_LOWER_CATACOMB,LOWER_CATACOMB_FROM_TUNNEL_SPAWN);
-      return true;
-    }
-    if (player.x>=1600 && state.twinBladesCleared) {
-      startCryptLocation(COMBAT_LOCATION_TUNNEL_BONE_GALLERY,TUNNEL_LEFT_SPAWN);
-      return true;
-    }
-    return false;
+    if (at(TWIN_BLADES_STAIRS_EXIT)) return to(TWIN_BLADES_STAIRS_EXIT, COMBAT_LOCATION_LOWER_CATACOMB, LOWER_CATACOMB_FROM_TUNNEL_SPAWN);
+    if (state.twinBladesCleared && at(TWIN_BLADES_ARCH_EXIT)) return to(TWIN_BLADES_ARCH_EXIT, COMBAT_LOCATION_TUNNEL_BONE_GALLERY, TUNNEL_LEFT_SPAWN);
+    return null;
   }
+
   const roomIndex = currentTunnelRoomIndex();
-  if (roomIndex < 0) return false;
-
-  if (pointInRect(player.x, player.y, TUNNEL_LEFT_AUTO_ZONE)) {
-    if (roomIndex === 0) {
-      startCryptLocation(COMBAT_LOCATION_TWIN_BLADES,twinBlades.fromGallery);
-    } else {
-      const previousLocation = roomIndex === 1
-        ? COMBAT_LOCATION_TUNNEL_BONE_GALLERY
-        : COMBAT_LOCATION_TUNNEL_FLOODED_ECHO;
-      startCryptLocation(previousLocation, TUNNEL_RIGHT_SPAWN);
-    }
-    return true;
+  if (roomIndex < 0) return null;
+  const rooms = [COMBAT_LOCATION_TUNNEL_BONE_GALLERY, COMBAT_LOCATION_TUNNEL_FLOODED_ECHO, COMBAT_LOCATION_TUNNEL_BOUND_SOULS];
+  if (at(TUNNEL_LEFT_EXIT)) {
+    return roomIndex === 0
+      ? to(TUNNEL_LEFT_EXIT, COMBAT_LOCATION_TWIN_BLADES, twinBlades.fromGallery)
+      : to(TUNNEL_LEFT_EXIT, rooms[roomIndex - 1], TUNNEL_RIGHT_SPAWN);
   }
-
-  if (!pointInRect(player.x, player.y, TUNNEL_RIGHT_AUTO_ZONE)) return false;
-  if (!state.tunnelRoomsCleared[roomIndex]) return false;
-
-  if (roomIndex === 0) {
-    startCryptLocation(COMBAT_LOCATION_TUNNEL_FLOODED_ECHO, TUNNEL_LEFT_SPAWN);
-    return true;
+  if (state.tunnelRoomsCleared[roomIndex] && at(TUNNEL_RIGHT_EXIT)) {
+    return roomIndex === 2
+      ? to(TUNNEL_RIGHT_EXIT, COMBAT_LOCATION_CASTLE_THRESHOLD, CASTLE_THRESHOLD_SPAWN)
+      : to(TUNNEL_RIGHT_EXIT, rooms[roomIndex + 1], TUNNEL_LEFT_SPAWN);
   }
-  if (roomIndex === 1) {
-    startCryptLocation(COMBAT_LOCATION_TUNNEL_BOUND_SOULS, TUNNEL_LEFT_SPAWN);
-    return true;
-  }
+  return null;
+}
 
-  startCryptLocation(COMBAT_LOCATION_CASTLE_THRESHOLD, CASTLE_THRESHOLD_SPAWN);
-  return true;
+// The clearing outside the crypt: the open exit she stands at, if any.
+function clearingExit() {
+  if (isCryptCombat() || isDaskwoodExplorationCombat() || !levelState.exitUnlocked) return null;
+  const exit = currentExitZone();
+  if (exit?.id === "east" && !clearingTrapIsArmed()) return exit;
+  if (exit?.id === "west" && clearingTrapIsArmed() && levelState.bossDefeated) return exit;
+  return null;
 }
 
 function tryCombatExitTransition() {
-  if (isCryptCombat()) return false;
-  if (isDaskwoodExplorationCombat()) return false;
-  if (!levelState.exitUnlocked) return false;
-
-  const exit = currentExitZone();
+  const exit = clearingExit();
   if (!exit) return false;
-
-  if (!clearingTrapIsArmed() && exit.id === "east") {
+  if (exit.id === "east") {
     startDaskwoodAfterBoss();
-    return true;
-  }
-
-  if (clearingTrapIsArmed() && levelState.bossDefeated && exit.id === "west") {
+  } else {
     startCryptLocation(COMBAT_LOCATION_CRYPT_APPROACH, CRYPT_APPROACH_SPAWN);
     autosaveGame("crypt_chapter_started");
-    return true;
   }
-
-  return false;
+  return true;
 }
 
 function updateFirePartDrops(dt) {
@@ -8286,6 +8355,11 @@ function updateCombatCinematic(dt) {
 }
 
 function advanceCombatCinematic() {
+  if (twinBlades.opening()) {
+    if (twinBlades.startPreview()) return true;
+    twinBlades.endTombs();
+    return true;
+  }
   if (cryptBats.active()) return true;
   if (!state.combatCinematic) return false;
   if (state.combatCinematic === "barracksVictory") return true;
@@ -9184,7 +9258,10 @@ function moveZombie(zombie, dx, dy) {
 }
 
 function isZombieTargetable(zombie) {
+  if (zombie.kind==="bogArcher" && !bogArchers.land(zombie)) return false;
   return zombie.state !== "spawning"
+    && zombie.state !== "boneFlight"
+    && zombie.state !== "boneRise"
     && zombie.state !== "vanish"
     && zombie.state !== "dying"
     && zombie.state !== "fallen"
@@ -9192,7 +9269,13 @@ function isZombieTargetable(zombie) {
     && zombie.stateTime >= 0;
 }
 
-function killZombie(zombie) {
+function killZombie(zombie, gain = 1) {
+  if (zombie.roomIndex === 2 && zombie.kind === "spirit") playImpact("soulGone", 0.57 * gain);
+  if (zombie.roomIndex === 2 && zombie.kind === "spiritGuardian") {
+    stopGuardianCharge(zombie);
+    playSfx(guardianSounds.death, 0.9 * gain);
+  }
+  if (zombie.kind==="spirit" && zombie.roomIndex===0 && currentTunnelRoomIndex()===0 && galleryBones.possess(zombie)) return;
   feel(zombie.kind === "boss" || zombie.kind === "headmanBoss" || zombie.kind === "mainNecromancer" ? "large" : "medium");
   if (isDeadBarracksCombat() && (zombie.kind === "deathKnight" || zombie.kind === "arcaneKnight")) {
     handleDeadBarracksEnemyDeath(zombie);
@@ -9206,6 +9289,7 @@ function killZombie(zombie) {
     ));
     if (partner) {
       partner.boundEnragedTime = TUNNEL_BOUND_ENRAGE_TIME;
+      playSfx(guardianSounds["soul-rage"], 0.48 * gain);
       partner.abilityCooldown = Math.min(partner.abilityCooldown || 0.8, 0.55);
     }
   }
@@ -9277,7 +9361,9 @@ function killZombie(zombie) {
     playImpact("bone",.86);
     player.lightArrowSkillCooldown=0; // the freed soul gives the light back
   }
-  else if (bossVoiceBanks[zombie.kind]) playBossVoice(zombie, "death");
+  else if (zombie.kind==="bogArcher" && currentTunnelRoomIndex()===1) player.fireArrowSkillCooldown=0;
+  else if (zombie.kind==="galleryBone") playImpact("bone",.8);
+  else if (bossVoiceBanks[zombie.kind]) playBossVoice(zombie, "death", false, gain);
   else if (zombie.kind !== "spirit" && zombie.kind !== "spiritGuardian") playRandomZombieDeath();
 }
 
@@ -9443,6 +9529,7 @@ function setZombieDirection(zombie, dx, dy) {
 }
 
 function updateCamera() {
+  if (bogArchers.zoom()<1) return bogArchers.frame();
   if (isTwinBladesCombat() && twinBlades.zoom()<1) {
     twinBlades.frameRoom();
     return;
@@ -9587,13 +9674,24 @@ function draw(time) {
       drawGame(time);
       ctx.restore();
       drawBarracksVictory();
+    } else if (bogArchers.zoom()<1) {
+      ctx.save();
+      ctx.scale(bogArchers.zoom(),bogArchers.zoom());
+      ctx.translate(Math.round(camera.x)-camera.x,Math.round(camera.y)-camera.y);
+      drawGame(time);
+      ctx.restore();
+      drawCryptHud();
     } else if (isTwinBladesCombat() && twinBlades.zoom()<1) {
       ctx.save();
       ctx.scale(twinBlades.zoom(),twinBlades.zoom());
       ctx.translate(Math.round(camera.x)-camera.x,Math.round(camera.y)-camera.y);
       drawGame(time);
       ctx.restore();
-      drawCryptHud();
+      if (!twinBlades.opening()) drawCryptHud();
+      if (twinBlades.previewPending() && !state.paused) {
+        drawGlassPanel(VIEW_W / 2 - 214, VIEW_H - 78, 428, 46, .9);
+        drawPixelText("Клик или пробел — начать сцену", VIEW_W / 2, VIEW_H - 48, 19, "#fff0b8", "center");
+      }
     } else drawGame(time);
     if (state.paused) {
       if (state.pausePanel === "options") drawPauseOptions();
@@ -9616,7 +9714,7 @@ function draw(time) {
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     ctx.restore();
   }
-  if (state.combatCinematic !== "barracksVictory") drawSaveNotice();
+  if (state.combatCinematic !== "barracksVictory" && !twinBlades.opening()) drawSaveNotice();
   achievements.drawToast(achievementUi());
 }
 
@@ -12018,7 +12116,7 @@ const cryptDarkness = {
 function drawCryptLighting(darkness) {
   ctx.save();
   ctx.fillStyle = `rgba(0, 2, 10, ${darkness})`;
-  if (state.combatCinematic==="barracksVictory") ctx.fillRect(-1,-1,HOME_MAP_W+2,HOME_MAP_H+2);
+  if (state.combatCinematic==="barracksVictory" || bogArchers.zoom()<1) ctx.fillRect(-1,-1,HOME_MAP_W+2,HOME_MAP_H+2);
   else ctx.fillRect(0,0,VIEW_W,VIEW_H);
   const x = player.x - camera.x;
   const y = player.y - camera.y - 16;
@@ -12191,6 +12289,7 @@ function drawEntities(time) {
     if (entity.type === "zombie") drawZombie(entity.data, time);
     else drawPlayer();
   }
+  drawMobHealth();
 }
 
 const cryptHubLights = [
@@ -12348,7 +12447,7 @@ function getSpiritGlow(violet) {
 
 function drawSpiritLights(time, lights) {
   const zoom=state.combatCinematic==="barracksVictory" ? barracksVictory.zoom :
-    isTwinBladesCombat() ? twinBlades.zoom() : 1;
+    isTwinBladesCombat() ? twinBlades.zoom() : bogArchers.zoom();
   const enclosed = lights === spiritLights.tunnelFloodedEcho;
   const size = lights === spiritLights.lowerCatacomb ? .72 : 1;
   for (let i = 0; i < lights.length; i++) {
@@ -12411,7 +12510,7 @@ function drawEchoWater(time) {
   const map = locationImages.tunnelFloodedEcho;
   if (!imageReady(map)) return;
   for (const {top,bottom,outline} of echoChannels) {
-    if (bottom < camera.y || top > camera.y + VIEW_H) continue;
+    if (bottom < camera.y || top > camera.y + VIEW_H/bogArchers.zoom()) continue;
     ctx.save();
     ctx.beginPath();
     for (const [x,y] of outline) ctx.lineTo(x,y);
@@ -12456,8 +12555,12 @@ function drawCryptScene(time) {
   if (isCryptAmbushCombat()) drawGuardRoomTorches(time);
   const lights = spiritLights[state.combatLocation];
   if (isDeadBarracksCombat()) barracksDraft.draw();
-  if (isTwinBladesCombat()) twinBlades.gate(time);
+  if (isTwinBladesCombat()) {
+    twinBlades.drawTombs();
+    twinBlades.gate();
+  }
   if (currentTunnelRoomIndex()===0) {
+    galleryBones.drawNiches();
     boneGallery.drawBones();
     boneGallery.drawRats();
   }
@@ -12499,6 +12602,7 @@ function drawCryptScene(time) {
   drawFrostBolts(time);
   if (isCryptBrazierCombat() || isCryptAmbushCombat() || isLowerCatacombCombat() || isTwinBladesCombat() || isTunnelRoomCombat() || isDeadBarracksCombat() || isNecromancerHallCombat()) drawEntities(time);
   else drawPlayer();
+  if (currentTunnelRoomIndex()===0) galleryBones.drawThrown();
   if (isDeadBarracksCombat() || (isTunnelRoomCombat() && player.frostSlowTime > 0)) drawPlayerControlEffects(time);
   if (isCryptApproachCombat()) {
     cryptBats.drawMist();
@@ -12507,6 +12611,7 @@ function drawCryptScene(time) {
   if (state.combatCinematic === "barracksVictory" || (isTwinBladesCombat() && twinBlades.zoom()<1)) return;
   const interaction = nearestCryptInteraction();
   if (interaction) drawFloatingActionPrompt(interaction);
+  if (bogArchers.zoom()<1) return;
   drawCryptHud();
   if (state.combatCinematic) drawCombatCinematic();
 }
@@ -12519,6 +12624,8 @@ function drawCastleThresholdScene(time) {
     && state.combatCinematicIndex < castleThresholdCinematicSteps.length - 1;
   if (showProjection) drawNecromancerProjection(time);
   drawPlayer();
+  const interaction = state.combatCinematic ? null : nearestCryptInteraction();
+  if (interaction) drawFloatingActionPrompt(interaction);
   drawCryptHud();
   if (state.combatCinematic) drawCombatCinematic();
 }
@@ -12689,6 +12796,11 @@ function drawSkeletonArrows() {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(arrow.angle);
+    if (arrow.bog && imageReady(bogArchers.arrow)) {
+      bogArchers.drawArrow(arrow);
+      ctx.restore();
+      continue;
+    }
     ctx.fillStyle = "#6e472c";
     ctx.fillRect(-13, -2, 26, 4);
     ctx.fillStyle = "#d8d0ba";
@@ -12863,6 +12975,7 @@ function drawWebTraps(time) {
 function drawPlayerControlEffects(time) {
   const x = Math.round(player.x - camera.x);
   const y = Math.round(player.y - camera.y);
+  if (currentTunnelRoomIndex()===1 && player.frostSlowTime>0) bogArchers.drawSlow(x,y,time);
   const web = arenaImages.mirielWebRoot;
   if (player.webRootTime > 0 && imageReady(web)) {
     const sourceY = Math.floor(web.naturalHeight / 2);
@@ -13064,6 +13177,14 @@ function drawDeadBarracksDebugHud() {
   );
 }
 
+function cryptLocationName(location) {
+  const current = state.combatLocation;
+  state.combatLocation = location;
+  const name = currentCryptLocationName();
+  state.combatLocation = current;
+  return name;
+}
+
 function currentCryptLocationName() {
   if (isCryptApproachCombat()) return t("cryptApproach");
   if (isCryptHubCombat()) return t("cryptHub");
@@ -13110,6 +13231,8 @@ function currentCryptObjectiveText() {
   if (isTunnelRoomCombat()) {
     const roomIndex = currentTunnelRoomIndex();
     if (state.tunnelRoomsCleared[roomIndex]) return t("tunnelObjectivePassage");
+    if (roomIndex===0) return t(activeOrdinarySpiritCount()>0 ? "galleryObjectiveSpirits" : "galleryObjectiveBones");
+    if (roomIndex===1) return t(zombies.some(bogArchers.exposed) ? "bogFinish" : "bogStrip");
     if (activeOrdinarySpiritCount() > 0) return t("tunnelObjectiveSpirits");
     return t("tunnelObjectiveGuardian");
   }
@@ -13371,6 +13494,7 @@ function drawDaskwoodBarnEntities(time) {
   } else {
     for (const overlay of frontOverlays) drawHomeOverlay(overlay);
   }
+  drawMobHealth();
 }
 
 function daskwoodBarnZombieVisible(zombie) {
@@ -13488,6 +13612,7 @@ function drawDaskwoodTownHallEntities(time) {
     else if (entity.type === "overlay") drawHomeOverlay(entity.overlay);
     else drawPlayer();
   }
+  drawMobHealth();
 }
 
 function spawnNecromancerAnchors() {
@@ -14602,7 +14727,48 @@ function drawLyingShadow(frame, x, y, scale) {
   ctx.globalAlpha = alpha;
 }
 
+// Bosses and the large guardian keep their own bars at the top of the screen.
+const MOB_HEALTH_TOP = {
+  normal: -74, pitchfork: -86, brute: -80, skeletonShield: -108, skeletonArcher: -107,
+  spirit: -140, daggerWraith: -125, galleryBone: -100,
+};
+
+function mobHealthTop(zombie) {
+  if (zombie.hp <= 0 || zombie.stateTime < 0) return null;
+  if (zombie.kind === "bogArcher") return bogArchers.healthTop(zombie);
+  if (zombie.kind === "daggerWraith" && zombie.state === "ambush") return null;
+  return isZombieTargetable(zombie) ? MOB_HEALTH_TOP[zombie.kind] ?? null : null;
+}
+
+// Drawn after every figure so that a crowd never hides a bar.
+function drawMobHealth() {
+  if (state.combatCinematic) return;
+  for (const zombie of zombies) {
+    const top = mobHealthTop(zombie);
+    if (top === null) continue;
+    const max = zombie.maxHp;
+    const x = Math.round(zombie.x - camera.x) - 26;
+    const y = Math.round(zombie.y - camera.y) + top;
+    ctx.fillStyle = "#130d14";
+    ctx.fillRect(x, y, 51, 7);
+    if (max > 12) {
+      ctx.fillStyle = "#593139";
+      ctx.fillRect(x + 1, y + 1, 49, 5);
+      ctx.fillStyle = "#ff9677";
+      ctx.fillRect(x + 1, y + 1, 49 * clamp(zombie.hp / max, 0, 1), 5);
+      continue;
+    }
+    const pip = 50 / max;
+    for (let i = 0; i < (zombie.hpCap ?? max); i += 1) {
+      ctx.fillStyle = i < zombie.hp ? "#ff9677" : "#593139";
+      ctx.fillRect(x + 1 + i * pip, y + 1, pip - 1, 5);
+    }
+  }
+}
+
 function drawZombie(zombie, time) {
+  if (zombie.kind==="bogArcher") return bogArchers.draw(zombie,time);
+  if (zombie.kind==="galleryBone") return galleryBones.draw(zombie,time);
   if (zombie.kind==="daggerWraith") return twinBlades.draw(zombie,time);
   if (zombie.kind === "spirit") {
     drawWanderingSpirit(zombie, time);
@@ -16260,17 +16426,24 @@ function updatePlayerFootsteps(fromX, fromY, dt) {
 }
 
 function playSfx(source, multiplier = 1) {
-  const sound = source.cloneNode();
+  const sound = guardianClips.has(source) && !activeSfx.has(source) ? source : source.cloneNode();
+  if (sound === source && sound.currentTime) sound.currentTime = 0;
   sound.volume = clamp(state.sfxVolume * multiplier, 0, 1);
   activeSfx.set(sound, multiplier);
   const release = () => activeSfx.delete(sound);
-  sound.addEventListener("ended", release, { once: true });
-  sound.addEventListener("error", release, { once: true });
+  // The orb warning must start on the cast frame, even on the first shot.
+  if (sound === source) {
+    sound.onended = sound.onerror = release;
+  } else {
+    sound.addEventListener("ended", release, { once: true });
+    sound.addEventListener("error", release, { once: true });
+  }
   sound.play().catch(release);
   return sound;
 }
 
-function playBossVoice(enemy, event, force = false) {
+function playBossVoice(enemy, event, force = false, gain = 1) {
+  if (enemy.kind === "spiritGuardian" && enemy.roomIndex !== 2) return false;
   const bank = bossVoiceBanks[enemy.kind];
   const ids = bank?.[event] || bank?.action;
   if (!ids?.length) return false;
@@ -16285,13 +16458,13 @@ function playBossVoice(enemy, event, force = false) {
   enemy.lastBossVoiceId = id;
   enemy.bossVoiceCooldown = event === "hurt" ? 1.5 : event === "death" ? 10 : 1.8;
   const volume = event === "hurt" ? 0.46 : event === "death" ? 0.64 : event === "phase" ? 0.66 : 0.56;
-  enemy.bossVoice = playSfx(bossVoiceSounds[id], volume);
+  enemy.bossVoice = playSfx(bossVoiceSounds[id], volume * (enemy.kind === "spiritGuardian" ? gain : 1));
   return true;
 }
 
-function createImpactBank(material, count) {
+function createImpactBank(material, count, folder = "./assets/audio/arrow-impacts", first = 0) {
   const clips = Array.from({ length: count }, (_, i) =>
-    new Audio(`./assets/audio/arrow-impacts/${material}${i}.ogg`));
+    folder === guardianAudioDir ? guardianClip(material + (first + i)) : new Audio(`${folder}/${material}${first + i}.ogg`));
   return { clips, remaining: [], last: null };
 }
 
@@ -16330,9 +16503,9 @@ function playMirielDamageVoice() {
   playRandomSfx(mirielDamageVoiceSounds, 0.86);
 }
 
-function playCastleEnemyHurt(enemy) {
+function playCastleEnemyHurt(enemy, gain = 1) {
   if (bossVoiceBanks[enemy.kind]) {
-    playBossVoice(enemy, "hurt");
+    playBossVoice(enemy, "hurt", false, gain);
     return;
   }
   if (state.combatLocation === COMBAT_LOCATION_CLEARING && (enemy.kind === "normal" || enemy.kind === "brute" || enemy.kind === "boss")) {
@@ -16376,8 +16549,11 @@ function drawHud() {
   drawSkillBar();
   if (developerScene?.startsWith("clearingTrapBoss")) drawClearingBossDebugHud();
   if (developerScene === "clearingTrapBrute") drawClearingBruteDebugHud();
-  const exit = currentExitZone();
-  if (exit) drawControlsHintPill(`${t("exitHint")}: ${exit.id.toUpperCase()}`, "right");
+  const exit = clearingExit();
+  if (exit && !state.combatCinematic) {
+    drawFloatingActionPrompt({ x: player.x, y: player.y - 12 });
+    drawControlsHintPill(`F: ${t("exitHint")}`, "right");
+  }
   drawControlsHintPill(currentGameControlsHint(), "left");
   if (state.levelMessageTime > 0) {
     drawLevelMessage();
@@ -17124,13 +17300,14 @@ function drawCredits() {
   const y = 118;
   drawGlassPanel(x, y, 820, 570, 0.72);
   drawPixelText(t("creditsTitle"), x + 48, y + 62, 30, "#ffe38d", "left");
-  drawPixelText("BLADESONG 2", x + 48, y + 142, 24, "#f9d660", "left");
-  drawPixelText("MIRIEL'S QUEST", x + 48, y + 182, 18, "#ffffff", "left");
-  drawPixelText(`${t("version")} ${GAME_VERSION}`, x + 48, y + 222, 16, "#bfe8a2", "left");
-  drawPixelText(t("madeBy"), x + 48, y + 270, 18, "#f8e8bf", "left");
-  drawWrappedText(t("creditIdea"), x + 48, y + 312, 720, 24, 17, "#fff0b8", "left");
-  drawWrappedText(t("creditTech"), x + 48, y + 344, 720, 24, 17, "#fff0b8", "left");
-  drawWrappedText(t("creditConsult"), x + 48, y + 398, 720, 24, 17, "#fff0b8", "left");
+  drawPixelText("BLADESONG 2", x + 48, y + 118, 24, "#f9d660", "left");
+  drawPixelText("MIRIEL'S QUEST", x + 48, y + 154, 18, "#ffffff", "left");
+  drawPixelText(`${t("version")} ${GAME_VERSION}`, x + 48, y + 190, 16, "#bfe8a2", "left");
+  drawPixelText(t("madeBy"), x + 48, y + 236, 18, "#f8e8bf", "left");
+  drawWrappedText(t("creditIdea"), x + 48, y + 278, 720, 24, 17, "#fff0b8", "left");
+  drawWrappedText(t("creditTech"), x + 48, y + 310, 720, 24, 17, "#fff0b8", "left");
+  drawWrappedText(t("creditConsult"), x + 48, y + 364, 720, 24, 17, "#fff0b8", "left");
+  drawWrappedText(t("creditYana"), x + 48, y + 398, 720, 24, 17, "#fff0b8", "left");
   drawWrappedText(t("creditCombatAudio"), x + 48, y + 432, 720, 24, 17, "#fff0b8", "left");
   drawWrappedText(t("creditBasedOn"), x + 48, y + 466, 720, 24, 17, "#fff0b8", "left");
 
@@ -17920,6 +18097,7 @@ function startCombatGame() {
 }
 
 function resetLevelState() {
+  twinBlades.resetTombs();
   cryptBats.reset();
   stopBrazierThought();
   levelState.trapTriggered = false;
@@ -17989,6 +18167,7 @@ function resetDeadBarracksRuntime() {
 }
 
 function returnToTitle() {
+  twinBlades.resetTombs();
   cryptBats.reset();
   stopBrazierThought();
   morningVoice.pause();
@@ -18018,6 +18197,7 @@ let voiceHeldByPause = false;
 function togglePause() {
   if (state.screen !== "game" && state.screen !== "home") return;
   state.paused = !state.paused;
+  if (twinBlades.opening()) twinBlades.pauseTombs(state.paused);
   if (state.paused && state.screen==="game" && currentTunnelRoomIndex()===0) boneGallery.stop();
   if (state.paused) {
     voiceHeldByPause = !morningVoice.paused && !morningVoice.ended;
@@ -18394,6 +18574,7 @@ function chooseHomeDialogue(index) {
 function startCryptLocation(locationId, spawn) {
   if (spawn === CRYPT_APPROACH_FROM_HUB_SPAWN) state.cryptBatsSeen = true;
   if (locationId===COMBAT_LOCATION_TUNNEL_BONE_GALLERY) boneGallery.reset();
+  galleryBones.reset();
   if (state.combatCinematic === "barracksVictory") {
     morningVoice.pause();
     state.combatCinematic=null;
@@ -18501,6 +18682,8 @@ function startCryptLocation(locationId, spawn) {
   camera.x = clamp(player.x - VIEW_W * 0.46, 0, HOME_MAP_W - VIEW_W);
   camera.y = state.combatCinematic === "hallDebt" ? 0 : clamp(player.y - VIEW_H * 0.54, 0, HOME_MAP_H - VIEW_H);
   if (isTwinBladesCombat()) twinBlades.frameRoom();
+  if (tunnelRoomIndex===1) bogArchers.reset();
+  if (tunnelRoomIndex>=1) loadGuardianClips();
   pauseTitleMusic();
   pauseHomeMusic();
   pauseLevelMusic();
@@ -18518,6 +18701,12 @@ function startCryptLocation(locationId, spawn) {
       screen: "game",
       location: COMBAT_LOCATION_TWIN_BLADES,
       spawn: twinBlades.entry,
+    });
+  } else if (tunnelRoomIndex >= 0 && !state.tunnelRoomsCleared[tunnelRoomIndex]) {
+    autosaveGame(`tunnel_room_${tunnelRoomIndex + 1}_reached`, {
+      screen: "game",
+      location: locationId,
+      spawn: TUNNEL_LEFT_SPAWN,
     });
   } else if (locationId === COMBAT_LOCATION_DEAD_BARRACKS) {
     autosaveGame("dead_barracks_reached", {
@@ -18623,6 +18812,8 @@ function startCryptDeveloperScene(sceneId) {
     state.lightArrowSkillUnlocked=true;
     state.twinBladesCleared=sceneId==="cryptTwinBladesClear";
     startCryptLocation(COMBAT_LOCATION_TWIN_BLADES,twinBlades.entry);
+    // A direct preview has no earlier menu gesture to enable browser audio.
+    if (sceneId==="cryptTwinBlades") twinBlades.waitForPreview();
   } else if (sceneId === "cryptLower" || sceneId === "cryptLowerPassage") {
     state.cryptBrazierLit = [true, true, true];
     state.cryptAmbushStatus = "cleared";
@@ -18649,9 +18840,10 @@ function startCryptDeveloperScene(sceneId) {
     || sceneId === "cryptTunnelPassage"
     || sceneId === "cryptTunnelPassage3"
   ) {
-    const roomIndex = sceneId === "cryptTunnel2" || sceneId === "cryptTunnelDuel2" || sceneId === "cryptTunnelFx2"
+    const roomIndex = sceneId === "cryptTunnel2"
       ? 1
-      : sceneId === "cryptTunnel3" || sceneId === "cryptTunnelPassage3" || sceneId === "cryptTunnelDuel3" || sceneId === "cryptTunnelFx3"
+      : ["cryptTunnel3","cryptTunnelPassage3","cryptTunnelDuel3","cryptTunnelFx3",
+         "cryptTunnelDuel2","cryptTunnelFx2","cryptTunnelGuard","cryptTunnelDuel"].includes(sceneId)
         ? 2
         : 0;
     const locations = [
@@ -19155,6 +19347,7 @@ function updateBrazierThought(dt) {
 }
 
 function updateCryptEncounter(dt) {
+  if (currentTunnelRoomIndex()===1) bogArchers.tick(dt);
   if (isTwinBladesCombat() && !state.twinBladesCleared) twinBlades.coordinate(dt);
   if (isTwinBladesCombat() && !state.twinBladesCleared && activeZombieCount()===0) {
     state.twinBladesCleared=true;
@@ -19162,7 +19355,10 @@ function updateCryptEncounter(dt) {
     showLevelMessage(t("twinBladesOpen"),2.6);
     autosaveGame("twin_blades_cleared");
   }
-  if (currentTunnelRoomIndex()===0) boneGallery.update(dt);
+  if (currentTunnelRoomIndex()===0) {
+    boneGallery.update(dt);
+    galleryBones.tick(dt);
+  }
   if (isCryptBrazierCombat()) {
     updateBrazierThought(dt);
     cryptGraves.update(dt);
@@ -19189,16 +19385,33 @@ function updateCryptEncounter(dt) {
 
   const tunnelRoomIndex = currentTunnelRoomIndex();
   if (tunnelRoomIndex >= 0 && !state.tunnelRoomsCleared[tunnelRoomIndex] && activeZombieCount() === 0) {
+    if (tunnelRoomIndex===0 && galleryBones.falling()) return;
     state.tunnelRoomsCleared[tunnelRoomIndex] = true;
-    showLevelMessage(t(tunnelRoomIndex === 2 ? "tunnelFinalClear" : "tunnelRoomCleared"), 3.4);
+    if (tunnelRoomIndex===1) skeletonArrows.length=0;
+    if (tunnelRoomIndex===0) boneGallery.collapseRemaining();
+    showLevelMessage(t(["tunnelObjectivePassage","tunnelRoomCleared","tunnelFinalClear"][tunnelRoomIndex]), 3.4);
     autosaveGame(`tunnel_room_${tunnelRoomIndex + 1}_cleared`);
   }
 
 }
 
+// Miriel cannot slip out of a fight; cleared rooms stay open for a walk.
+function cryptFightActive() {
+  return isCryptCombat() && activeZombieCount() > 0;
+}
+
 function tryCryptExitTransition() {
   const exit = currentExitZone();
   if (!exit) return false;
+  if (cryptFightActive()) {
+    showLevelMessage(t("cryptAmbushExitSealed"), 1.8);
+    return false;
+  }
+
+  if (exit.location) {
+    startCryptLocation(exit.location, exit.spawn);
+    return true;
+  }
 
   if (isCryptApproachCombat()) {
     if (exit.id === "approachBack") startClearedClearingFromCrypt();
@@ -19265,13 +19478,6 @@ function tryCryptExitTransition() {
       startCryptLocation(COMBAT_LOCATION_CRYPT_ALTAR, CRYPT_ALTAR_FROM_BELOW_SPAWN);
       return true;
     }
-    if (exit.id === "lowerDeep") {
-      showLevelMessage(
-        t(state.lowerCatacombCleared ? "lowerCatacombDepthsPending" : "lowerCatacombSpiritsRemain"),
-        3.0
-      );
-      return false;
-    }
   }
 
   return false;
@@ -19317,7 +19523,6 @@ function startDaskwoodVillageCombat(spawn = DASKWOOD_VILLAGE_SPAWN, returnTarget
   player.powerShotAimX = 1;
   player.powerShotAimY = 0;
   player.fireArrowSkillCooldown = 0;
-  player.magicFlaskCooldown = 0;
   player.healFlash = 0;
   player.fireArrows = 0;
   clearFireArrowParts();
@@ -19375,7 +19580,6 @@ function startDaskwoodBarn(spawn = DASKWOOD_BARN_SPAWN) {
   player.powerShotAimX = 1;
   player.powerShotAimY = 0;
   player.fireArrowSkillCooldown = 0;
-  player.magicFlaskCooldown = 0;
   player.healFlash = 0;
   player.fireArrows = 0;
   clearFireArrowParts();
@@ -20691,19 +20895,25 @@ function nearestCryptInteraction() {
   }
 
   const exit = currentExitZone();
-  if (!exit) return null;
+  if (!exit || cryptFightActive()) return null;
   return {
     kind: "cryptExit",
     exit,
     x: (exit.x1 + exit.x2) / 2,
     y: (exit.y1 + exit.y2) / 2,
-    label: t(CRYPT_EXIT_PROMPT_KEYS[exit.id] || "cryptUsePassage"),
+    label: exit.location
+      ? `${t("cryptUsePassage")}: ${cryptLocationName(exit.location)}`
+      : t(CRYPT_EXIT_PROMPT_KEYS[exit.id] || "cryptUsePassage"),
     distance: 0,
   };
 }
 
 function activateCryptInteraction() {
   const interaction = nearestCryptInteraction();
+  if (!interaction && currentExitZone()) {
+    tryCryptExitTransition();
+    return;
+  }
   if (!interaction) {
     showLevelMessage(t("homeNoAction"), 1.4);
     return;
@@ -21788,6 +21998,7 @@ function createSpectralGuardian(x, y, hp = SPIRIT_GUARDIAN_HP, roomIndex = curre
 }
 
 function createTunnelRoomEnemies(roomIndex) {
+  if (roomIndex===1) return bogArchers.spawn();
   const variants = ["burial", "drowned", "bound"];
   const roomZeroDelays = [0, 0.24, 3.1, 3.36];
   const spirits = TUNNEL_ROOM_SPIRIT_SPAWNS[roomIndex].map((point, index) => (
@@ -21800,6 +22011,7 @@ function createTunnelRoomEnemies(roomIndex) {
     )
   ));
   if (roomIndex === 2) {
+    for (const spirit of spirits) spirit.hp = spirit.maxHp = TUNNEL_BOUND_SOUL_HP;
     for (let index = 0; index < spirits.length; index += 2) {
       const first = spirits[index];
       const second = spirits[index + 1];
@@ -21808,6 +22020,7 @@ function createTunnelRoomEnemies(roomIndex) {
       second.linkedPartnerId = first.id;
     }
   }
+  if (roomIndex===0) return spirits;
   spirits.push(createSpectralGuardian(
     TUNNEL_GUARDIAN_SPAWN.x,
     TUNNEL_GUARDIAN_SPAWN.y,
@@ -21825,7 +22038,14 @@ function activeSpectralGuardian() {
   return zombies.find((zombie) => zombie.kind === "spiritGuardian" && zombie.state !== "dying") || null;
 }
 
-function materializeSpectralGuardian(guardian) {
+function stopGuardianCharge(guardian) {
+  if (!guardian.chargeSound) return;
+  guardian.chargeSound.pause();
+  activeSfx.delete(guardian.chargeSound);
+  guardian.chargeSound = null;
+}
+
+function materializeSpectralGuardian(guardian, gain = 1) {
   const roomIndex = Math.max(0, currentTunnelRoomIndex());
   guardian.materialized = true;
   guardian.materializedTime = TUNNEL_GUARDIAN_MATERIALIZE_TIMES[roomIndex] || 3.2;
@@ -21837,7 +22057,11 @@ function materializeSpectralGuardian(guardian) {
   guardian.hit = 0.30;
   spiritOrbs.length = 0;
   showLevelMessage(t("tunnelGuardianMaterialized"), 1.25);
-  playRandomSfx(magicShieldSounds, 0.72);
+  if (guardian.roomIndex === 2) {
+    stopGuardianCharge(guardian);
+    playSfx(guardianSounds["veil-tear"], 0.57 * gain);
+    playBossVoice(guardian, "phase", false, gain);
+  } else playRandomSfx(magicShieldSounds, 0.72);
 }
 
 function createBossZombie(x, y) {
@@ -21955,7 +22179,7 @@ function randomWalkableSpawnPoint() {
 
 function pointerWorld(event) {
   const rect = canvas.getBoundingClientRect();
-  const zoom=state.screen==="game" && isTwinBladesCombat() ? twinBlades.zoom() : 1;
+  const zoom=state.screen==="game" ? (isTwinBladesCombat() ? twinBlades.zoom() : bogArchers.zoom()) : 1;
   return {
     x: ((event.clientX - rect.left) / rect.width) * VIEW_W/zoom + camera.x,
     y: ((event.clientY - rect.top) / rect.height) * VIEW_H/zoom + camera.y,
@@ -22080,11 +22304,11 @@ function currentExitZone() {
   if (isCryptAltarCombat()) return pointInRect(player.x, player.y, CRYPT_EXITS.altarBottom) ? CRYPT_EXITS.altarBottom : null;
   if (isLowerCatacombCombat()) {
     if (pointInRect(player.x, player.y, CRYPT_EXITS.lowerBack)) return CRYPT_EXITS.lowerBack;
-    return null;
+    return tunnelExitAt(player.x, player.y);
   }
-  if (isTwinBladesCombat() || isTunnelRoomCombat()) return null;
-  if (isCastleThresholdCombat()) return null;
-  if (isDeadBarracksCombat()) return null;
+  if (isTwinBladesCombat() || isTunnelRoomCombat() || isCastleThresholdCombat() || isDeadBarracksCombat()) {
+    return tunnelExitAt(player.x, player.y);
+  }
   if (isNecromancerHallCombat()) return null;
   return exitAt(player.x, player.y);
 }
@@ -22324,11 +22548,11 @@ window.addEventListener("keydown", (event) => {
 
   // The pause menu can open over a scene when the window loses focus; it takes the keys then.
   if (state.combatCinematic && !state.paused) {
-    if ((cryptBats.active() || state.combatCinematic==="barracksVictory") && event.code==="KeyP" && !event.repeat) {
+    if ((cryptBats.active() || state.combatCinematic==="barracksVictory" || twinBlades.opening()) && event.code==="KeyP" && !event.repeat) {
       togglePause();
       return;
     }
-    if (event.repeat && isVoicedCombatCinematic()) return;
+    if (event.repeat && (isVoicedCombatCinematic() || twinBlades.opening())) return;
     if (event.code === "Enter" || event.code === "Space") advanceCombatCinematic();
     return;
   }
@@ -22380,6 +22604,11 @@ window.addEventListener("keydown", (event) => {
     if (event.repeat && isCryptBrazierCombat()) return;
     if (event.repeat && isCryptHubCombat() && currentExitZone()?.id === "hubTop") return;
     activateCryptInteraction();
+    return;
+  }
+
+  if (event.code === "KeyF") {
+    tryCombatExitTransition();
     return;
   }
 

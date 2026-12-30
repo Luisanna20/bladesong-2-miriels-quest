@@ -8,7 +8,8 @@ const twinBlades = (() => {
   // The same frames at half size: only the light that seeps out of the bones.
   const soul=new Image();
   soul.src="./assets/characters/twin-blades-soul.webp";
-  const exposure=5, warning=2, strikeRadius=82;
+  const exposure=5, strikeRadius=82;
+  const appearTime=.4, ambushWindup=1, warning=appearTime+ambushWindup;
   const WINDUP=.72;
   // A sidestepped guard may turn on his heel and use the other blade at once.
   const SECOND=.55, SECOND_WINDUP=.46;
@@ -70,9 +71,143 @@ const twinBlades = (() => {
       || (x>=324 && x<=433 && y>=733 && y<=925)
       || (x>=1500 && x<=1645 && y>=408 && y<=521);
   }
+  const shrines=[427,840,1246], offsets=[.24,0,.48];
+  // One stereo cue with stone stops at 1.09, 1.33 and 1.57 seconds.
+  const tombSound=new Audio("./assets/audio/doors/three-tombs.mp3");
+  tombSound.preload="auto";
+  const opening=()=>state.combatCinematic==="bladeTombs";
+  let elapsed=0;
+  let previewPending=false;
+  function waitForPreview() {
+    previewPending=opening();
+  }
+  function startPreview() {
+    if(!previewPending) return false;
+    previewPending=false;
+    if(cryptMusic.paused) tryPlayCryptMusic();
+    return true;
+  }
+  const sounds=new Set();
+  function cue(clip,gain) {
+    if (!state.sfxVolume) return;
+    const sound=playSfx(clip,gain);
+    sounds.add(sound);
+    sound.addEventListener("ended",()=>sounds.delete(sound),{once:true});
+  }
+  function pauseTombs(paused) {
+    for(const sound of sounds) {
+      if(paused) sound.pause();
+      else if(!sound.ended) sound.play().catch(()=>{});
+    }
+  }
+  function resetTombs() {
+    previewPending=false;
+    for(const sound of sounds) {sound.pause();activeSfx.delete(sound);}
+    sounds.clear();
+    elapsed=0;
+    if(opening()) state.combatCinematic=null;
+  }
+  function endTombs() {
+    resetTombs();
+    for(const e of zombies) {
+      e.y=302;
+      e.stateTime=0;
+    }
+  }
+  function smooth(x) {
+    const v=clamp(x,0,1);
+    return v*v*(3-2*v);
+  }
+  function advanceTombs(dt) {
+    if(previewPending || !imageReady(atlas) || !imageReady(locationImages.twinBlades)) return;
+    const previous=elapsed;
+    elapsed+=dt;
+    if(previous<.55 && elapsed>=.55) cue(tombSound,.46);
+    for(const e of zombies) {
+      const t=elapsed-.55-offsets[e.slot];
+      // Step out of the recess, over the stone lip, then down onto the tiles.
+      e.y=175+42*smooth((t-1.05)/.46)+85*smooth((t-1.51)/1.02);
+      for(const beat of [1.51,1.87,2.19,2.5]) {
+        if(t-dt<beat && t>=beat) cue(footstepBanks.stone.clips[(e.slot+Math.round(beat*10))%4],.16);
+      }
+    }
+    if(elapsed>=4.25) endTombs();
+  }
+  // Each painted relief is its own portcullis. Clip the slab and the standing
+  // guard to the same arch until he crosses the sill.
+  const arch=new Path2D("M-50 182 L-51 85 Q-49 51 0 29 Q49 51 51 85 L50 182 Z");
+  function drawTombs() {
+    if(!imageReady(locationImages.twinBlades)) return;
+    const map=moonless(locationImages.twinBlades,spiritLights.twinBlades);
+    for(const [i,x] of shrines.entries()) {
+      const t=opening()?elapsed-.55-offsets[i]:10;
+      if(t<0) continue;
+      const travel=smooth(t/1.09);
+      ctx.save();
+      ctx.translate(x-Math.round(camera.x),-Math.round(camera.y));
+      ctx.save();
+      ctx.clip(arch);
+      ctx.fillStyle="#010207";ctx.fillRect(-53,25,106,160);
+      const glow=getSpiritGlow(false);
+      ctx.globalAlpha=.18+.33*Math.sin(Math.PI*travel);
+      ctx.drawImage(glow,-66,86,132,144);
+      ctx.globalAlpha=1;
+      ctx.strokeStyle="#0a1724";ctx.lineWidth=7;ctx.stroke(arch);
+      ctx.fillStyle="#101a26";ctx.fillRect(-50,179,100,3);
+      if(t<1.05) drawEmerging(zombies[i],t);
+      if(travel<1) {
+        const dy=156*travel;
+        ctx.save();
+        ctx.translate(0,dy);
+        ctx.clip(arch);
+        ctx.drawImage(map,x-52,26,104,158,-52,26,104,158);
+        ctx.strokeStyle="rgba(90,158,182,.48)";ctx.lineWidth=2;ctx.stroke(arch);
+        ctx.restore();
+      }
+      ctx.restore();
+      if(t<1.78) {
+        for(let j=0;j<26;j++) {
+          const a=(t-(j*17%26)*.037)/.77;
+          if(a<0 || a>1) continue;
+          const side=j%2?1:-1;
+          const px=side*(43+17*a*Math.sin(j*3.2));
+          const py=180+45*a*a-9*a-5*Math.sin(j);
+          ctx.globalAlpha=.32*Math.sin(Math.PI*a);
+          ctx.drawImage(glow,px-13,py-9,26,18);
+          ctx.fillStyle="#9cb2b8";ctx.fillRect(px,py,2,2);
+        }
+      }
+      ctx.restore();
+    }
+  }
+  function drawEmerging(e,t) {
+    if(t<.28 || !imageReady(atlas)) return;
+    let cycle,frame;
+    if(t<1.05) {
+      cycle=cycles.idle;frame=Math.floor(t*5);
+    } else if(t<2.53) {
+      cycle=cycles.run;frame=Math.floor((e.y-175)/63*8)%8;
+    } else {
+      cycle=cycles.draw;frame=Math.round(7*(1-smooth((t-2.53)/.6)));
+    }
+    const index=cycle*40+frame;
+    ctx.save();
+    ctx.globalAlpha=smooth((t-.28)/.48);
+    if(t>1.05) {
+      ctx.fillStyle="rgba(0,0,8,.55)";
+      ctx.beginPath();ctx.ellipse(0,e.y,21,5,0,0,Math.PI*2);ctx.fill();
+    }
+    const light=.27+.67*smooth((t-.45)/1.15);
+    ctx.filter="saturate(.95) brightness("+light+") contrast(1.1)";
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(atlas,index%24*160,Math.floor(index/24)*160,160,160,
+      -68,e.y-114,136,136);
+    ctx.restore();
+  }
   function spawn() {
     stepIn=4; awake=false; lastJumper=-1; attackGap=0; intro=0;
-    return [427,840,1246].map((x,i)=>createZombie(x,302,0,{
+    startCombatCinematic("bladeTombs");
+    return shrines.map((x,i)=>createZombie(x,175,0,{
       kind:"daggerWraith",state:"watch",hp:HP,maxHp:HP,hitRadius:37,
       facing:1,heading:0,gait:0,moving:false,delay:.16*i,exposed:0,cooldown:0,slot:i
     }));
@@ -302,11 +437,14 @@ const twinBlades = (() => {
       case "watch": phase=(t/2.4+e.slot*.15)%1; break;
       case "draw": phase=t/.48; break;
       case "walk": name=e.moving?"run":"idle";phase=e.moving?e.gait:t%1; break;
-      case "windup": phase=t/(e.wind*.6); break; // raised early, then held
+      case "ambush":
+        if(t<appearTime) {name="appear";phase=t/appearTime;}
+        else {name="windup";phase=bladeProgress(e)/.6;}
+        break;
+      case "windup": phase=bladeProgress(e)/.6; break; // raised early, then held
       case "cut": name="slash";phase=t/.29; break;
       case "recover": phase=t/.62; break;
       case "vanish": phase=t/.28; break;
-      case "ambush": name=t<.4?"appear":"poised";phase=t<.4?t/.4:((t-.4)/.8)%1; break;
       case "finish": name="slash";phase=t/.26; break;
       case "reel": phase=t/.55; break;
       case "dying": name="fall";phase=t/.8; break;
@@ -316,6 +454,16 @@ const twinBlades = (() => {
   }
   function draw(e,time) {
     if(!imageReady(atlas)) return;
+    if(opening()) {
+      const t=elapsed-.55-offsets[e.slot];
+      if(t>=1.05) {
+        ctx.save();
+        ctx.translate(e.x-Math.round(camera.x),-Math.round(camera.y));
+        drawEmerging(e,t);
+        ctx.restore();
+      }
+      return;
+    }
     const dead=e.state==="dying", windup=e.state==="windup";
     const ambush=e.state==="ambush", finish=e.state==="finish";
     const frame=frameIndex(e);
@@ -326,9 +474,9 @@ const twinBlades = (() => {
     if(!fade) return;
     ctx.save();
     ctx.translate(x,y);
-    if(e.state==="vanish" || (ambush && e.stateTime<.46)) {
+    if(e.state==="vanish") {
       ctx.save();
-      const a=ambush?1-e.stateTime/.46:1-fade;
+      const a=1-fade;
       ctx.globalCompositeOperation="lighter";
       ctx.globalAlpha=a*.85;
       ctx.drawImage(getSpiritGlow(true),-70,-115,140,140);
@@ -369,14 +517,11 @@ const twinBlades = (() => {
     ctx.drawImage(atlas,sx,sy,160,160,-68,-114,136,136);
     ctx.restore();
     if(lit||dead) soulLight(e,time,sx,sy,fade,dead);
-    if(windup) glint(e);
+    if(windup || (ambush && e.stateTime>=appearTime)) glint(e);
     if(lit&&!dead) {
       ctx.scale(e.facing,1);
       ctx.fillStyle="#081422";ctx.fillRect(-25,-117,50,6);
       ctx.fillStyle="#82f6ff";ctx.fillRect(-24,-116,48*e.exposed/exposure,4);
-      ctx.fillStyle="#130d14";ctx.fillRect(-26,-125,51,7);
-      const pip=50/e.maxHp;
-      for(let i=0;i<e.hp;i++){ctx.fillStyle="#ff9677";ctx.fillRect(-25+pip*i,-124,pip-1,5);}
     }
     ctx.restore();
   }
@@ -410,8 +555,11 @@ const twinBlades = (() => {
   }
   // Each row is one windup frame: hilt and tip of both blades, in atlas pixels.
   const steel=[[53,102,48,115,107,102,112,116],[53,100,48,114,107,100,112,114],[54,95,51,109,106,96,109,110],[58,87,65,100,102,88,95,101],[60,72,74,66,100,73,86,67],[52,56,59,42,108,57,101,43],[52,50,60,34,108,51,100,35],[52,48,61,31,108,49,99,32],[75,105,84,119,115,95,132,106],[75,103,85,116,115,93,132,104],[75,97,88,107,114,87,130,96],[76,87,92,90,112,79,126,83],[75,76,93,68,110,66,123,58],[72,66,88,53,104,51,100,37],[65,54,71,34,103,46,99,32],[65,52,71,32,103,45,98,30],[100,103,118,114,103,88,121,96],[100,101,119,111,103,86,122,93],[99,95,119,101,102,81,122,85],[98,86,118,84,101,72,122,73],[94,75,110,63,89,53,85,36],[89,66,99,50,87,48,84,33],[85,56,89,37,86,43,83,28],[85,54,89,35,85,41,82,26],[113,97,130,103,80,87,93,93],[113,95,129,100,79,85,94,89],[112,89,128,91,79,78,94,80],[110,80,124,74,78,70,94,66],[105,70,110,56,69,52,63,32],[101,63,99,45,67,46,62,27],[101,53,107,35,66,42,61,24],[101,51,106,33,66,41,61,23],[109,92,122,100,51,91,38,99],[110,90,123,97,50,89,37,96],[111,82,126,81,49,81,34,80],[103,71,97,57,57,70,63,56],[101,65,92,52,59,64,68,51],[103,52,112,34,57,51,48,33],[103,47,113,29,57,46,47,28],[103,46,113,27,57,45,47,26]];
+  function bladeProgress(e) {
+    return clamp(e.state==="ambush" ? (e.stateTime-appearTime)/ambushWindup : e.stateTime/e.wind,0,1);
+  }
   function glint(e) {
-    const u=clamp(e.stateTime/e.wind,0,1), shine=clamp((u-.12)/.42,0,1);
+    const u=bladeProgress(e), shine=clamp((u-.12)/.42,0,1);
     const view=Math.min(e.heading,8-e.heading);
     const row=steel[view*8+(frameIndex(e)&7)], z=136/160;
     ctx.save();
@@ -428,7 +576,7 @@ const twinBlades = (() => {
       ctx.strokeStyle="#f2fbff";
       ctx.globalAlpha=.9*shine;ctx.lineWidth=1.6;
       ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();
-      const size=(5+9*run)*shine;
+      const size=(5+9*run)*shine*(e.state==="ambush"?.55:1);
       const halo=ctx.createRadialGradient(x,y,0,x,y,size*1.45+.1);
       halo.addColorStop(0,"rgba(170,226,255,.75)");halo.addColorStop(1,"rgba(70,140,255,0)");
       ctx.globalAlpha=shine;ctx.fillStyle=halo;
@@ -442,23 +590,7 @@ const twinBlades = (() => {
     ctx.restore();
   }
 
-  function gate(time) {
-    for(const e of zombies) {
-      if(e.state!=="ambush" && e.state!=="finish") continue;
-      const x=e.markX-camera.x,y=e.markY-camera.y;
-      const p=e.state==="finish"?1:Math.min(1,e.stateTime/warning);
-      ctx.save();
-      ctx.translate(x,y);
-      const fill=ctx.createRadialGradient(0,0,0,0,0,strikeRadius);
-      fill.addColorStop(0,"rgba(46,6,65,.52)");
-      fill.addColorStop(1,"rgba(176,32,86,.34)");
-      ctx.fillStyle=fill;
-      ctx.beginPath();ctx.arc(0,0,strikeRadius,0,Math.PI*2);ctx.fill();
-      drawNecromancerRingTexture(arenaImages.necromancerTrapBorder,0,0,strikeRadius,-time,.95);
-      const radius=e.state==="finish" ? strikeRadius*e.stateTime/.26 : strikeRadius*(1-p);
-      drawNecromancerRingTexture(arenaImages.necromancerDeathWave,0,0,Math.max(3,radius),time*2,.82);
-      ctx.restore();
-    }
+  function gate() {
     if(state.twinBladesCleared || camera.x+VIEW_W/zoom()<1540) return;
     ctx.save();
     ctx.translate(1596-Math.round(camera.x),472-Math.round(camera.y));
@@ -471,5 +603,7 @@ const twinBlades = (() => {
     ctx.fillStyle="#0a111e";ctx.fillRect(9,-15,51,7);ctx.fillRect(9,47,51,7);
     ctx.restore();
   }
-  return {entry,fromGallery,walkable,spawn,coordinate,update,light,draw,gate,zoom,frameRoom,moonless};
+  return {entry,fromGallery,walkable,spawn,coordinate,update,light,draw,gate,zoom,frameRoom,moonless,
+    opening,drawTombs,advanceTombs,resetTombs,pauseTombs,endTombs,
+    waitForPreview,startPreview,previewPending:()=>previewPending};
 })();

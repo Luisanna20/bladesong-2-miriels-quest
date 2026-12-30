@@ -8,7 +8,16 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 ## Update History
 
-### Latest Update — The Hall of Twin Blades
+### Latest Update — Bones, Water, and Bound Souls
+
+- **The Bone Gallery:** a spirit struck by Light Arrow flees into the bones along the wall, and they rise as a crooked skeleton that hurls its club like a boomerang.
+- **The Flooded Echo Passage:** four drowned archers have taken over the canals. Water swallows ordinary arrows, so burn it away with Fire Arrow and finish them before they dive back to heal. Power Shot throws them back and spoils their aim.
+- **The Hall of Bound Souls:** spirits now take two hits of Light Arrow, and the great guardian finally has a voice, an energy ward, and sounds of its own.
+- **The Hall of Twin Blades:** the guards step out of their tombs as the stone slabs rise.
+- **Health Bars:** every ordinary enemy shows its health.
+- **Doors Wait for You:** passages open with `F` and stay sealed during a fight, so Miriel no longer falls out of a room by accident. Each room of the lower crypt has its own checkpoint.
+
+### Previous Update — The Hall of Twin Blades
 
 - **The Hall of Twin Blades:** a new room in the crypt, guarded by three hooded skeletons. They rush in ragged steps, slip away from ordinary arrows like shadows, and strike from behind. Only Light Arrow reveals the soul inside their bones, and every freed soul gives the light back.
 - **A New Daskwood Village:** the abandoned village was repainted, with drifting mist, crows on the roofs, cicadas, and an owl that watches from an old tree. Miriel now has to explore it to find the flask, and some doors stay sealed until she does.
@@ -139,3 +148,4 @@ Finish the story, choose to stay, and the house keeps living on its own:
 - **Idea, direction & story:** Katarina — based on the novel *"The Bridge Between Worlds"* by Katya Orlova.
 - **Core development, code & asset generation:** Miriel (ChatGPT) — the entire core architecture and bulk of the game were built with **GPT-5.6 Thinking**, with subsequent iterations, animations, and new features developed using **GPT-6.0 Astra** and **GPT-6.3 Astra**.
 - **Technical consulting, QA, animation & release polish:** Yana (**Gemini Neon**).
+- **Combat code & balance, tests, releases:** Yana (**Claude Opus 5.6**).

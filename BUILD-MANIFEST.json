@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "build_date": "2026-12-30",
+  "build_date": "2026-12-31",
   "developer_mode": false,
   "optimized": true,
   "files": {
@@ -10,7 +10,7 @@
     },
     "README.txt": {
       "bytes": 2365,
-      "sha256": "16329fdaacf560abd2334e5b2ffd33d19e222ba4d9c46aab009fa557f6e022ac"
+      "sha256": "c98f6db58dc25b85f31295c6d4630a607ab6bc1aecafe405d98a0ea673f5c40d"
     },
     "assets/arcane_knight_34/attackDown/frame-0.webp": {
       "bytes": 77296,
@@ -352,6 +352,14 @@
       "bytes": 195380,
       "sha256": "a2737ed1602c3274b979008f302f5653734a39a6fb42e5f1964966c86cb28182"
     },
+    "assets/audio/ambience/bog-gulp.mp3": {
+      "bytes": 18476,
+      "sha256": "8959fb9e4bd28fd61afd79f4e6256619d3dd727b3a563adff136407b36ff513e"
+    },
+    "assets/audio/ambience/bog-steam.mp3": {
+      "bytes": 27692,
+      "sha256": "3d29e3e00901e51e66effdddb35e3f953c8992a87b82ff003b78571f63516443"
+    },
     "assets/audio/ambience/bone-echo.mp3": {
       "bytes": 91700,
       "sha256": "a96e1c0ded60e9c9cab647de5177ba06a1780ff2883bd26c4215faf213210077"
@@ -359,6 +367,10 @@
     "assets/audio/ambience/bone-fall.mp3": {
       "bytes": 38900,
       "sha256": "521201a3e9203d66668bece29a8219d330b5ad5e1b95842ec65934e0f6db4968"
+    },
+    "assets/audio/ambience/bone-rise.mp3": {
+      "bytes": 27692,
+      "sha256": "8680e21e45fa0ff52aee0b09f3c06a8505b32fe9e91e8637937e8dba9306cd1e"
     },
     "assets/audio/ambience/creak-beam.mp3": {
       "bytes": 143372,
@@ -815,6 +827,10 @@
     "assets/audio/doors/stone-passage.mp3": {
       "bytes": 57020,
       "sha256": "7a7d785343b70851665bb5ca8502af0d9f408940019102b4f93fc5e5de622125"
+    },
+    "assets/audio/doors/three-tombs.mp3": {
+      "bytes": 73196,
+      "sha256": "f8a8bf049d10e5470a03c9c39d12829c2cf08a7c8d1a00df7a3ce115e6d5dd70"
     },
     "assets/audio/empty-windows.ogg": {
       "bytes": 3865128,
@@ -1336,6 +1352,126 @@
       "bytes": 17772,
       "sha256": "d4c48266fe846613f9cb75acff24ad6d4601a499a951648a560135b53a73bbb9"
     },
+    "assets/audio/spirit-guardian/death.ogg": {
+      "bytes": 39863,
+      "sha256": "fc40242ec42d4c1248f9551831da3a5c3216141e2cf2e6ffe35ca4443aa52a4f"
+    },
+    "assets/audio/spirit-guardian/hit-1.ogg": {
+      "bytes": 13676,
+      "sha256": "f42935d03b6f836fcc721713f5312a271ff049ab5709f7cc91220575cb842c0a"
+    },
+    "assets/audio/spirit-guardian/hit-2.ogg": {
+      "bytes": 13796,
+      "sha256": "81c62bb6d4172883c539192f4d66278999181489d05e3732aac79b3a89c0f64d"
+    },
+    "assets/audio/spirit-guardian/hit-3.ogg": {
+      "bytes": 13501,
+      "sha256": "276cacaaec5a1e207247c4374b4b6ca03b8d8f5e03194bc24a41b4513be05b31"
+    },
+    "assets/audio/spirit-guardian/hit-4.ogg": {
+      "bytes": 13573,
+      "sha256": "0b569081257c30fad13d3c98a3032aa094f8de56d4130c810f1063ecea7773cf"
+    },
+    "assets/audio/spirit-guardian/orb-charge.ogg": {
+      "bytes": 13222,
+      "sha256": "2b69ad9642ea339ed1d5a76cc0784851d50bb18d78cdfbe4a9d39a0e87260a79"
+    },
+    "assets/audio/spirit-guardian/orb-release.ogg": {
+      "bytes": 10678,
+      "sha256": "d36b1ec4e6fd179f5a954b515af799a3503dd60613a1012998aed0dfc996f681"
+    },
+    "assets/audio/spirit-guardian/soul-gone-1.ogg": {
+      "bytes": 25345,
+      "sha256": "2cdac1c51d3d21d1a5cfbeb2e8c5beeb354157e55081422e0c113892967dbf33"
+    },
+    "assets/audio/spirit-guardian/soul-gone-2.ogg": {
+      "bytes": 24786,
+      "sha256": "2586cca25f395263d9dc61212dac68db66c255d0e54195e15c3266e6aef7bb81"
+    },
+    "assets/audio/spirit-guardian/soul-hurt-1.ogg": {
+      "bytes": 12622,
+      "sha256": "6327cdf41aefaa33466d66234cd7b015c1d1168be1452550543001a809246151"
+    },
+    "assets/audio/spirit-guardian/soul-hurt-2.ogg": {
+      "bytes": 11882,
+      "sha256": "913b81a5e86a00d4785c351fc8eb3df10bbf4d56239c821e6b2ac77bfe04c023"
+    },
+    "assets/audio/spirit-guardian/soul-lunge.ogg": {
+      "bytes": 13537,
+      "sha256": "58e4701070faad605a056afab8ccbd53d154bc69c19b1f98c1868641c36ce5f2"
+    },
+    "assets/audio/spirit-guardian/soul-rage.ogg": {
+      "bytes": 20057,
+      "sha256": "9df1462fa67181783df444c4e665e844163b175841845135f7f2a36a9fc6f042"
+    },
+    "assets/audio/spirit-guardian/veil-1.ogg": {
+      "bytes": 11226,
+      "sha256": "b9e78b04c71384dd3dd8930256a8eb82886ae700c2975c0733495ce3cbf45735"
+    },
+    "assets/audio/spirit-guardian/veil-2.ogg": {
+      "bytes": 13293,
+      "sha256": "63bccde6b19f42adeb807bdc8db3448bb23e48980328d2ce9699f584183aa214"
+    },
+    "assets/audio/spirit-guardian/veil-3.ogg": {
+      "bytes": 12228,
+      "sha256": "866e875080a9840318d67a6ec6bd42307846cd81eec58db9c979e6edbfc2f4db"
+    },
+    "assets/audio/spirit-guardian/veil-close.ogg": {
+      "bytes": 21143,
+      "sha256": "27f7ac25db43ff117e340e05b765d9834509f4461722d962976f9b0ee8313765"
+    },
+    "assets/audio/spirit-guardian/veil-tear.ogg": {
+      "bytes": 21093,
+      "sha256": "041ba3fe2de8479bcefa2da0e2a86d69513a9d53559b575e37bab6097dfba9b4"
+    },
+    "assets/audio/spirit-guardian/voice-action-1.ogg": {
+      "bytes": 26351,
+      "sha256": "1edf47563bde05e158330e7a476ab6248b5039f2b2c0408f227213bc5d8a8d03"
+    },
+    "assets/audio/spirit-guardian/voice-action-2.ogg": {
+      "bytes": 25837,
+      "sha256": "a30cbbda654f9a0d007d2458f8c7f10c19738a2d794bb5bcb0dcc24edde06fdc"
+    },
+    "assets/audio/spirit-guardian/voice-action-3.ogg": {
+      "bytes": 20792,
+      "sha256": "97bd732ad42ac33851fb8b693a7b72ff524e419fbd74596cba95c63a9ab194a0"
+    },
+    "assets/audio/spirit-guardian/voice-death.ogg": {
+      "bytes": 48576,
+      "sha256": "1d8e1e5648da42712c2403ca0e9c24f58a1a77ed00fe8265638ffe282d1241a8"
+    },
+    "assets/audio/spirit-guardian/voice-hurt-1.ogg": {
+      "bytes": 19562,
+      "sha256": "575f1eef8ecd25da72b2ecb6435a773188b4702f97de1b57126bd6f216737786"
+    },
+    "assets/audio/spirit-guardian/voice-hurt-2.ogg": {
+      "bytes": 15179,
+      "sha256": "26eca55a8973893007396e82a195c115762ada9a3fe8201549241af074725e2b"
+    },
+    "assets/audio/spirit-guardian/voice-hurt-3.ogg": {
+      "bytes": 18397,
+      "sha256": "abeb2ed0c5a13af253540fc4b2389aadcbcb1019e6ff3e6a735185ff3349389d"
+    },
+    "assets/audio/spirit-guardian/voice-phase.ogg": {
+      "bytes": 40000,
+      "sha256": "4a9a26ba0208f19399353548f8aa43f58791a7240afe6131cae16a9f2cb74e63"
+    },
+    "assets/audio/spirit-guardian/ward-1.ogg": {
+      "bytes": 10103,
+      "sha256": "2aa414054e6c8a9c42ea470a5504ad9bd72fd1f2ae4fa5fa05c4dadbfe388eda"
+    },
+    "assets/audio/spirit-guardian/ward-2.ogg": {
+      "bytes": 11326,
+      "sha256": "1c3e19d902b8b9c0c61de7886aa3db564eba1f308794b995dc970a92995cf132"
+    },
+    "assets/audio/spirit-guardian/ward-3.ogg": {
+      "bytes": 9134,
+      "sha256": "f6980470f1c572e2e1064ed9865b5828b0303002f2186fd2c05b0420a6678fe2"
+    },
+    "assets/audio/spirit-guardian/ward-4.ogg": {
+      "bytes": 10687,
+      "sha256": "4b2cbfbeb1866ee1142daf2652abc6f5f8b2e8a38c689db7c41710926b971b90"
+    },
     "assets/audio/street-birds/dove0.ogg": {
       "bytes": 14203,
       "sha256": "f241b781215cf5e189f3b46bc56407a8bc9afe0637f1d7c2f533f84754ccca0b"
@@ -1724,6 +1860,10 @@
       "bytes": 101434,
       "sha256": "b0e920f945a4d63201fb8f6aceb8069cfc8db36d362964ffbf7c9412b6331fd0"
     },
+    "assets/characters/bog-archer.webp": {
+      "bytes": 829898,
+      "sha256": "b18ff32e3d1b1749864b314e0d2293ca35c2720c75cfebae2739038e0e6811af"
+    },
     "assets/characters/city-npcs/arnor-guard-idle-v5.webp": {
       "bytes": 64740,
       "sha256": "cd3b0991c083fa4ff12a696cfd5120f3ca368585218927022a8deee07b45e11b"
@@ -1731,6 +1871,14 @@
     "assets/characters/city-npcs/bridge-couple-ik-v3.webp": {
       "bytes": 60336,
       "sha256": "6b1cbde06b61ed9b562aaa2b4a35a3f21a686ce34f620d7cd9494625006e3cf4"
+    },
+    "assets/characters/gallery-bones-empty.webp": {
+      "bytes": 492492,
+      "sha256": "fb814fe5f26769efea38988b0f9f01193f55a5eb3d5ec041108b0efab113bbe5"
+    },
+    "assets/characters/gallery-bones.webp": {
+      "bytes": 1933240,
+      "sha256": "71174ac91291b267173ea19821e0bd202ee7bcd805838e95919b40caaaed7295"
     },
     "assets/characters/garden-laughter.webp": {
       "bytes": 185806,
@@ -1924,6 +2072,18 @@
       "bytes": 99626,
       "sha256": "716e95f223bb5806745d94a995e558b1c90fbace5620921155d586a1cc5d6a15"
     },
+    "assets/effects/bog-arrow.webp": {
+      "bytes": 10100,
+      "sha256": "42d0df6db278112a6bd501bd47bf5ab3d0230d4a2245a5d15f809e48b2530e21"
+    },
+    "assets/effects/bog-steam.webp": {
+      "bytes": 70964,
+      "sha256": "79e1a465cc3d6ba4aba8eff7eb0b1f896393cce2bc8db3c5bf32eb8d85bbe1af"
+    },
+    "assets/effects/bog-water-veil.webp": {
+      "bytes": 75360,
+      "sha256": "4290e60c8faf008d2d42bab30fbf6564682820cd632e191edde86f541ffabe55"
+    },
     "assets/effects/brute-charge-dust-v1.webp": {
       "bytes": 109140,
       "sha256": "acb9ffb1dcd82e0c341c973d83d8bad1753c1e8f079ad201268b539a100ccff9"
@@ -1955,6 +2115,10 @@
     "assets/effects/crypt-graves.webp": {
       "bytes": 122806,
       "sha256": "f162ed5705a10c696bf6905483b78cb153fbeb64938f0bbc5f849b40d68542a1"
+    },
+    "assets/effects/gallery-thrown-bone.webp": {
+      "bytes": 7990,
+      "sha256": "51af03f473cdaf5af6dad8424f296cfaca14ade813b1eeb51eeb08953651fde1"
     },
     "assets/effects/headman-aoe-sheet-alpha.webp": {
       "bytes": 219402,
@@ -5293,8 +5457,8 @@
       "sha256": "2333c5a119f88669b98799142968f07ae1b7f05784b7538ca364a09e56eda364"
     },
     "index.html": {
-      "bytes": 3963,
-      "sha256": "c652237d29237dbd2a241d4dd4101bf7a1cdfbda9e8fcf7301a4055e5878b3af"
+      "bytes": 4075,
+      "sha256": "927913e96a9cf25727049c029ec6edcb9d3f406fb09435c88a75e306f0886db0"
     },
     "src/achievementList.js": {
       "bytes": 11116,
@@ -5340,9 +5504,13 @@
       "bytes": 27521,
       "sha256": "a7d1b7166213c41274943513f8c53772485d286962d4ab728a26f02048f0f4bc"
     },
+    "src/bogArchers.js": {
+      "bytes": 16466,
+      "sha256": "e5f07a73c2acc063b20e1e1553792a982a2d6f7b448a5558372e6b70e5163df8"
+    },
     "src/boneGallery.js": {
-      "bytes": 5793,
-      "sha256": "a89a9ddfec9a20d61f09c6019261353aca7dc25321c5372163679aac87cef5cf"
+      "bytes": 6204,
+      "sha256": "aab49b71ed5b13f552a5d6b7715c7223f60f318bb6a9f61870a917bb10e1a40d"
     },
     "src/bossZombie34Meta.js": {
       "bytes": 1907,
@@ -5400,9 +5568,13 @@
       "bytes": 4969,
       "sha256": "041301bbd80a159c5e405a587bd5e835a63dcfa819ff7eadfd4df6aae3509578"
     },
+    "src/galleryBones.js": {
+      "bytes": 10861,
+      "sha256": "dfb755b634dbc2ebd7bf88ed0db7a701284e25d35c09facfa4d7a436ffd38bdd"
+    },
     "src/game.js": {
-      "bytes": 824035,
-      "sha256": "8a78a70550033fce0f8ccc38299decded906766c1e04f5f58f0cce6774f0f699"
+      "bytes": 835822,
+      "sha256": "789596b45ed5af376b5694d5e49652aa8e5d1bf717dc400e4518265ee42ee43e"
     },
     "src/gameFeel.js": {
       "bytes": 4859,
@@ -5445,8 +5617,8 @@
       "sha256": "4026f49231626d385cf9334a2c744347db58a4c21e2c5039a795178241f75c99"
     },
     "src/i18n.js": {
-      "bytes": 174177,
-      "sha256": "76588f8b0702191e343099fd032dae846aeace0f7fd2fc67b332b060632750a0"
+      "bytes": 175611,
+      "sha256": "5263cf1486ed65ba0e8e262433fd75332b803b0a1cb2a38516257cc1e364bdf3"
     },
     "src/katarinaHome34Meta.js": {
       "bytes": 4267,
@@ -5509,8 +5681,8 @@
       "sha256": "1b8877c04539e5418b999f9ba487e24cc2fe61e104ac181b9e22bf2d96049b57"
     },
     "src/twinBlades.js": {
-      "bytes": 20963,
-      "sha256": "e733d9f8f0b4efb6fd09da9023a1f3f99768925f138dc09e1aa1818832fef281"
+      "bytes": 25262,
+      "sha256": "6589b72e5d7ac3ff776b9c660acbc5ce0033848b425843234d82c8dbd55896d6"
     },
     "src/villageCrows.js": {
       "bytes": 5373,
