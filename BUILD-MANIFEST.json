@@ -1,17 +1,9 @@
 {
-  "version": "1.0",
+  "version": "1.13",
   "build_date": "2026-12-31",
   "developer_mode": false,
   "optimized": true,
   "files": {
-    "CREDITS.txt": {
-      "bytes": 1426,
-      "sha256": "25b7bde0f6d9bba26078d7aca010dbf26cc88b7c714f697eea187f443dc0a965"
-    },
-    "README.txt": {
-      "bytes": 2365,
-      "sha256": "c98f6db58dc25b85f31295c6d4630a607ab6bc1aecafe405d98a0ea673f5c40d"
-    },
     "assets/arcane_knight_34/attackDown/frame-0.webp": {
       "bytes": 77296,
       "sha256": "77b943bfa01055fa063845ea78cb85cbecb86d988db595f19ab51a20fa8c9b30"
@@ -343,10 +335,6 @@
     "assets/arnor_guard_home_34/patrol-ik/right-7.webp": {
       "bytes": 9064,
       "sha256": "b3d78044b4b1263cac5b66252c6f4e13208fe85749bee9ab9ce90cbb1b6f278f"
-    },
-    "assets/audio/HOVE-AUDIO.md": {
-      "bytes": 1610,
-      "sha256": "20e460a594123c2658b6de4aa742aa7754b15b2887325b2b1fd62edf5b5115d5"
     },
     "assets/audio/ambience/barracks-draft.mp3": {
       "bytes": 195380,
@@ -780,10 +768,6 @@
       "bytes": 126812,
       "sha256": "2c83ad980e0e7bac9d4b6edc6d0dffa22a72e011ad495e5d0994f3c94f125862"
     },
-    "assets/audio/dice/LICENSE-KENNEY-CASINO-AUDIO.md": {
-      "bytes": 611,
-      "sha256": "4596b1a209117f9c37f0a0b576ccf782df2efdf889e50629fa36ef310be1d52c"
-    },
     "assets/audio/dice/kenney-dice-throw-1.ogg": {
       "bytes": 9523,
       "sha256": "4e6581c73465cdd7ec32e86a709b4ea5c682e819c9bdb7989d1df1880ba67886"
@@ -795,6 +779,10 @@
     "assets/audio/dice/kenney-dice-throw-3.ogg": {
       "bytes": 9231,
       "sha256": "09c13d35a9a30bfce31a5e9bca94adc5be189ddecd0b4500237d54c7fd05227c"
+    },
+    "assets/audio/dice/LICENSE-KENNEY-CASINO-AUDIO.md": {
+      "bytes": 611,
+      "sha256": "4596b1a209117f9c37f0a0b576ccf782df2efdf889e50629fa36ef310be1d52c"
     },
     "assets/audio/door-knock.mp3": {
       "bytes": 56188,
@@ -1199,6 +1187,10 @@
     "assets/audio/homeward.mp3": {
       "bytes": 653032,
       "sha256": "b3073ba0d973d25eada2c7452d1484a00128acb5c7b158494f086c0a6036f45a"
+    },
+    "assets/audio/HOVE-AUDIO.md": {
+      "bytes": 1610,
+      "sha256": "20e460a594123c2658b6de4aa742aa7754b15b2887325b2b1fd62edf5b5115d5"
     },
     "assets/audio/intro-annuminas-en.ogg": {
       "bytes": 157779,
@@ -5108,13 +5100,13 @@
       "bytes": 17994,
       "sha256": "96f5e1f89dc810f063b1dd98ffe54ffd857f0339c93a566540989bcb6965300c"
     },
-    "assets/ui/achievements/headOn.webp": {
-      "bytes": 7206,
-      "sha256": "d0f15c96f44dba9d19bb04df555818e7431d7e894484775968e112c6cf2e2e30"
-    },
     "assets/ui/achievements/headman.webp": {
       "bytes": 15546,
       "sha256": "8481f75ca193bfa4556cfa018f7f77e5dfd7f2af56e15810bd23141301cfaf12"
+    },
+    "assets/ui/achievements/headOn.webp": {
+      "bytes": 7206,
+      "sha256": "d0f15c96f44dba9d19bb04df555818e7431d7e894484775968e112c6cf2e2e30"
     },
     "assets/ui/achievements/kitchenDice.webp": {
       "bytes": 12152,
@@ -5456,9 +5448,17 @@
       "bytes": 48930,
       "sha256": "2333c5a119f88669b98799142968f07ae1b7f05784b7538ca364a09e56eda364"
     },
+    "CREDITS.txt": {
+      "bytes": 1426,
+      "sha256": "25b7bde0f6d9bba26078d7aca010dbf26cc88b7c714f697eea187f443dc0a965"
+    },
     "index.html": {
-      "bytes": 4075,
-      "sha256": "927913e96a9cf25727049c029ec6edcb9d3f406fb09435c88a75e306f0886db0"
+      "bytes": 4193,
+      "sha256": "97bacd03b5202a9a12cf66f26e54eabd2fbb8c9bfb7ab5fb9707d827dbe576da"
+    },
+    "README.txt": {
+      "bytes": 2366,
+      "sha256": "6ed285c0aa588b632314e1906b94aa72729bd3bfe8a465583457fef99e6004a9"
     },
     "src/achievementList.js": {
       "bytes": 11116,
@@ -5496,13 +5496,13 @@
       "bytes": 6164,
       "sha256": "21e29b0714a95f384df1df753426e51aa1f429b7e6943be8cb55d4fecb957a2c"
     },
-    "src/bathToys.js": {
-      "bytes": 18942,
-      "sha256": "a7d334e10c5f348d9a7d8625e9b630071eeddd0925091fbb63067d723488b668"
-    },
     "src/bathroom.js": {
       "bytes": 27521,
       "sha256": "a7d1b7166213c41274943513f8c53772485d286962d4ab728a26f02048f0f4bc"
+    },
+    "src/bathToys.js": {
+      "bytes": 18942,
+      "sha256": "a7d334e10c5f348d9a7d8625e9b630071eeddd0925091fbb63067d723488b668"
     },
     "src/bogArchers.js": {
       "bytes": 16466,
@@ -5517,8 +5517,8 @@
       "sha256": "d8bd77937d2339725d94e9cd626e60ec5a8aaec89e2398008da7778d3559da1f"
     },
     "src/config.js": {
-      "bytes": 294,
-      "sha256": "b5a916c581b2b8323cb945143cf5ad4fddd3da04386ea92fb8e29114c9d9bf3a"
+      "bytes": 295,
+      "sha256": "142711f8b74e857aed2db261b9aefcac5c7dcb10538b292ebaf1b3611d239106"
     },
     "src/cryptBats.js": {
       "bytes": 5591,

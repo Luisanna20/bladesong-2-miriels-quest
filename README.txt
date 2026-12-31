@@ -1,4 +1,4 @@
-BLADESONG 2: MIRIEL'S QUEST — ВЕРСИЯ 1.0
+BLADESONG 2: MIRIEL'S QUEST — ВЕРСИЯ 1.13
 Сборка от 2026-12-31.
 
 ЗАПУСК

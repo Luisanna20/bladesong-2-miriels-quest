@@ -2,7 +2,7 @@
   "use strict";
 
   const config = {
-    version: "1.0",
+    version: "1.13",
     developerModeEnabled: false,
   };
 
