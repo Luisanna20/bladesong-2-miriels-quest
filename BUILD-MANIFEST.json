@@ -1,9 +1,17 @@
 {
-  "version": "1.13",
+  "version": "1.14",
   "build_date": "2026-12-31",
   "developer_mode": false,
   "optimized": true,
   "files": {
+    "CREDITS.txt": {
+      "bytes": 1426,
+      "sha256": "25b7bde0f6d9bba26078d7aca010dbf26cc88b7c714f697eea187f443dc0a965"
+    },
+    "README.txt": {
+      "bytes": 2366,
+      "sha256": "2930b829a450eaba601be5d49d8496aede37ed7ed11fd5a4d722bde0bcb18e91"
+    },
     "assets/arcane_knight_34/attackDown/frame-0.webp": {
       "bytes": 77296,
       "sha256": "77b943bfa01055fa063845ea78cb85cbecb86d988db595f19ab51a20fa8c9b30"
@@ -335,6 +343,10 @@
     "assets/arnor_guard_home_34/patrol-ik/right-7.webp": {
       "bytes": 9064,
       "sha256": "b3d78044b4b1263cac5b66252c6f4e13208fe85749bee9ab9ce90cbb1b6f278f"
+    },
+    "assets/audio/HOVE-AUDIO.md": {
+      "bytes": 1610,
+      "sha256": "20e460a594123c2658b6de4aa742aa7754b15b2887325b2b1fd62edf5b5115d5"
     },
     "assets/audio/ambience/barracks-draft.mp3": {
       "bytes": 195380,
@@ -768,6 +780,10 @@
       "bytes": 126812,
       "sha256": "2c83ad980e0e7bac9d4b6edc6d0dffa22a72e011ad495e5d0994f3c94f125862"
     },
+    "assets/audio/dice/LICENSE-KENNEY-CASINO-AUDIO.md": {
+      "bytes": 611,
+      "sha256": "4596b1a209117f9c37f0a0b576ccf782df2efdf889e50629fa36ef310be1d52c"
+    },
     "assets/audio/dice/kenney-dice-throw-1.ogg": {
       "bytes": 9523,
       "sha256": "4e6581c73465cdd7ec32e86a709b4ea5c682e819c9bdb7989d1df1880ba67886"
@@ -780,10 +796,6 @@
       "bytes": 9231,
       "sha256": "09c13d35a9a30bfce31a5e9bca94adc5be189ddecd0b4500237d54c7fd05227c"
     },
-    "assets/audio/dice/LICENSE-KENNEY-CASINO-AUDIO.md": {
-      "bytes": 611,
-      "sha256": "4596b1a209117f9c37f0a0b576ccf782df2efdf889e50629fa36ef310be1d52c"
-    },
     "assets/audio/door-knock.mp3": {
       "bytes": 56188,
       "sha256": "35911b0baaa986428c1e1e89bd36d1030b18223ef740535217f3f542dd22f1a5"
@@ -791,6 +803,14 @@
     "assets/audio/doors/bathroom.ogg": {
       "bytes": 10303,
       "sha256": "9be20b9b87f11f8447c39c1a508111aa5dfbc3754c28435cd72e0432f4fa27b1"
+    },
+    "assets/audio/doors/castle-doors.ogg": {
+      "bytes": 21113,
+      "sha256": "cf3369e528d7945b6c6c2813a89887c484835acdf22767886b2adb004c990f8a"
+    },
+    "assets/audio/doors/crypt-chest.ogg": {
+      "bytes": 29355,
+      "sha256": "99c6ebbf70e66d31ba73cd2ae3f7c729af564f120838025bd0c656a36dea1088"
     },
     "assets/audio/doors/crypt-lid.mp3": {
       "bytes": 10796,
@@ -1187,10 +1207,6 @@
     "assets/audio/homeward.mp3": {
       "bytes": 653032,
       "sha256": "b3073ba0d973d25eada2c7452d1484a00128acb5c7b158494f086c0a6036f45a"
-    },
-    "assets/audio/HOVE-AUDIO.md": {
-      "bytes": 1610,
-      "sha256": "20e460a594123c2658b6de4aa742aa7754b15b2887325b2b1fd62edf5b5115d5"
     },
     "assets/audio/intro-annuminas-en.ogg": {
       "bytes": 157779,
@@ -3176,9 +3192,17 @@
       "bytes": 231606,
       "sha256": "83c4b133f9f5284433c12387a48613db4fcf02405b944bba93b045f4ea07238d"
     },
+    "assets/locations/overlays/castle-threshold-door.webp": {
+      "bytes": 292780,
+      "sha256": "be4e0c1d8972779b7a589492ff09c63c29b66961f6876e91175cc78ef9228c2e"
+    },
     "assets/locations/overlays/crypt-altar-stairs.webp": {
       "bytes": 22944,
       "sha256": "cfca47b3c9eb96c68625cb72e8152849d25a413cef3e4076f29646d0ade4a3b5"
+    },
+    "assets/locations/overlays/crypt-chest-open.webp": {
+      "bytes": 261160,
+      "sha256": "56623afa6e5d2ff8427ee74edc49c85e759a3386a1e9af82c85ad789b69504c2"
     },
     "assets/locations/overlays/daskwood-barn-door-closed.webp": {
       "bytes": 23542,
@@ -5100,13 +5124,13 @@
       "bytes": 17994,
       "sha256": "96f5e1f89dc810f063b1dd98ffe54ffd857f0339c93a566540989bcb6965300c"
     },
-    "assets/ui/achievements/headman.webp": {
-      "bytes": 15546,
-      "sha256": "8481f75ca193bfa4556cfa018f7f77e5dfd7f2af56e15810bd23141301cfaf12"
-    },
     "assets/ui/achievements/headOn.webp": {
       "bytes": 7206,
       "sha256": "d0f15c96f44dba9d19bb04df555818e7431d7e894484775968e112c6cf2e2e30"
+    },
+    "assets/ui/achievements/headman.webp": {
+      "bytes": 15546,
+      "sha256": "8481f75ca193bfa4556cfa018f7f77e5dfd7f2af56e15810bd23141301cfaf12"
     },
     "assets/ui/achievements/kitchenDice.webp": {
       "bytes": 12152,
@@ -5448,17 +5472,9 @@
       "bytes": 48930,
       "sha256": "2333c5a119f88669b98799142968f07ae1b7f05784b7538ca364a09e56eda364"
     },
-    "CREDITS.txt": {
-      "bytes": 1426,
-      "sha256": "25b7bde0f6d9bba26078d7aca010dbf26cc88b7c714f697eea187f443dc0a965"
-    },
     "index.html": {
-      "bytes": 4193,
-      "sha256": "97bacd03b5202a9a12cf66f26e54eabd2fbb8c9bfb7ab5fb9707d827dbe576da"
-    },
-    "README.txt": {
-      "bytes": 2366,
-      "sha256": "6ed285c0aa588b632314e1906b94aa72729bd3bfe8a465583457fef99e6004a9"
+      "bytes": 4077,
+      "sha256": "eed0a8f3402ed7d7e9146b7902d4b375849282bfcca8d07731a935b75980ae2d"
     },
     "src/achievementList.js": {
       "bytes": 11116,
@@ -5496,13 +5512,13 @@
       "bytes": 6164,
       "sha256": "21e29b0714a95f384df1df753426e51aa1f429b7e6943be8cb55d4fecb957a2c"
     },
-    "src/bathroom.js": {
-      "bytes": 27521,
-      "sha256": "a7d1b7166213c41274943513f8c53772485d286962d4ab728a26f02048f0f4bc"
-    },
     "src/bathToys.js": {
       "bytes": 18942,
       "sha256": "a7d334e10c5f348d9a7d8625e9b630071eeddd0925091fbb63067d723488b668"
+    },
+    "src/bathroom.js": {
+      "bytes": 27521,
+      "sha256": "a7d1b7166213c41274943513f8c53772485d286962d4ab728a26f02048f0f4bc"
     },
     "src/bogArchers.js": {
       "bytes": 16466,
@@ -5518,7 +5534,7 @@
     },
     "src/config.js": {
       "bytes": 295,
-      "sha256": "142711f8b74e857aed2db261b9aefcac5c7dcb10538b292ebaf1b3611d239106"
+      "sha256": "8b1c643af13b5c822dc706812cdde0f4604370c3c540c0d46caa2af358717a30"
     },
     "src/cryptBats.js": {
       "bytes": 5591,
@@ -5573,8 +5589,8 @@
       "sha256": "dfb755b634dbc2ebd7bf88ed0db7a701284e25d35c09facfa4d7a436ffd38bdd"
     },
     "src/game.js": {
-      "bytes": 835822,
-      "sha256": "789596b45ed5af376b5694d5e49652aa8e5d1bf717dc400e4518265ee42ee43e"
+      "bytes": 842887,
+      "sha256": "2c7730e2da8573619c8084de8a03bd18794f3464513e7154fd29b7ed18883594"
     },
     "src/gameFeel.js": {
       "bytes": 4859,

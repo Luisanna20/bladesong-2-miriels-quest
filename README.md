@@ -8,7 +8,14 @@ A 2D pixel-art fantasy action-RPG built in pure HTML5 Canvas and vanilla JavaScr
 
 ## Update History
 
-### Latest Update — Bones, Water, and Bound Souls
+### Latest Update — The Chest and the Castle Doors
+
+- **The Guard Chamber:** the chest now opens. Its heavy lid swings back, and the rusty key lies on dark velvet inside.
+- **Behind the Pillars:** Miriel can walk behind the front row of pillars and weapon racks in the same room, and shows through them.
+- **The Castle Threshold:** tall oak doors slam shut behind Miriel, and the blue light on the floor goes out with them.
+- **Fixed:** in Firefox, the zombie commander's sword swing was covered by a black rectangle.
+
+### Previous Update — Bones, Water, and Bound Souls
 
 - **The Bone Gallery:** a spirit struck by Light Arrow flees into the bones along the wall, and they rise as a crooked skeleton that hurls its club like a boomerang.
 - **The Flooded Echo Passage:** four drowned archers have taken over the canals. Water swallows ordinary arrows, so burn it away with Fire Arrow and finish them before they dive back to heal. Power Shot throws them back and spoils their aim.

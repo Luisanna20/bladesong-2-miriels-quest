@@ -2173,6 +2173,11 @@ let lastDoorSound = null;
 const lockedGateSound = new Audio("./assets/audio/doors/iron-gate.mp3");
 const altarOpeningSound = new Audio("./assets/audio/doors/stone-passage.mp3");
 altarOpeningSound.preload = "auto";
+const castleDoorsSound = new Audio("./assets/audio/doors/castle-doors.ogg");
+const cryptChestSound = new Audio("./assets/audio/doors/crypt-chest.ogg");
+cryptChestSound.preload = "auto";
+let cryptChestTime = null;
+castleDoorsSound.preload = "auto";
 let gateRattle = null;
 // Small Group Laughter by mrmunk, CC0, trimmed and faded.
 // https://freesound.org/people/mrmunk/sounds/337795/
@@ -2425,8 +2430,10 @@ const locationImages = {
   cryptHub: new Image(),
   cryptBrazier: new Image(),
   cryptAmbush: new Image(),
+  cryptChestOpen: new Image(),
   cryptAltar: new Image(),
   cryptAltarStairs: new Image(),
+  castleThresholdDoor: new Image(),
   lowerCatacomb: new Image(),
   twinBlades: new Image(),
   tunnelBoneGallery: new Image(),
@@ -2616,6 +2623,7 @@ locationImages.cryptApproach.src = "./assets/locations/crypt/crypt-approach.webp
 locationImages.cryptHub.src = "./assets/locations/crypt/crypt-hub.webp";
 locationImages.cryptBrazier.src = "./assets/locations/crypt/crypt-brazier-room.webp";
 locationImages.cryptAmbush.src = "./assets/locations/crypt/crypt-ambush-room.webp";
+locationImages.cryptChestOpen.src = "./assets/locations/overlays/crypt-chest-open.webp";
 locationImages.cryptAltar.src = "./assets/locations/crypt/crypt-altar-room.webp";
 locationImages.cryptAltarStairs.src = "./assets/locations/overlays/crypt-altar-stairs.webp";
 locationImages.lowerCatacomb.src = "./assets/locations/crypt/lower-catacomb.webp";
@@ -2624,6 +2632,7 @@ locationImages.tunnelBoneGallery.src = "./assets/locations/crypt/tunnel-bone-gal
 locationImages.tunnelFloodedEcho.src = "./assets/locations/crypt/tunnel-flooded-echo.webp";
 locationImages.tunnelBoundSouls.src = "./assets/locations/crypt/tunnel-bound-souls.webp";
 locationImages.castleThreshold.src = "./assets/locations/crypt/castle-threshold-hall.webp";
+locationImages.castleThresholdDoor.src = "./assets/locations/overlays/castle-threshold-door.webp";
 locationImages.deadBarracks.src = "./assets/locations/castle/dead-barracks.webp";
 locationImages.necromancerHall.src = "./assets/locations/castle/hall-of-debt.webp";
 homeImages.fish.src = "./assets/ui/hud/fish-icon.webp";
@@ -8328,8 +8337,44 @@ function startCombatCinematic(id) {
   player.moveClock = 0;
 }
 
+// The entrance doors slam first; the narrator speaks about it once the echo has started.
+const THRESHOLD_DOOR = { step: 2, start: .22, slam: .64, words: .98, x: 90, y: 150, w: 370, h: 420, frames: 13, columns: 5 };
+let thresholdDoorClock = Infinity;
+
+function thresholdDoorsSwinging() {
+  return state.combatCinematic === "castleThreshold" && state.combatCinematicIndex === THRESHOLD_DOOR.step
+    && thresholdDoorClock < THRESHOLD_DOOR.words;
+}
+
+function updateThresholdDoors(dt) {
+  const before = thresholdDoorClock;
+  thresholdDoorClock += dt;
+  const passed = (moment) => before < moment && thresholdDoorClock >= moment;
+  if (passed(THRESHOLD_DOOR.start) && state.sfxVolume) playSfx(castleDoorsSound, .9);
+  if (passed(THRESHOLD_DOOR.slam)) feel("medium");
+  if (passed(THRESHOLD_DOOR.words)) playMorningVoice(castleThresholdCinematicSteps[THRESHOLD_DOOR.step].voice);
+}
+
+function drawThresholdDoors() {
+  if (!state.castleThresholdDoorClosed) return;
+  const { step, start, slam, x, y, w, h, frames, columns } = THRESHOLD_DOOR;
+  let frame = frames - 1;
+  if (state.combatCinematic === "castleThreshold") {
+    if (state.combatCinematicIndex < step) return;
+    if (state.combatCinematicIndex === step) {
+      if (thresholdDoorClock < start) return;
+      // The leaves gather speed inside the sheet; its frames follow each other evenly.
+      const p = Math.min(1, (thresholdDoorClock - start) / (slam - start));
+      frame = Math.min(frame, Math.floor(p * frame + .001));
+    }
+  }
+  const image = locationImages.castleThresholdDoor;
+  if (imageReady(image)) ctx.drawImage(image, frame % columns * w, Math.floor(frame / columns) * h, w, h, x - Math.round(camera.x), y - Math.round(camera.y), w, h);
+}
+
 function updateCombatCinematic(dt) {
   if (cryptBats.active()) return cryptBats.update(dt);
+  if (thresholdDoorsSwinging()) return updateThresholdDoors(dt);
   if (state.combatCinematic === "hallDebt" && state.combatCinematicIndex >= hallDebtCinematicSteps.length) {
     const boss = zombies.find(z => z.kind === "mainNecromancer");
     if (!boss) return finishCombatCinematic();
@@ -8374,6 +8419,11 @@ function advanceCombatCinematic() {
   }
 
   if (state.combatCinematic === "hallDebt" && state.combatCinematicIndex >= hallDebtCinematicSteps.length) return true;
+  // An impatient press skips the pause, not the line.
+  if (thresholdDoorsSwinging()) {
+    updateThresholdDoors(THRESHOLD_DOOR.words);
+    return true;
+  }
   state.combatCinematicIndex += 1;
   if (state.combatCinematic === "hallDebt" && state.combatCinematicIndex === hallDebtCinematicSteps.length) {
     // The final advance starts the descent from the throne, without another text page.
@@ -8403,6 +8453,11 @@ function enterVoicedCinematicStep() {
     return;
   }
   if (state.combatCinematic === "castleThreshold") {
+    if (state.combatCinematicIndex === THRESHOLD_DOOR.step) {
+      thresholdDoorClock = 0;
+      morningVoice.pause();
+      return;
+    }
     playMorningVoice(castleThresholdCinematicSteps[state.combatCinematicIndex].voice);
     return;
   }
@@ -12168,6 +12223,29 @@ function drawCommanderFx(frame, scaleX, scaleY, opacity) {
   ctx.drawImage(atlas, sx, sy, w, h, -px * scaleX, -py * scaleY, w * scaleX, h * scaleY);
 }
 
+// The blade's shadow is painted once at a fifth of its size: stretching it back softens the edge.
+// A blur filter would do the same, but Firefox fills its whole rectangle with black here.
+let commanderBladeShadow = null;
+function drawCommanderBladeShadow(scaleX, scaleY, opacity) {
+  const atlas = arenaImages.commanderFx;
+  if (!imageReady(atlas) || opacity <= 0) return;
+  const [sx, sy, w, h, px, py] = commanderFx.blade;
+  if (!commanderBladeShadow) {
+    commanderBladeShadow = document.createElement("canvas");
+    commanderBladeShadow.width = w / 5;
+    commanderBladeShadow.height = h / 5;
+    const paint = commanderBladeShadow.getContext("2d");
+    paint.imageSmoothingQuality = "high";
+    paint.drawImage(atlas, sx, sy, w, h, 0, 0, w / 5, h / 5);
+    paint.globalCompositeOperation = "source-in";
+    paint.fillStyle = "#000";
+    paint.fillRect(0, 0, w / 5, h / 5);
+  }
+  ctx.globalAlpha = clamp(opacity, 0, 1);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(commanderBladeShadow, -px * scaleX, -py * scaleY, w * scaleX, h * scaleY);
+}
+
 function drawCommanderSwing(boss, x, y) {
   const p = 1 - boss.actionTime / BOSS_CLEAVE_DURATION;
   const sweep = clamp((p - .06) / .94, 0, 1);
@@ -12177,16 +12255,17 @@ function drawCommanderSwing(boss, x, y) {
   const reach = BOSS_CLEAVE_DAMAGE_RANGE * (.78 + .22 * Math.sin(sweep * Math.PI));
   const fade = Math.min(1, sweep * 6, (1 - sweep) * 3);
   // The blade cuts parallel to the ground; its shadow below shows how low it goes.
-  for (const [lift, filter, opacity] of [
-    [-ZOMBIE_DRAW_Y_OFFSET, "brightness(0) blur(2px)", fade * .30],
-    [16, boss.enraged ? "hue-rotate(-30deg) saturate(1.45)" : "none", fade],
-  ]) {
+  for (const [lift, shadow] of [[-ZOMBIE_DRAW_Y_OFFSET, true], [16, false]]) {
     ctx.save();
     ctx.translate(x, y - lift);
     ctx.scale(1, GROUND_TILT);
     ctx.rotate(Math.atan2(lunge.y, lunge.x) + turn);
-    ctx.filter = filter;
-    drawCommanderFx(commanderFx.blade, reach / 470, reach / 267, opacity);
+    if (shadow) {
+      drawCommanderBladeShadow(reach / 470, reach / 267, fade * .30);
+    } else {
+      if (boss.enraged) ctx.filter = "hue-rotate(-30deg) saturate(1.45)";
+      drawCommanderFx(commanderFx.blade, reach / 470, reach / 267, fade);
+    }
     ctx.restore();
   }
 }
@@ -12359,6 +12438,44 @@ const guardRoomTorches = [
   [1456, 184, -63, 80], [99, 465, 67, 48], [1574, 457, -67, 48],
   [140, 788, 74, -16], [1527, 769, -73, -12],
 ];
+
+// The floor goes on behind the front row of pillars and racks.
+const GUARD_ROOM_BEHIND_PILLARS = { x1: 158, y1: 700, x2: 1512, y2: 812 };
+const guardRoomForeground = [
+  [62,722,74,715,112,716,122,728,122,790,130,800,142,770,152,800,146,812,174,812,173,738,190,736,194,806,203,806,203,740,216,738,221,800,236,806,236,784,260,786,264,768,272,758,320,760,324,770,324,806,364,808,368,784,390,784,414,794,436,792,458,806,484,806,484,788,498,784,500,750,506,748,532,750,554,748,564,788,576,788,578,722,586,714,626,715,632,724,630,760,634,820,642,866,62,866],
+  [1022,866,1028,820,1036,790,1034,722,1040,714,1082,715,1088,724,1086,788,1096,786,1098,752,1122,748,1150,752,1152,788,1164,792,1166,806,1194,804,1210,798,1224,808,1240,808,1232,774,1244,774,1256,802,1262,802,1272,774,1284,774,1278,806,1288,794,1316,794,1322,804,1326,752,1334,744,1378,746,1388,756,1388,792,1436,792,1440,776,1450,790,1466,792,1470,756,1482,756,1482,790,1494,790,1500,756,1508,790,1516,772,1532,740,1542,774,1540,800,1552,790,1550,708,1560,700,1600,698,1614,712,1612,866],
+];
+let guardRoomPicture = null;
+
+// Remembers the pillars as they are lit right now, before anyone steps behind them.
+function keepGuardRoomForeground() {
+  if (![player, ...zombies].some((actor) => actor.y > 715)) return false;
+  guardRoomPicture ??= document.createElement("canvas");
+  if (guardRoomPicture.width !== canvas.width || guardRoomPicture.height !== canvas.height) {
+    guardRoomPicture.width = canvas.width;
+    guardRoomPicture.height = canvas.height;
+  }
+  guardRoomPicture.getContext("2d").drawImage(canvas, 0, 0);
+  return true;
+}
+
+// Laid back over the figures, they let a third of whoever stands behind show through.
+function drawGuardRoomForeground() {
+  ctx.save();
+  ctx.beginPath();
+  for (const outline of guardRoomForeground) {
+    for (let i = 0; i < outline.length; i += 2) {
+      const x = outline[i] - Math.round(camera.x), y = outline[i + 1] - Math.round(camera.y);
+      if (i) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+  }
+  ctx.clip();
+  ctx.globalAlpha = .66;
+  ctx.drawImage(guardRoomPicture, 0, 0, VIEW_W, VIEW_H);
+  ctx.restore();
+}
 
 function drawGuardRoomTorches(time) {
   const glow = getLanternGlow();
@@ -12595,6 +12712,7 @@ function drawCryptScene(time) {
     drawBoundSpiritLinks(time);
   }
 
+  const behindPillars = isCryptAmbushCombat() && keepGuardRoomForeground();
   drawSpawnHoles();
   drawArrows();
   drawSkeletonArrows();
@@ -12602,6 +12720,7 @@ function drawCryptScene(time) {
   drawFrostBolts(time);
   if (isCryptBrazierCombat() || isCryptAmbushCombat() || isLowerCatacombCombat() || isTwinBladesCombat() || isTunnelRoomCombat() || isDeadBarracksCombat() || isNecromancerHallCombat()) drawEntities(time);
   else drawPlayer();
+  if (behindPillars) drawGuardRoomForeground();
   if (currentTunnelRoomIndex()===0) galleryBones.drawThrown();
   if (isDeadBarracksCombat() || (isTunnelRoomCombat() && player.frostSlowTime > 0)) drawPlayerControlEffects(time);
   if (isCryptApproachCombat()) {
@@ -12617,10 +12736,11 @@ function drawCryptScene(time) {
 }
 
 function drawCastleThresholdScene(time) {
+  drawThresholdDoors();
   drawCastleThresholdDaggers(time);
 
   const showProjection = state.combatCinematic === "castleThreshold"
-    && state.combatCinematicIndex >= 2
+    && state.combatCinematicIndex >= 2 && !thresholdDoorsSwinging()
     && state.combatCinematicIndex < castleThresholdCinematicSteps.length - 1;
   if (showProjection) drawNecromancerProjection(time);
   drawPlayer();
@@ -12779,6 +12899,16 @@ function drawCryptBraziers(time) {
 }
 
 function drawCryptAmbushReward(time) {
+  if (state.cryptRustyKeyCollected) {
+    const image = locationImages.cryptChestOpen;
+    // The lid moves at 60 frames a second, the key shines at 30, then it is taken.
+    const clock = cryptChestTime;
+    const frame = clock === null ? 85 : clock < .9 ? Math.floor(clock * 60 + .001)
+      : clock < 1.58 ? 54 + Math.min(23, Math.floor((clock - .9) * 35.3)) : 78 + Math.min(6, Math.floor((clock - 1.58) * 60));
+    if (imageReady(image)) ctx.drawImage(image, frame % 10 * 160, Math.floor(frame / 10) * 190, 160, 190,
+      1230 - Math.round(camera.x), 70 - Math.round(camera.y), 160, 190);
+    return;
+  }
   if (state.cryptAmbushStatus !== "reward") return;
   const x = Math.round(CRYPT_AMBUSH_CHEST.x - camera.x);
   const y = Math.round(CRYPT_AMBUSH_CHEST.y - camera.y);
@@ -16617,6 +16747,7 @@ function drawCombatCinematic() {
   ctx.fillStyle = "rgba(0, 0, 0, 0.20)";
   ctx.fillRect(0, topBarH, VIEW_W, VIEW_H - topBarH - bottomBarH);
   ctx.restore();
+  if (thresholdDoorsSwinging()) return;
 
   drawHomeDialogueText(
     t(textKey),
@@ -18572,6 +18703,7 @@ function chooseHomeDialogue(index) {
 }
 
 function startCryptLocation(locationId, spawn) {
+  cryptChestTime = null;
   if (spawn === CRYPT_APPROACH_FROM_HUB_SPAWN) state.cryptBatsSeen = true;
   if (locationId===COMBAT_LOCATION_TUNNEL_BONE_GALLERY) boneGallery.reset();
   galleryBones.reset();
@@ -19347,6 +19479,13 @@ function updateBrazierThought(dt) {
 }
 
 function updateCryptEncounter(dt) {
+  if (isCryptAmbushCombat() && cryptChestTime !== null) {
+    cryptChestTime += dt;
+    if (cryptChestTime >= 1.7) {
+      cryptChestTime = null;
+      showLevelMessage(t("cryptRustyKeyFound"), 2.8);
+    }
+  }
   if (currentTunnelRoomIndex()===1) bogArchers.tick(dt);
   if (isTwinBladesCombat() && !state.twinBladesCleared) twinBlades.coordinate(dt);
   if (isTwinBladesCombat() && !state.twinBladesCleared && activeZombieCount()===0) {
@@ -20910,6 +21049,7 @@ function nearestCryptInteraction() {
 
 function activateCryptInteraction() {
   const interaction = nearestCryptInteraction();
+  if (isCryptAmbushCombat() && cryptChestTime !== null && !interaction && !currentExitZone()) return;
   if (!interaction && currentExitZone()) {
     tryCryptExitTransition();
     return;
@@ -20940,7 +21080,8 @@ function activateCryptInteraction() {
 
   state.cryptRustyKeyCollected = true;
   state.cryptAmbushStatus = "cleared";
-  showLevelMessage(t("cryptRustyKeyFound"), 2.8);
+  cryptChestTime = 0;
+  playSfx(cryptChestSound, .72);
 }
 
 function nearestDaskwoodVillageInteraction() {
@@ -22234,6 +22375,7 @@ function isWalkablePoint(x, y) {
   }
 
   if (isCryptAmbushCombat()) {
+    if (pointInRect(x, y, GUARD_ROOM_BEHIND_PILLARS)) return true;
     const mask = homeWalkMasks.cryptAmbushRoom;
     return mask ? pointInHomeWalkMask(x, y, mask) : true;
   }
